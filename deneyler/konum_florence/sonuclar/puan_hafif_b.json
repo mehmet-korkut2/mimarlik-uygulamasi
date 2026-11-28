@@ -1,0 +1,146 @@
+{
+ "esik": 2.5,
+ "florence_sure_s": {
+  "03": 463.5,
+  "04": 281.1,
+  "05": 314.1,
+  "06": 453.2,
+  "07": 520.8
+ },
+ "satirlar": {
+  "Florence, destek ≥ 2 (§11)": {
+   "qwen_cagri": 0,
+   "sure_dk_kroki": 6.8,
+   "dogru": 48,
+   "secim": 7,
+   "sil": 21,
+   "yaz": 92,
+   "emin_yanlis": 28,
+   "emin_gosterilen": 81,
+   "duzeltme": 120
+  },
+  "Florence, destek ≥ 2.5, gizle": {
+   "qwen_cagri": 0,
+   "sure_dk_kroki": 6.8,
+   "dogru": 35,
+   "secim": 4,
+   "sil": 9,
+   "yaz": 108,
+   "emin_yanlis": 13,
+   "emin_gosterilen": 50,
+   "duzeltme": 121
+  },
+  "Florence, destek ≥ 2.5, sor": {
+   "qwen_cagri": 0,
+   "sure_dk_kroki": 6.8,
+   "dogru": 35,
+   "secim": 4,
+   "sil": 9,
+   "soru": 86,
+   "yaz": 74,
+   "emin_yanlis": 13,
+   "emin_gosterilen": 50,
+   "soru_isabet": 34,
+   "duzeltme": 173
+  },
+  "Hafif B, sınır 40, gizle": {
+   "qwen_cagri": 54,
+   "sure_dk_kroki": 10.3,
+   "dogru": 37,
+   "secim": 4,
+   "sil": 9,
+   "yaz": 106,
+   "emin_yanlis": 13,
+   "emin_gosterilen": 52,
+   "duzeltme": 119
+  },
+  "Hafif B, sınır 40, sor": {
+   "qwen_cagri": 54,
+   "sure_dk_kroki": 10.3,
+   "dogru": 37,
+   "secim": 4,
+   "sil": 9,
+   "soru": 84,
+   "yaz": 74,
+   "emin_yanlis": 13,
+   "emin_gosterilen": 52,
+   "soru_isabet": 32,
+   "duzeltme": 171,
+   "kroki": {
+    "03": {
+     "qwen_cagri": 4,
+     "sure_dk": 9.1
+    },
+    "04": {
+     "qwen_cagri": 10,
+     "sure_dk": 6.9
+    },
+    "05": {
+     "qwen_cagri": 8,
+     "sure_dk": 8.1
+    },
+    "06": {
+     "qwen_cagri": 12,
+     "sure_dk": 11.8
+    },
+    "07": {
+     "qwen_cagri": 20,
+     "sure_dk": 15.7
+    }
+   },
+   "uyusan": {
+    "doğru": 2
+   }
+  },
+  "Hafif B, sınır 110, gizle": {
+   "qwen_cagri": 54,
+   "sure_dk_kroki": 11.6,
+   "dogru": 37,
+   "secim": 4,
+   "sil": 10,
+   "yaz": 106,
+   "emin_yanlis": 14,
+   "emin_gosterilen": 53,
+   "duzeltme": 120
+  },
+  "Hafif B, sınır 110, sor": {
+   "qwen_cagri": 54,
+   "sure_dk_kroki": 11.6,
+   "dogru": 37,
+   "secim": 4,
+   "sil": 10,
+   "soru": 83,
+   "yaz": 72,
+   "emin_yanlis": 14,
+   "emin_gosterilen": 53,
+   "soru_isabet": 34,
+   "duzeltme": 169,
+   "kroki": {
+    "03": {
+     "qwen_cagri": 4,
+     "sure_dk": 9.6
+    },
+    "04": {
+     "qwen_cagri": 10,
+     "sure_dk": 8.8
+    },
+    "05": {
+     "qwen_cagri": 8,
+     "sure_dk": 8.8
+    },
+    "06": {
+     "qwen_cagri": 12,
+     "sure_dk": 13.1
+    },
+    "07": {
+     "qwen_cagri": 20,
+     "sure_dk": 17.7
+    }
+   },
+   "uyusan": {
+    "doğru": 2,
+    "yanlış": 1
+   }
+  }
+ }
+}

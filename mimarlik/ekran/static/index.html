@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kroki düzeltme</title>
+  <link rel="stylesheet" href="/static/ekran.css">
+</head>
+<body>
+  <header>
+    <h1>Kroki düzeltme</h1>
+    <span id="baslik-bilgi"></span>
+    <span id="sayac"></span>
+    <button id="ara-ver" class="ust-dugme" hidden>Ara ver</button>
+    <button id="bitir" class="ust-dugme bitir" hidden>Bitti ✓</button>
+  </header>
+
+  <div id="ara-ekrani" hidden>
+    <div>
+      <h2>Ara verildi</h2>
+      <p>Bu süre düzeltme süresine sayılmaz.</p>
+      <button id="devam" class="genis">Devam</button>
+    </div>
+  </div>
+
+  <section id="giris" hidden>
+    <h2>Kimsiniz?</h2>
+    <div id="kisiler"></div>
+  </section>
+
+  <main id="calisma" hidden>
+    <section id="foto-alani" aria-label="Kroki fotoğrafı">
+      <div id="sahne">
+        <img id="foto" alt="Kroki fotoğrafı" draggable="false">
+        <div id="isaretler"></div>
+        <svg id="duvar-katmani" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="yakinlik">
+        <button id="yakinlas" title="Yakınlaştır">+</button>
+        <button id="uzaklas" title="Uzaklaştır">−</button>
+        <button id="sigdir" title="Bütün fotoğraf">Sığdır</button>
+      </div>
+      <form id="kutucuk" class="kutucuk" hidden>
+        <div id="kutucuk-baslik"></div>
+        <input id="kutucuk-deger" inputmode="decimal" autocomplete="off">
+        <div class="kutucuk-dugmeler">
+          <button type="submit" id="kutucuk-kaydet">Kaydet</button>
+          <button type="button" id="kutucuk-yok" class="ikincil">Sayı yok</button>
+          <button type="button" id="kutucuk-duvar" class="ikincil" hidden>Yanlış duvar</button>
+          <button type="button" id="kutucuk-vazgec" class="ikincil">Vazgeç</button>
+        </div>
+        <div id="kutucuk-uyari" class="uyari"></div>
+      </form>
+    </section>
+
+    <aside id="panel">
+      <ul id="renkler">
+        <li><span class="ornek emin"></span>okundu</li>
+        <li><span class="ornek yukseklik"></span>yükseklik notu</li>
+        <li><span class="ornek soru"></span>soru</li>
+        <li><span class="ornek etkin"></span>şu anki soru</li>
+        <li><span class="ornek eklenen"></span>sizin eklediğiniz</li>
+      </ul>
+      <div id="durum">Yükleniyor…</div>
+
+      <div id="soru" hidden>
+        <h2 id="soru-baslik">Burada hangi sayı yazıyor?</h2>
+        <canvas id="kesit" width="320" height="200" aria-label="Fotoğraftan kesit"></canvas>
+        <div id="adaylar"></div>
+        <p id="kapi-notu" class="ipucu" hidden>Cevabınız kaydedilir; bu sürümde planı değiştirmez.</p>
+        <form id="yaz-form">
+          <label for="yaz">Başka:</label>
+          <input id="yaz" inputmode="decimal" autocomplete="off" placeholder="ör. 120 ya da 45+2">
+          <button type="submit">✓</button>
+        </form>
+        <div id="yaz-uyari" class="uyari"></div>
+        <button id="sayi-yok" class="ikincil genis">Burada sayı yok</button>
+        <button id="yanlis-duvar" class="ikincil genis" hidden>Bu sayı yanlış duvara bağlanmış</button>
+      </div>
+
+      <div id="bitti-notu" hidden>
+        <h2>Sorular bitti</h2>
+        <p>Eksik bir sayı varsa fotoğrafta yerine tıklayıp yazın. Okunan bir sayı yanlışsa üzerine tıklayıp
+          düzeltin.</p>
+      </div>
+
+      <div id="bitti-sonuc" hidden>
+        <h2>Kaydedildi</h2>
+        <p id="plan-mesaji"></p>
+        <ul id="kapanma-listesi"></ul>
+        <p id="baglanamayan" class="uyari"></p>
+        <img id="plan-onizleme" alt="Plan önizlemesi" hidden>
+        <div id="indirme"></div>
+        <button id="sonraki-kroki" class="genis">Sonraki kroki</button>
+      </div>
+
+      <details id="okunan-kutu" open>
+        <summary>Okunan sayılar <span class="ipucu">(tıklayınca düzeltilir)</span></summary>
+        <div id="okunanlar"></div>
+      </details>
+    </aside>
+  </main>
+  <script src="/static/akis.js"></script>
+  <script src="/static/ekran.js"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 import json
 
 import cv2
+import pytest
 import ezdxf
 
 from mimarlik import okuma
@@ -126,3 +127,45 @@ def test_komut_satiri_dwg_yoksa_not_dwgsiz_ise_sessiz(tmp_path, capsys, monkeypa
     assert main([str(foto), "--cikti", str(tmp_path / "c"), "--okuma", str(kayit), "--dwgsiz"]) == 0
     assert "ODA" not in capsys.readouterr().out
 
+
+
+# --- Düzeltme ekranı (Görev 7): coz'a kullanıcı düzeltmeleri, okuma değişmeden ------------------------------
+
+from mimarlik.kroki import Duzeltme  # noqa: E402
+
+
+def _temiz(r):
+    return {k: v for k, v in r.items() if not k.startswith("_") and k not in ("sure_s", "parcalar_px")}
+
+
+def test_duzeltmesiz_cikti_degismez():
+    bgr, beklenen = sentetik_kroki()
+    sor = _sahte_sor(_qwen1_cevabi(beklenen), "{}")
+    assert _temiz(coz(bgr, sor)) == _temiz(coz(bgr, sor, duzeltme=Duzeltme({}, [])))
+
+
+def test_deger_duzeltmesi_plani_degistirir():
+    bgr, beklenen = sentetik_kroki()
+    sor = _sahte_sor(_qwen1_cevabi(beklenen), "{}")
+    once = coz(bgr, sor)
+    o180 = next(o for o in once["olculer"] if o["deger"] == 180)
+    sonra = coz(bgr, sor, duzeltme=Duzeltme({tuple(o180["bolge"]): 240}, []))
+    # Sentetik krokide sayısı okunmamış duvarlar pikselden ölçekle hesaplanır; değer değişince ölçek de kayar.
+    # Bu yüzden fark tam 60 değil, en az 60 cm değişir (yalnız bütün duvarların sayısı okunduysa tam 60).
+    assert abs(sonra["kapanma"]["yatay"]["fark_cm"] - once["kapanma"]["yatay"]["fark_cm"]) >= 59
+    # (Ölçek kaydığı için dikey eksen de değişir; tam 60 cm kontrolü gerçek 02 testinde: test_ekran_canli.py.)
+    duz = next(o for o in sonra["olculer"] if tuple(o["bolge"]) == tuple(o180["bolge"]))
+    assert duz["deger"] == 240 and duz["emin"] is True
+
+
+def test_sayi_yok_duzeltmesi_olcuyu_dusurur_ve_parca_koordinatlari():
+    bgr, beklenen = sentetik_kroki()
+    sor = _sahte_sor(_qwen1_cevabi(beklenen), "{}")
+    once = coz(bgr, sor)
+    o60 = next(o for o in once["olculer"] if o["deger"] == 60)
+    sonra = coz(bgr, sor, duzeltme=Duzeltme({tuple(o60["bolge"]): None}, []))
+    assert 60 not in [o["deger"] for o in sonra["olculer"]]
+    px = once["parcalar_px"]
+    assert set(px) >= {o["parca_id"] for o in once["olculer"] if o["parca_id"]}
+    bas, bit = px["K1.1"]
+    assert abs(bas[1] - 100) < 15 and abs(bit[1] - 100) < 15     # üst duvar y≈100 px
