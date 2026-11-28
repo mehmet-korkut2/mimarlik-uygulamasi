@@ -26,7 +26,8 @@
 
 **İlerleme:** (her görev bitince güncellenir)
 - Görev 1 bitti (fed7734, 3f1b143): hook kurulu; kullanıcı denedi, çalışıyor. Ek (kullanıcı): PDF/DWG/DXF de engelli, docs/gorseller/ hariç.
-- Görev 2 bitti: ekran 04 A ile açılıyor, ilk soru kaydediliyor; kullanıcı denemesi bekleniyor.
+- Görev 2 bitti (63ee279): kullanıcı denedi (04 açıldı, kayıt yazıldı); ön yüz notları Görev 4'e işlendi.
+- Görev 3 bitti: kişi seçimi, ayar + çapraz doğrulama, kaynak gizli; verisi olmayan kroki "hazır değil" diye atlanıyor; kullanıcı denemesi bekleniyor.
 
 ## Genel kısıtlar
 
@@ -211,6 +212,16 @@
 
 ### Task 4 (Görev 4): Bütün sorular, kesit, emin yer düzenleme, ekleme
 
+**Kullanıcı notları (Görev 2 denemesi, 2026-11-29), bu görevin gereği:**
+1. Fotoğraf ekrana sığsın (kaydırma olmadan; sağ panel yanında), yakınlaştırılabilsin, etkin soruya otomatik
+   odaklansın (yakınlaşıp ortalasın).
+2. Sayaç: "Soru 12 / 86".
+3. Renk açıklaması: yeşil = okundu, turuncu = soru, mavi = şu anki (ve yükseklik notunun rengi).
+4. Yükseklik notları ("K.H=243", "h1.217", "H=260") duvar ölçüsü değil: `Yer.tur = "yukseklik"` (varsayılan
+   `"olcu"`), ayrı renk, duvara bağlanmaz. Dışa aktarmada kazanan okumaların ham metni `[hH]\s*\d{0,2}\s*[.:=]`
+   içeriyorsa yükseklik. Testi: `test_ekran_verisi.py::test_yukseklik_turu` (03'ün "h1"/"h2" notları yukseklik,
+   bir ölçü olcu).
+
 **Dosyalar:**
 - Değiştir: `ekran.js`, `ekran.css`, `index.html`, `sunucu.py` (olay doğrulama).
 - Test: `tests/test_ekran_sunucu.py`.
@@ -341,6 +352,7 @@ görünmemeli. Kaydı sonra sil: ölçüme girmesin.
   - `duzeltme=None` iken bugünkü çıktı birebir aynı.
 - Üretir (`canli.py`):
   - `canli_verisi(rapor: dict, fotograf: str) -> KrokiVerisi`.
+    - Yükseklik notu (Görev 4, `tur="yukseklik"`) duvara bağlanmaz: `duvar=None`, `Duzeltme.degerler`'e girmez.
     - Her ölçü bir `Yer`: `id = "o<i>"`, `kutu = bolge`, `deger`, `adaylar=[deger]`, `emin`,
       `duvar = parcalar_px[parca_id]`.
     - Her boşluk bir `KapiSorusu`. `plan_kurulabilir = rapor["kenarlar"]` boş değil.

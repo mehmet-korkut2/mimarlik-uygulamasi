@@ -1,0 +1,11 @@
+{
+ "_not": "Düzeltme ekranı ölçüm ayarı (tasarım 4.3). Kaynak (A/B) ekrana gönderilmez. Isınma ölçüme sayılmaz.",
+ "yedek_klasoru": "~/MimarlikYedek",
+ "kisiler": {
+  "mimar": {"isinma": "02", "sira": ["03", "04", "05", "06", "07"],
+            "kaynak": {"03": "A", "05": "A", "07": "A", "04": "B", "06": "B"}},
+  "iç mimar": {"isinma": "02", "sira": ["07", "06", "05", "04", "03"],
+               "kaynak": {"03": "B", "05": "B", "07": "B", "04": "A", "06": "A"}},
+  "pilot": {"isinma": "02", "sira": ["04"], "kaynak": {"04": "A"}, "olcume_girmez": true}
+ }
+}
