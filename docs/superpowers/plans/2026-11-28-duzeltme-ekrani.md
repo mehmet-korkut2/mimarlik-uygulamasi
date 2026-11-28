@@ -25,6 +25,7 @@
 - Onay değişiklikleri: yazma kutusu "+" kabul eder (Görev 4'teki kural); hook Görev 1'e alındı.
 
 **İlerleme:** (her görev bitince güncellenir)
+- Görev 1 bitti (fed7734): hook kurulu, 195 test geçiyor; kullanıcı denemesi bekleniyor.
 
 ## Genel kısıtlar
 
@@ -58,7 +59,7 @@
 
 ---
 
-### Görev 1: Gizlilik hook'u (kayitlar/ oluşmadan önce)
+### Task 1 (Görev 1): Gizlilik hook'u (kayitlar/ oluşmadan önce)
 
 **Dosyalar:**
 - Oluştur: `.githooks/pre-commit`, `araclar/gizlilik_kontrol.py`.
@@ -92,7 +93,7 @@
 
 ---
 
-### Görev 2: En küçük çalışan parça (tek kroki, tek soru, kayıt)
+### Task 2 (Görev 2): En küçük çalışan parça (tek kroki, tek soru, kayıt)
 
 **Dosyalar:**
 - Oluştur:
@@ -168,7 +169,7 @@
 
 ---
 
-### Görev 3: Kişi seçimi ve ayar dosyası
+### Task 3 (Görev 3): Kişi seçimi ve ayar dosyası
 
 **Dosyalar:**
 - Oluştur: `mimarlik/ekran/ayar.py`, `ayarlar/olcum.json`.
@@ -207,7 +208,7 @@
 
 ---
 
-### Görev 4: Bütün sorular, kesit, emin yer düzenleme, ekleme
+### Task 4 (Görev 4): Bütün sorular, kesit, emin yer düzenleme, ekleme
 
 **Dosyalar:**
 - Değiştir: `ekran.js`, `ekran.css`, `index.html`, `sunucu.py` (olay doğrulama).
@@ -253,7 +254,7 @@
 
 ---
 
-### Görev 5: Süre, ara ver, Bitti, yedek
+### Task 5 (Görev 5): Süre, ara ver, Bitti, yedek
 
 **Dosyalar:**
 - Değiştir: `kayit.py`, `sunucu.py`, `ekran.js`, `index.html`.
@@ -293,7 +294,7 @@
 
 ---
 
-### Görev 6: B okumalarının dışa aktarımı
+### Task 6 (Görev 6): B okumalarının dışa aktarımı
 
 **Dosyalar:**
 - Değiştir: `deneyler/konum_florence/ekran_verisi.py`.
@@ -319,7 +320,7 @@ görünmemeli. Kaydı sonra sil: ölçüme girmesin.
 
 ---
 
-### Görev 7: 01–02 uçtan uca (canlı akış, plan, DXF/DWG, kapanma, duvar vurgusu)
+### Task 7 (Görev 7): 01–02 uçtan uca (canlı akış, plan, DXF/DWG, kapanma, duvar vurgusu)
 
 **Dosyalar:**
 - Değiştir: `mimarlik/kroki.py` (`coz`'a düzeltme girişi, rapora parça koordinatları).
@@ -378,7 +379,7 @@ görünmemeli. Kaydı sonra sil: ölçüme girmesin.
 
 ---
 
-### Görev 8: Analiz betiği
+### Task 8 (Görev 8): Analiz betiği
 
 **Dosyalar:**
 - Oluştur: `deneyler/duzeltme_olcumu/analiz.py`, `deneyler/duzeltme_olcumu/test_analiz.py`.
