@@ -40,9 +40,17 @@ def deger_hesapla(metin: str) -> str:
 
 
 def _onceki(yol: Path) -> list[dict]:
+    """Önceki olaylar. Yarım kalmış (bozuk) satır atlanır: elektrik kesintisinden sonra yazma durmasın."""
     if not yol.exists():
         return []
-    return [json.loads(s) for s in yol.read_text(encoding="utf-8").splitlines() if s.strip()]
+    out = []
+    for s in yol.read_text(encoding="utf-8").splitlines():
+        if s.strip():
+            try:
+                out.append(json.loads(s))
+            except json.JSONDecodeError:
+                continue
+    return out
 
 
 def guvenli_ad(ad: str, ne: str) -> str:
@@ -60,8 +68,13 @@ def olay_yaz(kok: Path, olay: dict) -> Path:
     if olay["rol"] not in ROLLER:
         raise ValueError(f"bilinmeyen rol: {olay['rol']}")
     yol = kok / guvenli_ad(olay["kisi"], "kişi") / f"{guvenli_ad(olay['kroki'], 'kroki')}.jsonl"
-    olay = dict(olay)
+    # Yalnız bilinen alanlar; zaman her zaman sunucunun (istemcinin gönderdiği yok sayılır)
+    olay = {a: olay[a] for a in (*ALANLAR, "kutu") if a in olay}
+    if type(olay["sure_ms"]) is not int or olay["sure_ms"] < 0:
+        raise ValueError(f"sure_ms negatif olmayan tamsayı olmalı: {olay['sure_ms']!r}")
     tur, yeni = olay["tur"], olay["yeni"]
+    if tur == "emin_duzeltme" and yeni == olay["eski"]:
+        raise ValueError("değişiklik yok: eski ve yeni değer aynı")
     if tur in SAYI_TURLERI and not (tur == "emin_duzeltme" and yeni is None):
         olay["yeni_deger"] = deger_hesapla(yeni)
     else:
@@ -79,6 +92,8 @@ def olay_yaz(kok: Path, olay: dict) -> Path:
         raise Cakisma(f"bu ekleme zaten kayıtlı: {olay['yer']}")
     yol.parent.mkdir(parents=True, exist_ok=True)
     satir = {"zaman": datetime.now().astimezone().isoformat(timespec="milliseconds"), **olay}
+    if "kutu" in satir and tur != "ekleme":
+        del satir["kutu"]
     with yol.open("a", encoding="utf-8") as f:
         f.write(json.dumps(satir, ensure_ascii=False) + "\n")
         f.flush()

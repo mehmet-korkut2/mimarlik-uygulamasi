@@ -11,10 +11,10 @@ const BICIM_UYARI = "Yalnız sayı yazın: 120, 1,5 ya da 45+2";
 let KROKI = null;
 let veri = null;          // {kroki, fotograf, plan_kurulabilir, yerler: [...]}
 let sorular = [];         // emin olmayan yerler, yukarıdan aşağı, soldan sağa
-let sira = 0;             // şu anki soru
-let soruBaslangic = 0;
+let sira = 0;             // şu anki soru (-1: hepsi cevaplı)
+let saat = null;          // süre kuralı: akis.js (her olay = önceki olaydan bu yana etkin süre)
 let mesgul = false;       // istek sürerken ikinci tıklama yok sayılır
-let kutucuk = null;       // açık düzenleme/ekleme kutusu: {tur, yer?, nokta?, baslangic}
+let kutucuk = null;       // açık düzenleme/ekleme kutusu: {tur, yer?, nokta?}
 const g = { s: 1, tx: 0, ty: 0 };   // sahne dönüşümü: ekran = t + s · fotoğraf
 
 // --- Yardımcılar -------------------------------------------------------------------------------------
@@ -32,10 +32,21 @@ async function json(url) {
 }
 
 async function olayGonder(olay) {
-  const r = await fetch("/api/olay", { method: "POST", headers: { "Content-Type": "application/json" },
-                                       body: JSON.stringify({ kisi: KISI, kroki: KROKI, ...olay }) });
-  const j = await r.json().catch(() => ({}));
-  return { durum: r.status, hata: j.hata };
+  // Ağ hatası da bir sonuç döner (durum 0): ekran kilitlenmez, kullanıcı kaydın olmadığını görür
+  try {
+    const r = await fetch("/api/olay", { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify({ kisi: KISI, kroki: KROKI, ...olay }) });
+    const j = await r.json().catch(() => ({}));
+    return { durum: r.status, hata: j.hata };
+  } catch (e) {
+    return { durum: 0, hata: "sunucuya ulaşılamadı (sunucu kapalı olabilir). Kaydedilmedi, tekrar deneyin." };
+  }
+}
+
+// Süreyi ölç; istek başarısız olursa saati geri al (o süre bir sonraki denemeye kalsın)
+function sureAl() {
+  const once = { son: saat.son, ara: saat.ara };
+  return { ms: saat.olay(performance.now()), geriAl: () => Object.assign(saat, once) };
 }
 
 const img = () => $("foto");
@@ -79,7 +90,8 @@ async function krokiAc(onEk) {
   img().onload = () => {
     sorular = veri.yerler.filter((y) => !y.emin)
       .sort((a, b) => (a.kutu[1] - b.kutu[1]) || (a.kutu[0] - b.kutu[0]));
-    sira = 0;
+    sira = Akis.siradaki(sorular);
+    saat = new Akis.Saat(performance.now());
     durum(onEk);
     sigdir(false);
     sonrakiSoru();
@@ -191,7 +203,7 @@ function sinif(y) {
   else if (y.deger === null) c.push("silindi");
   else if (!y.emin) c.push("soru", ...(y.cevap ? ["cevaplandi"] : []));
   else if (y.tur === "yukseklik") c.push("yukseklik");
-  if (sorular[sira] && sorular[sira].id === y.id) c.push("etkin");
+  if (sira >= 0 && sorular[sira] && sorular[sira].id === y.id) c.push("etkin");
   return c.join(" ");
 }
 
@@ -208,7 +220,7 @@ function ciz() {
   }
   const liste = $("okunanlar");
   liste.innerHTML = "";
-  for (const y of veri.yerler.filter((t) => t.emin || t.eklenen)) {
+  for (const y of veri.yerler.filter(Akis.duzenlenebilir)) {
     const b = document.createElement("button");
     b.textContent = y.deger === null ? (y.ilk ?? "—") : y.deger;
     b.className = y.eklenen ? "eklenen" : y.deger === null ? "silindi" : y.tur === "yukseklik" ? "yukseklik" : "";
@@ -218,8 +230,7 @@ function ciz() {
     b.onclick = () => duzenleAc(y);
     liste.appendChild(b);
   }
-  $("sayac").textContent = sorular.length
-    ? `Soru ${Math.min(sira + 1, sorular.length)} / ${sorular.length}` : "Soru yok";
+  $("sayac").textContent = Akis.sayac(sorular);
 }
 
 function parlat(id) {
@@ -230,12 +241,12 @@ function parlat(id) {
 // --- Sorular -----------------------------------------------------------------------------------------
 
 function sonrakiSoru() {
-  while (sira < sorular.length && sorular[sira].cevap) sira++;
+  // Seçili soru cevaplıysa ilk cevapsız soruya geç (sırasız atlamada önceki sorular unutulmaz)
+  if (sira < 0 || !sorular[sira] || sorular[sira].cevap) sira = Akis.siradaki(sorular);
   ciz();
-  if (sira >= sorular.length) {
+  if (sira < 0) {
     $("soru").hidden = true;
     $("bitti-notu").hidden = false;
-    $("sayac").textContent = sorular.length ? `Soru ${sorular.length} / ${sorular.length} ✓` : "Soru yok";
     return;
   }
   const y = sorular[sira];
@@ -252,7 +263,6 @@ function sonrakiSoru() {
   $("yaz-uyari").textContent = "";
   kesitCiz(y);
   odaklan(y);
-  soruBaslangic = performance.now();
 }
 
 function kesitCiz(y) {
@@ -278,20 +288,27 @@ function kesitCiz(y) {
 }
 
 async function cevapla(tur, yeni) {
-  if (mesgul) return;
+  if (mesgul || sira < 0) return;
   const y = sorular[sira];
-  const sure_ms = Math.round(performance.now() - soruBaslangic);
+  const sure = sureAl();
   mesgul = true;
   for (const b of document.querySelectorAll("#soru button")) b.disabled = true;
-  const r = await olayGonder({ yer: y.id, tur, sure_ms, eski: y.deger, yeni });
-  mesgul = false;
-  for (const b of document.querySelectorAll("#soru button")) b.disabled = false;
+  let r;
+  try {
+    r = await olayGonder({ yer: y.id, tur, sure_ms: sure.ms, eski: y.deger, yeni });
+  } finally {
+    mesgul = false;
+    for (const b of document.querySelectorAll("#soru button")) b.disabled = false;
+  }
   if (r.durum === 200 || r.durum === 409) {   // 409: bu soru daha önce cevaplanmış
+    if (r.durum === 409) sure.geriAl();
     y.cevap = tur;
-    sira++;
+    if (y.ilk === undefined) y.ilk = y.deger;
+    if (r.durum === 200) y.deger = yeni;
     durum(r.durum === 409 ? "Bu soru daha önce cevaplanmıştı, sıradakine geçildi." : "");
     sonrakiSoru();
   } else {
+    sure.geriAl();
     $("yaz-uyari").textContent = "Kaydedilemedi: " + (r.hata || r.durum);
   }
 }
@@ -307,12 +324,13 @@ $("sayi-yok").onclick = () => cevapla("sayi_yok", null);
 // --- Fotoğrafa tıklama: emin yeri düzelt ya da eksik sayı ekle ----------------------------------------
 
 function fotoTiklandi(e) {
+  if (mesgul) return;               // cevap kaydedilirken başka soruya geçilmez
   const [x, y] = fotoNoktasi(e);
   const yer = yerBul(x, y);
   if (!yer) return eklemeAc(x, y);
-  if (yer.emin || yer.eklenen) return duzenleAc(yer);
-  const i = sorular.indexOf(yer);   // turuncu bir soruya tıklandı: o soruya geç
-  if (i >= 0 && !yer.cevap) { sira = i; sonrakiSoru(); }
+  if (Akis.duzenlenebilir(yer)) return duzenleAc(yer);   // emin, eklenen ya da cevaplanmış: düzelt
+  const i = sorular.indexOf(yer);   // cevapsız turuncu bir soruya tıklandı: o soruya geç
+  if (i >= 0) { sira = i; sonrakiSoru(); }
 }
 
 function karakterBoyu() {
@@ -321,7 +339,7 @@ function karakterBoyu() {
 }
 
 function kutucukAc(bilgi, baslik, deger, yokDugmesi) {
-  kutucuk = { ...bilgi, baslangic: performance.now() };
+  kutucuk = { ...bilgi };
   $("kutucuk-baslik").textContent = baslik;
   $("kutucuk-deger").value = deger ?? "";
   $("kutucuk-uyari").textContent = "";
@@ -362,24 +380,30 @@ function eklemeAc(x, y) {
 async function kutucukKaydet(yeni) {
   if (mesgul || !kutucuk) return;
   if (yeni !== null && !DEGER.test(yeni)) { $("kutucuk-uyari").textContent = BICIM_UYARI; return; }
-  const sure_ms = Math.round(performance.now() - kutucuk.baslangic);
+  if (kutucuk.tur === "emin_duzeltme" && !Akis.degisti(kutucuk.yer.deger, yeni)) {
+    kutucukKapat(); ciz(); return;   // değişiklik yok: olay değil (düzeltme sayısını şişirmez)
+  }
+  const sure = sureAl();
   mesgul = true;
   let r;
-  if (kutucuk.tur === "ekleme") {
-    const h = karakterBoyu(), [x, y] = kutucuk.nokta;
-    const kutu = [x - h / 2, y - h / 2, x + h / 2, y + h / 2].map((v) => Math.round(v * 10) / 10);
-    const id = "e" + Date.now();
-    r = await olayGonder({ yer: id, tur: "ekleme", sure_ms, eski: null, yeni, kutu });
-    if (r.durum === 200) veri.yerler.push({ id, kutu, yon: 0, deger: yeni, adaylar: [yeni], emin: true,
-                                            eklenen: true, tur: "olcu" });
-  } else {
-    const yer = kutucuk.yer;
-    r = await olayGonder({ yer: yer.id, tur: "emin_duzeltme", sure_ms, eski: yer.deger, yeni });
-    if (r.durum === 200) { if (yer.ilk === undefined) yer.ilk = yer.deger; yer.deger = yeni; }
+  try {
+    if (kutucuk.tur === "ekleme") {
+      const h = karakterBoyu(), [x, y] = kutucuk.nokta;
+      const kutu = [x - h / 2, y - h / 2, x + h / 2, y + h / 2].map((v) => Math.round(v * 10) / 10);
+      const id = "e" + Date.now();
+      r = await olayGonder({ yer: id, tur: "ekleme", sure_ms: sure.ms, eski: null, yeni, kutu });
+      if (r.durum === 200) veri.yerler.push({ id, kutu, yon: 0, deger: yeni, adaylar: [yeni], emin: true,
+                                              eklenen: true, tur: "olcu" });
+    } else {
+      const yer = kutucuk.yer;
+      r = await olayGonder({ yer: yer.id, tur: "emin_duzeltme", sure_ms: sure.ms, eski: yer.deger, yeni });
+      if (r.durum === 200) { if (yer.ilk === undefined) yer.ilk = yer.deger; yer.deger = yeni; }
+    }
+  } finally {
+    mesgul = false;
   }
-  mesgul = false;
   if (r.durum === 200) { kutucukKapat(); ciz(); }
-  else $("kutucuk-uyari").textContent = "Kaydedilemedi: " + (r.hata || r.durum);
+  else { sure.geriAl(); $("kutucuk-uyari").textContent = "Kaydedilemedi: " + (r.hata || r.durum); }
 }
 
 $("kutucuk").onsubmit = (e) => { e.preventDefault(); kutucukKaydet($("kutucuk-deger").value.trim()); };

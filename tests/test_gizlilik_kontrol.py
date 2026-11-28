@@ -49,3 +49,26 @@ def test_zorla_eklenen_dosya_yakalanir(tmp_path):
     assert sonuc.returncode != 0
     assert "kayitlar/x.jsonl" in sonuc.stdout + sonuc.stderr
     assert _git(tmp_path, "log", "--oneline").stdout == ""
+
+
+def test_turkce_karakterli_yollar_yakalanir(tmp_path):
+    # İnceleme bulgusu 1: core.quotePath=true iken git "kayitlar/i\303\247 mimar/..." gibi tırnaklı yazar
+    _git(tmp_path, "init", "-q")
+    (tmp_path / ".githooks").mkdir()
+    shutil.copy(REPO / ".githooks" / "pre-commit", tmp_path / ".githooks" / "pre-commit")
+    (tmp_path / "araclar").mkdir()
+    shutil.copy(REPO / "araclar" / "gizlilik_kontrol.py", tmp_path / "araclar" / "gizlilik_kontrol.py")
+    _git(tmp_path, "config", "core.hooksPath", ".githooks")
+    (tmp_path / "kayitlar" / "iç mimar").mkdir(parents=True)
+    (tmp_path / "kayitlar" / "iç mimar" / "04.jsonl").write_text("{}\n", encoding="utf-8")
+    (tmp_path / "kroki_ölçü.jpg").write_bytes(b"x")
+    _git(tmp_path, "add", "-f", "kayitlar/iç mimar/04.jsonl", "kroki_ölçü.jpg")
+    os.environ["GIZLILIK_PYTHON"] = sys.executable
+    try:
+        sonuc = _git(tmp_path, "commit", "-m", "deneme")
+    finally:
+        del os.environ["GIZLILIK_PYTHON"]
+    assert sonuc.returncode != 0
+    cikti = sonuc.stdout + sonuc.stderr   # git hook çıktısını stderr'e aktarır
+    assert "kayitlar/iç mimar/04.jsonl" in cikti and "kroki_ölçü.jpg" in cikti
+    assert _git(tmp_path, "log", "--oneline").stdout == ""

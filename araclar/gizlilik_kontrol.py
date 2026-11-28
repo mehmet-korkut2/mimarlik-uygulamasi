@@ -28,9 +28,12 @@ def yasakli(yollar: list[str]) -> list[str]:
 
 
 def main() -> int:
-    cikti = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+    # core.quotePath=false + -z: Türkçe karakterli yollar ("kayitlar/iç mimar/...") olduğu gibi gelir. Varsayılan
+    # (true) iken git onları sekizlik kaçışlı ve tırnak içinde yazar; önek ve uzantı kontrolü kaçırır.
+    cikti = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--cached", "--name-only", "-z",
+                            "--diff-filter=ACMR"],
                            capture_output=True, text=True, encoding="utf-8", check=True).stdout
-    yasak = yasakli([s for s in cikti.splitlines() if s.strip()])
+    yasak = yasakli([s for s in cikti.split(chr(0)) if s.strip()])
     if yasak:
         print("Commit durduruldu: bu dosyalar depoya girmemeli (fotoğraf, kayıt ya da okuma verisi):")
         for y in yasak:
