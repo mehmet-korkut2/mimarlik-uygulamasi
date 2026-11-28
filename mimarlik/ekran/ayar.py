@@ -67,4 +67,7 @@ def ayar_yukle(yol: Path) -> tuple[dict[str, Kisi], Path]:
     kisiler = {ad: Kisi(ad, v["isinma"], list(v["sira"]), dict(v["kaynak"]), bool(v.get("olcume_girmez", False)))
                for ad, v in d["kisiler"].items()}
     _dogrula(kisiler)
-    return kisiler, Path(d.get("yedek_klasoru", "~/MimarlikYedek")).expanduser()
+    yedek = Path(d.get("yedek_klasoru", "~/MimarlikYedek")).expanduser()
+    if not yedek.is_absolute():
+        yedek = yol.parent / yedek   # göreli yol ayar dosyasının yanına (sunucunun çalıştığı klasöre değil)
+    return kisiler, yedek

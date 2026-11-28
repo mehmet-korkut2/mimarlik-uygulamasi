@@ -36,6 +36,13 @@ header {
 h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 20px; margin: 0 0 8px; }
 #sayac { margin-left: auto; font-size: 20px; font-weight: 600; }
+.ust-dugme { font-size: 18px; min-height: 40px; padding: 4px 16px; }
+.bitir { background: var(--emin); color: #fff; border-color: var(--emin); font-weight: 600; }
+#ara-ekrani { position: fixed; inset: 0; z-index: 20; background: rgba(31, 35, 40, .85); display: flex;
+              align-items: center; justify-content: center; }
+#ara-ekrani > div { background: #fff; border-radius: 10px; padding: 28px 36px; min-width: 320px; text-align: center; }
+#bitti-sonuc { margin: 8px 0 12px; padding: 12px; border: 1px solid var(--emin); border-radius: 8px; }
+#plan-mesaji { color: var(--soluk); }
 
 /* Kişi seçimi */
 #giris { max-width: 520px; margin: 48px auto; text-align: center; }

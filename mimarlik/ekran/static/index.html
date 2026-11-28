@@ -11,7 +11,17 @@
     <h1>Kroki düzeltme</h1>
     <span id="baslik-bilgi"></span>
     <span id="sayac"></span>
+    <button id="ara-ver" class="ust-dugme" hidden>Ara ver</button>
+    <button id="bitir" class="ust-dugme bitir" hidden>Bitti ✓</button>
   </header>
+
+  <div id="ara-ekrani" hidden>
+    <div>
+      <h2>Ara verildi</h2>
+      <p>Bu süre düzeltme süresine sayılmaz.</p>
+      <button id="devam" class="genis">Devam</button>
+    </div>
+  </div>
 
   <section id="giris" hidden>
     <h2>Kimsiniz?</h2>
@@ -68,6 +78,12 @@
         <h2>Sorular bitti</h2>
         <p>Eksik bir sayı varsa fotoğrafta yerine tıklayıp yazın. Okunan bir sayı yanlışsa üzerine tıklayıp
           düzeltin.</p>
+      </div>
+
+      <div id="bitti-sonuc" hidden>
+        <h2>Kaydedildi</h2>
+        <p id="plan-mesaji"></p>
+        <button id="sonraki-kroki" class="genis">Sonraki kroki</button>
       </div>
 
       <details id="okunan-kutu" open>

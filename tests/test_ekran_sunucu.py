@@ -167,3 +167,30 @@ def test_ekleme_kutu_ister(kurulum):
     assert istemci.post("/api/olay", json={**ek, "kutu": [1, 2, 30, 40]}).status_code == 200
     assert istemci.post("/api/olay", json={**ek, "kutu": [1, 2, 30, 40]}).status_code == 409   # aynı e1
     assert satirlar(kayit, "mimar", "99")[0]["kutu"] == [1, 2, 30, 40]
+
+
+# --- Görev 5: açılış, geçmiş (kaldığın yerden devam), ara, bitti -------------------------------------------
+
+def test_acilis_gecmis_ara_bitti(kurulum, tmp_path):
+    istemci, kayit, _ = kurulum
+    r = istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
+    assert r.status_code == 200 and "kaynak" not in r.text and '"B"' not in r.text
+    istemci.post("/api/olay", json=olay(kroki="04"))
+    g = istemci.get("/api/gecmis/04", params={"kisi": "mimar"})
+    assert g.status_code == 200 and [o["yer"] for o in g.json()] == ["y01"]
+    assert "kaynak" not in g.text and "rol" not in g.json()[0]
+    assert istemci.post("/api/ara", json={"kisi": "mimar", "kroki": "04", "ms": 5000}).status_code == 200
+    assert istemci.post("/api/ara", json={"kisi": "mimar", "kroki": "04", "ms": -1}).status_code == 422
+    b = istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": []})
+    assert b.status_code == 200
+    assert b.json()["plan_mesaji"] == "Bu kroki için plan henüz kurulamıyor (çok oda / eğik duvar, Faz 3)"
+    assert "kaynak" not in b.text and '"B"' not in b.text
+    assert (tmp_path / "yedek" / "mimar" / "04_ozet.json").exists()   # göreli yedek, ayar dosyasının yanında
+    oturum = istemci.get("/api/oturum/mimar").json()
+    assert next(k for k in oturum if k["kod"] == "04")["bitti"] is True
+
+
+def test_bitti_acilissiz_ve_yabanci_kisi(kurulum):
+    istemci, _, _ = kurulum
+    assert istemci.post("/api/bitti", json={"kisi": "misafir", "kroki": "04", "son_sayilar": []}).status_code == 422
+    assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": "x"}).status_code == 422

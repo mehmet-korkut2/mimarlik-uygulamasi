@@ -40,3 +40,44 @@ test("cevaplanmış soru da düzeltilebilir (bulgu 6)", () => {
   assert.equal(duzenlenebilir({ emin: false, cevap: "aday_secimi" }), true);
   assert.equal(duzenlenebilir({ emin: false, cevap: null }), false);
 });
+
+// --- Görev 5: kaldığın yerden devam ve son sayılar ----------------------------------------------------------
+const { gecmisiUygula, sonSayilar } = require("../../mimarlik/ekran/static/akis.js");
+
+function ornekYerler() {
+  return [
+    { id: "y0", kutu: [0, 0, 1, 1], deger: "120", emin: true, tur: "olcu" },
+    { id: "y1", kutu: [2, 0, 3, 1], deger: "65", emin: false, tur: "olcu" },
+    { id: "y2", kutu: [4, 0, 5, 1], deger: "9", emin: false, tur: "olcu" },
+    { id: "y3", kutu: [6, 0, 7, 1], deger: "248", emin: true, tur: "yukseklik" },
+    { id: "y4", kutu: [8, 0, 9, 1], deger: "33", emin: false, tur: "olcu" },
+  ];
+}
+
+test("geçmiş olaylar ekrana uygulanır: cevaplar, düzeltmeler, eklemeler", () => {
+  const yerler = ornekYerler();
+  gecmisiUygula(yerler, [
+    { yer: "y1", tur: "aday_secimi", yeni: "85" },
+    { yer: "y2", tur: "sayi_yok", yeni: null },
+    { yer: "y0", tur: "emin_duzeltme", yeni: "126" },
+    { yer: "e5", tur: "ekleme", yeni: "45+2", kutu: [10, 10, 20, 20] },
+    { yer: "e5", tur: "emin_duzeltme", yeni: "47" },
+    { yer: "y3", tur: "baglama_yanlis", yeni: null },
+    { yer: "yok", tur: "onay", yeni: "1" },             // bilinmeyen yer: yok sayılır
+  ]);
+  const y = Object.fromEntries(yerler.map((t) => [t.id, t]));
+  assert.equal(y.y1.cevap, "aday_secimi"); assert.equal(y.y1.deger, "85"); assert.equal(y.y1.ilk, "65");
+  assert.equal(y.y2.cevap, "sayi_yok"); assert.equal(y.y2.deger, null);
+  assert.equal(y.y0.deger, "126"); assert.equal(y.y0.ilk, "120");
+  assert.equal(y.e5.eklenen, true); assert.equal(y.e5.deger, "47"); assert.deepEqual(y.e5.kutu, [10, 10, 20, 20]);
+  assert.equal(y.y3.deger, "248");
+  assert.equal(y.y4.cevap, undefined);
+});
+
+test("son sayılar: bilinen ve silinmemiş yerler (Faz 3 doğru cevabı)", () => {
+  const yerler = ornekYerler();
+  gecmisiUygula(yerler, [{ yer: "y1", tur: "onay", yeni: "65" }, { yer: "y2", tur: "sayi_yok", yeni: null },
+                         { yer: "e1", tur: "ekleme", yeni: "90", kutu: [1, 1, 2, 2] }]);
+  assert.deepEqual(sonSayilar(yerler).map((s) => [s.yer, s.deger, s.tur]),
+                   [["y0", "120", "olcu"], ["y1", "65", "olcu"], ["y3", "248", "yukseklik"], ["e1", "90", "olcu"]]);
+});

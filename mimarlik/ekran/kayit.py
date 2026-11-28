@@ -4,6 +4,7 @@ Kayıtlar `.gitignore`'da ve gizlilik hook'unda (`kayitlar/`).
 """
 
 import json
+import shutil
 import re
 from datetime import datetime
 from decimal import Decimal
@@ -98,3 +99,108 @@ def olay_yaz(kok: Path, olay: dict) -> Path:
         f.write(json.dumps(satir, ensure_ascii=False) + "\n")
         f.flush()
     return yol
+
+
+# --- Kroki özeti: ilk açılış, aralar, bitiş, boşta aralıklar, son sayılar (Görev 5) -------------------------
+#
+# `<kok>/<kisi>/<kroki>_ozet.json`. toplam_ms = bitis − ilk_acilis − ara_ms (tarayıcı kapalı kalan süre de
+# içindedir; o süre `bosta`'da görünür). etkin_ms = olayların sure_ms toplamı (ekranın saati; aralar düşülmüş).
+
+BOSTA_MS = 2 * 60 * 1000
+
+
+def _simdi(simdi: datetime | None) -> datetime:
+    return (simdi or datetime.now()).astimezone()
+
+
+def _iso(t: datetime) -> str:
+    return t.isoformat(timespec="milliseconds")
+
+
+def ozet_yolu(kok: Path, kisi: str, kroki: str) -> Path:
+    return kok / guvenli_ad(kisi, "kişi") / f"{guvenli_ad(kroki, 'kroki')}_ozet.json"
+
+
+def _ozet_oku(kok: Path, kisi: str, kroki: str) -> dict | None:
+    yol = ozet_yolu(kok, kisi, kroki)
+    return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else None
+
+
+def _ozet_yaz(kok: Path, kisi: str, kroki: str, ozet: dict) -> None:
+    yol = ozet_yolu(kok, kisi, kroki)
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    gecici = yol.with_suffix(".json.tmp")
+    gecici.write_text(json.dumps(ozet, ensure_ascii=False, indent=1), encoding="utf-8")
+    gecici.replace(yol)
+
+
+def acilis(kok: Path, kisi: str, kroki: str, kaynak: str, rol: str, simdi: datetime | None = None) -> dict:
+    """Krokinin özeti; yoksa oluşturur. İlk açılış zamanı korunur, açılış sayısı artar."""
+    ozet = _ozet_oku(kok, kisi, kroki) or {"kisi": kisi, "kroki": kroki, "kaynak": kaynak, "rol": rol,
+                                            "ilk_acilis": _iso(_simdi(simdi)), "acilislar": 0, "ara_ms": 0,
+                                            "aralar": []}
+    ozet["acilislar"] += 1
+    _ozet_yaz(kok, kisi, kroki, ozet)
+    return ozet
+
+
+def ara(kok: Path, kisi: str, kroki: str, ms: int, simdi: datetime | None = None) -> dict:
+    if type(ms) is not int or ms < 0:
+        raise ValueError(f"ara süresi negatif olmayan tamsayı olmalı: {ms!r}")
+    ozet = _ozet_oku(kok, kisi, kroki)
+    if ozet is None:
+        raise ValueError("kroki açılmamış")
+    ozet["ara_ms"] += ms
+    ozet["aralar"].append({"bitis": _iso(_simdi(simdi)), "ms": ms})
+    _ozet_yaz(kok, kisi, kroki, ozet)
+    return ozet
+
+
+def _bosta(ozet: dict, olaylar: list[dict], bitis: datetime) -> list[dict]:
+    """2 dakikayı aşan sessizlikler (açılış → olaylar → bitiş), içindeki aralar düşülerek."""
+    anlar = [datetime.fromisoformat(ozet["ilk_acilis"])]
+    anlar += sorted(datetime.fromisoformat(o["zaman"]) for o in olaylar if "zaman" in o)
+    anlar.append(bitis)
+    aralar = [(datetime.fromisoformat(a["bitis"]), a["ms"]) for a in ozet["aralar"]]
+    out = []
+    for t0, t1 in zip(anlar, anlar[1:]):
+        ms = (t1 - t0).total_seconds() * 1000 - sum(m for b, m in aralar if t0 < b <= t1)
+        if ms > BOSTA_MS:
+            out.append({"bas": _iso(t0), "bit": _iso(t1), "ms": round(ms)})
+    return out
+
+
+def bitir(kok: Path, kisi: str, kroki: str, son_sayilar: list[dict], yedek: Path,
+          simdi: datetime | None = None) -> dict:
+    """Krokiyi bitirir: özeti tamamlar, kişi/kroki dosyalarını yedek klasörüne kopyalar."""
+    if not isinstance(son_sayilar, list) or not all(isinstance(s, dict) for s in son_sayilar):
+        raise ValueError("son_sayilar bir liste olmalı")
+    ozet = _ozet_oku(kok, kisi, kroki)
+    if ozet is None:
+        raise ValueError("kroki açılmamış")
+    bitis = _simdi(simdi)
+    olaylar = _onceki(kok / kisi / f"{kroki}.jsonl")
+    sayilar = []
+    for s in son_sayilar:
+        s = {k: s.get(k) for k in ("yer", "kutu", "deger", "tur")}
+        try:
+            s["deger_hesaplanan"] = deger_hesapla(s["deger"])
+        except ValueError:
+            s["deger_hesaplanan"] = None
+        sayilar.append(s)
+    ozet.update({
+        "bitis": _iso(bitis),
+        "toplam_ms": round((bitis - datetime.fromisoformat(ozet["ilk_acilis"])).total_seconds() * 1000)
+                     - ozet["ara_ms"],
+        "etkin_ms": sum(o.get("sure_ms", 0) for o in olaylar if type(o.get("sure_ms")) is int),
+        "olay_sayisi": len(olaylar),
+        "bosta": _bosta(ozet, olaylar, bitis),
+        "son_sayilar": sayilar,
+    })
+    _ozet_yaz(kok, kisi, kroki, ozet)
+    hedef = yedek / kisi
+    hedef.mkdir(parents=True, exist_ok=True)
+    for dosya in (kok / kisi).glob(f"{kroki}*"):
+        if dosya.suffix in (".jsonl", ".json") and dosya.stem in (kroki, f"{kroki}_ozet"):
+            shutil.copy2(dosya, hedef / dosya.name)
+    return ozet

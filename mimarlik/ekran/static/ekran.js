@@ -80,9 +80,26 @@ async function oturumBaslat() {
   await krokiAc(atlamaNotu);
 }
 
+async function post(url, govde) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                               body: JSON.stringify({ kisi: KISI, kroki: KROKI, ...govde }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.hata || `Sunucu hatası (${r.status})`);
+  return j;
+}
+
 async function krokiAc(onEk) {
-  try { veri = await json(`/api/kroki/${encodeURIComponent(KROKI)}?kisi=${encodeURIComponent(KISI)}`); }
-  catch (e) { durum(e.message, true); return; }
+  const q = `${encodeURIComponent(KROKI)}?kisi=${encodeURIComponent(KISI)}`;
+  let gecmis;
+  try {
+    veri = await json(`/api/kroki/${q}`);
+    gecmis = await json(`/api/gecmis/${q}`);
+    const a = await post("/api/acilis", {});
+    if (a.acilislar > 1 && gecmis.length) onEk += "Kaldığınız yerden devam ediliyor. ";
+  } catch (e) { durum(e.message, true); return; }
+  Akis.gecmisiUygula(veri.yerler, gecmis);
+  $("ara-ver").hidden = false;
+  $("bitir").hidden = false;
   img().onerror = async () => {
     const h = await fetch(`/foto/${encodeURIComponent(KROKI)}`).then((x) => x.json()).catch(() => ({}));
     durum(h.hata || "Fotoğraf açılamadı.", true);
@@ -410,6 +427,53 @@ $("kutucuk").onsubmit = (e) => { e.preventDefault(); kutucukKaydet($("kutucuk-de
 $("kutucuk-yok").onclick = () => kutucukKaydet(null);
 $("kutucuk-vazgec").onclick = () => { kutucukKapat(); parlat(null); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && kutucuk) kutucukKapat(); });
+
+// --- Ara ver ve Bitti ------------------------------------------------------------------------------
+
+let araBaslangic = null;
+
+$("ara-ver").onclick = () => {
+  if (!saat || araBaslangic !== null) return;
+  araBaslangic = performance.now();
+  saat.dur(araBaslangic);
+  $("ara-ekrani").hidden = false;
+  $("devam").focus();
+};
+
+$("devam").onclick = async () => {
+  if (araBaslangic === null) return;
+  const simdi = performance.now();
+  const ms = Math.round(simdi - araBaslangic);
+  saat.devam(simdi);
+  araBaslangic = null;
+  $("ara-ekrani").hidden = true;
+  try { await post("/api/ara", { ms }); }
+  catch (e) { durum("Ara süresi kaydedilemedi: " + e.message, true); }
+};
+
+$("bitir").onclick = async () => {
+  if (mesgul || !veri) return;
+  const cevapsiz = sorular.filter((q) => !q.cevap).length;
+  if (cevapsiz && !confirm(`${cevapsiz} soru cevapsız kaldı. Yine de bitirilsin mi?`)) return;
+  kutucukKapat();
+  mesgul = true;
+  try {
+    const r = await post("/api/bitti", { son_sayilar: Akis.sonSayilar(veri.yerler) });
+    $("soru").hidden = true;
+    $("bitti-notu").hidden = true;
+    $("bitti-sonuc").hidden = false;
+    $("plan-mesaji").textContent = r.plan_mesaji || "";
+    $("ara-ver").hidden = true;
+    $("bitir").hidden = true;
+    $("sonraki-kroki").focus();
+  } catch (e) {
+    durum("Bitirilemedi: " + e.message, true);
+  } finally {
+    mesgul = false;
+  }
+};
+
+$("sonraki-kroki").onclick = () => location.reload();
 
 // --- Başlat ------------------------------------------------------------------------------------------
 

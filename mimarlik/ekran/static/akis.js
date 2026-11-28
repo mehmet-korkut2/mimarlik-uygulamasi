@@ -38,7 +38,42 @@
     return !!(yer.emin || yer.eklenen || yer.cevap);
   }
 
-  const Akis = { siradaki, sayac, Saat, degisti, duzenlenebilir };
+  const CEVAPLAR = ["onay", "aday_secimi", "yazma", "sayi_yok"];
+
+  // Kaldığın yerden devam: kayıttaki olayları sırayla ekrandaki yerlere uygular (yerinde değiştirir)
+  function gecmisiUygula(yerler, olaylar) {
+    const yer = new Map(yerler.map((t) => [t.id, t]));
+    for (const o of olaylar) {
+      if (o.tur === "ekleme") {
+        if (!yer.has(o.yer)) {
+          const t = { id: o.yer, kutu: o.kutu, yon: 0, deger: o.yeni, adaylar: [o.yeni], emin: true,
+                      eklenen: true, tur: "olcu" };
+          yerler.push(t);
+          yer.set(o.yer, t);
+        }
+        continue;
+      }
+      const t = yer.get(o.yer);
+      if (!t) continue;
+      if (CEVAPLAR.includes(o.tur)) {
+        if (t.ilk === undefined) t.ilk = t.deger;
+        t.cevap = o.tur;
+        t.deger = o.yeni;
+      } else if (o.tur === "emin_duzeltme") {
+        if (t.ilk === undefined) t.ilk = t.deger;
+        t.deger = o.yeni;
+      }
+    }
+    return yerler;
+  }
+
+  // "Bitti"de gönderilen son sayılar: değeri bilinen (emin, cevaplanmış, eklenen) ve silinmemiş yerler
+  function sonSayilar(yerler) {
+    return yerler.filter((t) => duzenlenebilir(t) && t.deger !== null && t.deger !== undefined)
+      .map((t) => ({ yer: t.id, kutu: t.kutu, deger: t.deger, tur: t.tur || "olcu" }));
+  }
+
+  const Akis = { siradaki, sayac, Saat, degisti, duzenlenebilir, gecmisiUygula, sonSayilar };
   if (typeof module !== "undefined" && module.exports) module.exports = Akis;
   else kok.Akis = Akis;
 })(typeof window !== "undefined" ? window : globalThis);

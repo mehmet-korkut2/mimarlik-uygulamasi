@@ -13,10 +13,13 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from mimarlik.ekran import ayar as ayar_mod
+from mimarlik.ekran import kayit as kayit_mod
 from mimarlik.ekran.kayit import Cakisma, guvenli_ad, olay_yaz
 from mimarlik.ekran.veri import KAYNAKLAR, sozluk, yukle
 
 STATIK = Path(__file__).parent / "static"
+PLAN_YOK = "Bu kroki için plan henüz kurulamıyor (çok oda / eğik duvar, Faz 3)"
+GIZLI = ("kaynak", "rol")   # ekrana hiçbir yanıtta gitmez
 
 
 def _hata(kod: int, mesaj: str) -> JSONResponse:
@@ -30,7 +33,7 @@ def eksik_veriler(veri_kok: Path, kisiler: dict) -> list[str]:
 
 
 def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path) -> FastAPI:
-    kisiler, _yedek = ayar_mod.ayar_yukle(ayar_yolu)
+    kisiler, yedek = ayar_mod.ayar_yukle(ayar_yolu)
     app = FastAPI(title="Düzeltme ekranı")
     app.mount("/static", StaticFiles(directory=STATIK), name="static")
 
@@ -96,6 +99,57 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path) -
         if foto_kok.resolve() not in dosya.parents or not dosya.is_file():
             return _hata(404, f"Fotoğraf bulunamadı: {goreli}")
         return FileResponse(dosya)
+
+    def govdeden(govde: dict):
+        """(Kisi, kod, kaynak) ya da hata yanıtı."""
+        kisi, kod = str(govde.get("kisi")), str(govde.get("kroki"))
+        sonuc, hata = kisi_kroki(kisi, kod)
+        if hata:
+            return None, _hata(422, hata)
+        return (sonuc[0], kod, sonuc[1]), None
+
+    @app.post("/api/acilis")
+    def acilis(govde: dict = Body(...)):
+        s, hata = govdeden(govde)
+        if hata:
+            return hata
+        k, kod, kaynak = s
+        o = kayit_mod.acilis(kayit_kok, k.ad, kod, kaynak, ayar_mod.rol(k, kod))
+        return {"ilk_acilis": o["ilk_acilis"], "acilislar": o["acilislar"]}
+
+    @app.get("/api/gecmis/{kod}")
+    def gecmis(kod: str, kisi: str):
+        """Önceki olaylar (kaldığın yerden devam için); kaynak ve rol çıkarılır."""
+        sonuc, hata = kisi_kroki(kisi, kod)
+        if hata:
+            return _hata(404, hata)
+        olaylar = kayit_mod._onceki(kayit_kok / kisi / f"{kod}.jsonl")
+        return [{a: v for a, v in o.items() if a not in GIZLI} for o in olaylar]
+
+    @app.post("/api/ara")
+    def ara(govde: dict = Body(...)):
+        s, hata = govdeden(govde)
+        if hata:
+            return hata
+        try:
+            kayit_mod.ara(kayit_kok, s[0].ad, s[1], govde.get("ms"))
+        except ValueError as e:
+            return _hata(422, str(e))
+        return {"tamam": True}
+
+    @app.post("/api/bitti")
+    def bitti(govde: dict = Body(...)):
+        s, hata = govdeden(govde)
+        if hata:
+            return hata
+        k, kod, kaynak = s
+        try:
+            o = kayit_mod.bitir(kayit_kok, k.ad, kod, govde.get("son_sayilar"), yedek)
+        except ValueError as e:
+            return _hata(422, str(e))
+        yol = veri_yolu(kod, kaynak)
+        plan = yol is not None and yukle(yol).plan_kurulabilir
+        return {"plan_mesaji": None if plan else PLAN_YOK, "toplam_ms": o["toplam_ms"]}
 
     @app.post("/api/olay")
     def olay(govde: dict = Body(...)):

@@ -29,6 +29,7 @@
 - Görev 2 bitti (63ee279): kullanıcı denedi (04 açıldı, kayıt yazıldı); ön yüz notları Görev 4'e işlendi.
 - Görev 3 bitti (0a872eb): kişi seçimi, ayar + çapraz doğrulama, kaynak gizli; verisi olmayan kroki "hazır değil" diye atlanıyor.
 - Görev 4 bitti (403ef57) + taze inceleme düzeltmeleri (7e43ad7): hook Türkçe yollar (kritik), soru akışı, süre kuralı (her olay = önceki olaydan bu yana etkin süre), ağ hatası, cevaplı soruyu düzeltme, değişmeyen düzeltme kaydedilmez. Ertelenen küçükler: ilerleme kaydında (progress.md). Kullanıcı denemesi bekleniyor.
+- Görev 5 bitti: özet (ilk açılış, ara, bitiş, boşta, etkin süre, son sayılar), yedek, kaldığın yerden devam (/api/gecmis), Ara ver ve Bitti; kullanıcı denemesi bekleniyor.
 
 ## Genel kısıtlar
 
