@@ -30,3 +30,9 @@ deneyler/**/gorseller/
 
 # Claude masaüstü uygulamasının çıktı klasörü (mimar cevapları vb. özel belgeler)
 Claude outputs/
+
+# Düzeltme ekranı: kayıtlar (kişi/kroki olayları), dışa aktarılmış okumalar, yüklenen fotoğraflar ve
+# önizlemeler. Gizlilik hook'u (.githooks/pre-commit) bunları ayrıca engeller.
+kayitlar/
+veri/ekran/
+yuklenen/

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kroki düzeltme</title>
+  <link rel="stylesheet" href="/static/ekran.css">
+</head>
+<body>
+  <header>
+    <h1>Kroki düzeltme</h1>
+    <span id="baslik-bilgi"></span>
+  </header>
+  <main>
+    <section id="foto-alani">
+      <div id="foto-kap">
+        <img id="foto" alt="Kroki fotoğrafı">
+        <div id="isaretler"></div>
+      </div>
+    </section>
+    <aside id="panel">
+      <div id="durum">Yükleniyor…</div>
+      <div id="soru" hidden>
+        <h2>Bu sayı doğru mu?</h2>
+        <p class="ipucu">Turuncu çerçeveli yer. Doğru değeri seçin.</p>
+        <div id="adaylar"></div>
+        <form id="yaz-form">
+          <label for="yaz">Başka:</label>
+          <input id="yaz" inputmode="decimal" autocomplete="off">
+          <button type="submit">✓</button>
+        </form>
+        <button id="sayi-yok" class="ikincil">Burada sayı yok</button>
+      </div>
+    </aside>
+  </main>
+  <script src="/static/ekran.js"></script>
+</body>
+</html>

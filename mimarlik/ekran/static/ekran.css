@@ -1,0 +1,85 @@
+:root {
+  --zemin: #f6f5f2;
+  --yazi: #1f2328;
+  --cizgi: #d0d4d9;
+  --emin: #1a7f37;
+  --soru: #d4600b;
+  --vurgu: #0b5cad;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 18px;
+  background: var(--zemin);
+  color: var(--yazi);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--cizgi);
+  background: #fff;
+}
+
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 20px; margin: 0 0 6px; }
+
+main { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+
+#foto-alani { flex: 2; min-width: 0; }
+#foto-kap { position: relative; display: inline-block; max-width: 100%; }
+#foto { display: block; max-width: 100%; height: auto; }
+
+#isaretler { position: absolute; inset: 0; pointer-events: none; }
+.isaret { position: absolute; border: 2px solid; border-radius: 3px; }
+.isaret.emin { border-color: var(--emin); }
+.isaret.soru { border-color: var(--soru); border-width: 3px; }
+.isaret.etkin { border-color: var(--vurgu); border-width: 4px; box-shadow: 0 0 0 4px rgba(11, 92, 173, .25); }
+
+#panel {
+  flex: 1;
+  min-width: 280px;
+  position: sticky;
+  top: 16px;
+  background: #fff;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+#durum { margin-bottom: 12px; }
+#durum.hata { color: #b42318; font-weight: 600; }
+.ipucu { margin: 0 0 12px; color: #57606a; }
+
+button {
+  font: inherit;
+  font-size: 22px;
+  min-height: 56px;
+  padding: 8px 18px;
+  border: 1px solid var(--cizgi);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+button:hover { border-color: var(--vurgu); }
+button:disabled { opacity: .5; cursor: default; }
+
+#adaylar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+#adaylar button { min-width: 90px; font-weight: 600; }
+
+#yaz-form { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+#yaz-form label { font-size: 18px; }
+#yaz { font: inherit; font-size: 22px; width: 8em; min-height: 56px; padding: 6px 10px;
+       border: 1px solid var(--cizgi); border-radius: 8px; }
+
+.ikincil { width: 100%; background: #f3f4f6; }
+
+@media (max-width: 800px) {
+  main { flex-direction: column; }
+  #panel { position: static; width: 100%; }
+}

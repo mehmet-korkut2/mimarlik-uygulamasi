@@ -25,7 +25,8 @@
 - Onay değişiklikleri: yazma kutusu "+" kabul eder (Görev 4'teki kural); hook Görev 1'e alındı.
 
 **İlerleme:** (her görev bitince güncellenir)
-- Görev 1 bitti (fed7734): hook kurulu, 195 test geçiyor; kullanıcı denemesi bekleniyor.
+- Görev 1 bitti (fed7734, 3f1b143): hook kurulu; kullanıcı denedi, çalışıyor. Ek (kullanıcı): PDF/DWG/DXF de engelli, docs/gorseller/ hariç.
+- Görev 2 bitti: ekran 04 A ile açılıyor, ilk soru kaydediliyor; kullanıcı denemesi bekleniyor.
 
 ## Genel kısıtlar
 
