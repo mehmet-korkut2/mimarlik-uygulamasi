@@ -1,13 +1,23 @@
-// Düzeltme ekranı (Görev 3): kişi seçimi → oturumdaki ilk bitmemiş ve hazır kroki → ilk soru → olay kaydı.
-// Adres: /  ya da  /?kisi=mimar . Okuma kaynağı (A/B) ekrana gelmez; sunucu kayda kendisi ekler.
+// Düzeltme ekranı (Görev 4): kişi seçimi → sıradaki kroki → bütün sorular sırayla (kesitli), emin yer düzeltme,
+// eksik sayı ekleme. Fotoğraf ekrana sığar, tekerlekle yakınlaşır, sürüklenir, etkin soruya odaklanır.
+// Okuma kaynağı (A/B) ekrana gelmez; sunucu kayda kendisi ekler.
 
 const $ = (id) => document.getElementById(id);
 const p = new URLSearchParams(location.search);
-let KISI = p.get("kisi");
+const KISI = p.get("kisi");
+const DEGER = /^\d+(,\d+)?(\s*\+\s*\d+(,\d+)?)*( \d+(,\d+)?(\s*\+\s*\d+(,\d+)?)*)*$/;   // kayit.py ile aynı
+const BICIM_UYARI = "Yalnız sayı yazın: 120, 1,5 ya da 45+2";
+
 let KROKI = null;
-let veri = null;
-let soru = null;
+let veri = null;          // {kroki, fotograf, plan_kurulabilir, yerler: [...]}
+let sorular = [];         // emin olmayan yerler, yukarıdan aşağı, soldan sağa
+let sira = 0;             // şu anki soru
 let soruBaslangic = 0;
+let mesgul = false;       // istek sürerken ikinci tıklama yok sayılır
+let kutucuk = null;       // açık düzenleme/ekleme kutusu: {tur, yer?, nokta?, baslangic}
+const g = { s: 1, tx: 0, ty: 0 };   // sahne dönüşümü: ekran = t + s · fotoğraf
+
+// --- Yardımcılar -------------------------------------------------------------------------------------
 
 function durum(metin, hata = false) {
   $("durum").textContent = metin;
@@ -21,12 +31,20 @@ async function json(url) {
   return j;
 }
 
-// --- Kişi seçimi -------------------------------------------------------------------------------------
+async function olayGonder(olay) {
+  const r = await fetch("/api/olay", { method: "POST", headers: { "Content-Type": "application/json" },
+                                       body: JSON.stringify({ kisi: KISI, kroki: KROKI, ...olay }) });
+  const j = await r.json().catch(() => ({}));
+  return { durum: r.status, hata: j.hata };
+}
+
+const img = () => $("foto");
+const alan = () => $("foto-alani");
+
+// --- Kişi seçimi ve oturum ---------------------------------------------------------------------------
 
 async function girisGoster() {
   $("giris").hidden = false;
-  $("calisma").hidden = true;
-  $("baslik-bilgi").textContent = "";
   const kap = $("kisiler");
   kap.innerHTML = "";
   for (const ad of await json("/api/kisiler")) {
@@ -37,54 +55,192 @@ async function girisGoster() {
   }
 }
 
-// --- Oturum: sıradaki kroki --------------------------------------------------------------------------
-
 async function oturumBaslat() {
-  $("giris").hidden = true;
   $("calisma").hidden = false;
   let liste;
   try { liste = await json(`/api/oturum/${encodeURIComponent(KISI)}`); }
   catch (e) { durum(e.message, true); return; }
-  const atlanan = liste.filter((k) => !k.bitti && !k.hazir).map((k) => k.kod);
-  const sira = liste.findIndex((k) => !k.bitti && k.hazir);
-  if (sira < 0) {
-    durum(atlanan.length ? `Hazır kroki kalmadı (henüz hazır değil: ${atlanan.join(", ")}).`
-                         : "Bütün krokiler bitti. Teşekkürler!");
-    return;
-  }
-  KROKI = liste[sira].kod;
-  $("baslik-bilgi").textContent = `${KISI} · Kroki ${sira + 1}/${liste.length}`;
-  const atlananOnce = liste.slice(0, sira).filter((k) => !k.hazir && !k.bitti).map((k) => k.kod);
-  await krokiAc(atlananOnce.length ? `Kroki ${atlananOnce.join(", ")} henüz hazır değil, atlandı. ` : "");
+  const i = liste.findIndex((k) => !k.bitti && k.hazir);
+  const atlanan = liste.slice(0, i < 0 ? liste.length : i).filter((k) => !k.hazir && !k.bitti).map((k) => k.kod);
+  const atlamaNotu = atlanan.length ? `Kroki ${atlanan.join(", ")} henüz hazır değil, atlandı. ` : "";
+  if (i < 0) { durum(atlamaNotu + "Açılacak kroki kalmadı. Teşekkürler!"); return; }
+  KROKI = liste[i].kod;
+  $("baslik-bilgi").textContent = `${KISI} · Kroki ${i + 1}/${liste.length}`;
+  await krokiAc(atlamaNotu);
 }
 
-// --- Kroki ve soru -----------------------------------------------------------------------------------
+async function krokiAc(onEk) {
+  try { veri = await json(`/api/kroki/${encodeURIComponent(KROKI)}?kisi=${encodeURIComponent(KISI)}`); }
+  catch (e) { durum(e.message, true); return; }
+  img().onerror = async () => {
+    const h = await fetch(`/foto/${encodeURIComponent(KROKI)}`).then((x) => x.json()).catch(() => ({}));
+    durum(h.hata || "Fotoğraf açılamadı.", true);
+  };
+  img().onload = () => {
+    sorular = veri.yerler.filter((y) => !y.emin)
+      .sort((a, b) => (a.kutu[1] - b.kutu[1]) || (a.kutu[0] - b.kutu[0]));
+    sira = 0;
+    durum(onEk);
+    sigdir(false);
+    sonrakiSoru();
+  };
+  img().src = `/foto/${encodeURIComponent(KROKI)}`;
+}
 
-function isaretleriCiz() {
-  const img = $("foto");
-  const W = img.naturalWidth, H = img.naturalHeight;
+// --- Yakınlaştırma ve kaydırma -----------------------------------------------------------------------
+
+function uygula(akici) {
+  const s = $("sahne");
+  s.classList.toggle("akici", !!akici);
+  s.style.transform = `translate(${g.tx}px, ${g.ty}px) scale(${g.s})`;
+  s.style.setProperty("--olcek", g.s);
+  kutucukYerlestir();
+}
+
+function sigdirOlcek() {
+  const a = alan().getBoundingClientRect();
+  return Math.min(a.width / img().naturalWidth, a.height / img().naturalHeight);
+}
+
+function sigdir(akici = true) {
+  const a = alan().getBoundingClientRect();
+  g.s = sigdirOlcek();
+  g.tx = (a.width - img().naturalWidth * g.s) / 2;
+  g.ty = (a.height - img().naturalHeight * g.s) / 2;
+  uygula(akici);
+}
+
+function yakinlas(kat, ex, ey) {
+  const a = alan().getBoundingClientRect();
+  if (ex === undefined) { ex = a.width / 2; ey = a.height / 2; }
+  const yeni = Math.min(Math.max(g.s * kat, sigdirOlcek() * 0.5), 6);
+  g.tx = ex - (ex - g.tx) * (yeni / g.s);
+  g.ty = ey - (ey - g.ty) * (yeni / g.s);
+  g.s = yeni;
+  uygula(false);
+}
+
+function odaklan(y) {
+  // Kutunun ~8 katı bir alan (en az 360 px fotoğraf) görünecek kadar yakınlaş, kutuyu ortala
+  const a = alan().getBoundingClientRect();
+  const [x0, y0, x1, y1] = y.kutu;
+  const bolge = Math.max(8 * Math.max(x1 - x0, y1 - y0), 360);
+  g.s = Math.min(Math.max(Math.min(a.width, a.height) / bolge, sigdirOlcek()), 4);
+  g.tx = a.width / 2 - ((x0 + x1) / 2) * g.s;
+  g.ty = a.height / 2 - ((y0 + y1) / 2) * g.s;
+  uygula(true);
+}
+
+function fotoNoktasi(e) {
+  const a = alan().getBoundingClientRect();
+  return [(e.clientX - a.left - g.tx) / g.s, (e.clientY - a.top - g.ty) / g.s];
+}
+
+function yerBul(x, y) {
+  const pay = 4 / g.s;
+  return veri.yerler.find((t) => x >= t.kutu[0] - pay && x <= t.kutu[2] + pay
+                              && y >= t.kutu[1] - pay && y <= t.kutu[3] + pay);
+}
+
+(function surukleKur() {
+  let bas = null;
+  alan().addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const a = alan().getBoundingClientRect();
+    yakinlas(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - a.left, e.clientY - a.top);
+  }, { passive: false });
+  alan().addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("#yakinlik, .kutucuk")) return;
+    bas = { x: e.clientX, y: e.clientY, tx: g.tx, ty: g.ty, kaydi: false };
+    alan().setPointerCapture(e.pointerId);
+  });
+  alan().addEventListener("pointermove", (e) => {
+    if (bas) {
+      const dx = e.clientX - bas.x, dy = e.clientY - bas.y;
+      if (Math.hypot(dx, dy) > 4) bas.kaydi = true;
+      if (bas.kaydi) {
+        alan().classList.add("surukle");
+        g.tx = bas.tx + dx; g.ty = bas.ty + dy;
+        uygula(false);
+      }
+      return;
+    }
+    if (!veri || e.target.closest("#yakinlik, .kutucuk")) return;
+    const y = yerBul(...fotoNoktasi(e));
+    alan().classList.toggle("uzerinde", !!y);
+    parlat(y ? y.id : null);
+  });
+  alan().addEventListener("pointerup", (e) => {
+    if (!bas) return;
+    const tik = !bas.kaydi;
+    bas = null;
+    alan().classList.remove("surukle");
+    if (tik && veri) fotoTiklandi(e);
+  });
+  $("yakinlas").onclick = () => yakinlas(1.4);
+  $("uzaklas").onclick = () => yakinlas(1 / 1.4);
+  $("sigdir").onclick = () => sigdir();
+  window.addEventListener("resize", () => veri && sigdir(false));
+})();
+
+// --- İşaretler ve okunan sayılar listesi -------------------------------------------------------------
+
+function sinif(y) {
+  const c = ["isaret"];
+  if (y.eklenen) c.push("eklenen");
+  else if (y.deger === null) c.push("silindi");
+  else if (!y.emin) c.push("soru", ...(y.cevap ? ["cevaplandi"] : []));
+  else if (y.tur === "yukseklik") c.push("yukseklik");
+  if (sorular[sira] && sorular[sira].id === y.id) c.push("etkin");
+  return c.join(" ");
+}
+
+function ciz() {
   const kap = $("isaretler");
   kap.innerHTML = "";
   for (const y of veri.yerler) {
     const [x0, y0, x1, y1] = y.kutu;
     const d = document.createElement("div");
-    d.className = "isaret " + (y.emin ? "emin" : "soru") + (soru && y.id === soru.id ? " etkin" : "");
-    d.style.left = (100 * x0 / W) + "%";
-    d.style.top = (100 * y0 / H) + "%";
-    d.style.width = (100 * (x1 - x0) / W) + "%";
-    d.style.height = (100 * (y1 - y0) / H) + "%";
+    d.className = sinif(y);
+    d.dataset.id = y.id;
+    Object.assign(d.style, { left: x0 + "px", top: y0 + "px", width: (x1 - x0) + "px", height: (y1 - y0) + "px" });
     kap.appendChild(d);
   }
+  const liste = $("okunanlar");
+  liste.innerHTML = "";
+  for (const y of veri.yerler.filter((t) => t.emin || t.eklenen)) {
+    const b = document.createElement("button");
+    b.textContent = y.deger === null ? (y.ilk ?? "—") : y.deger;
+    b.className = y.eklenen ? "eklenen" : y.deger === null ? "silindi" : y.tur === "yukseklik" ? "yukseklik" : "";
+    b.title = y.tur === "yukseklik" ? "yükseklik notu" : "";
+    b.onmouseenter = () => parlat(y.id);
+    b.onmouseleave = () => parlat(null);
+    b.onclick = () => duzenleAc(y);
+    liste.appendChild(b);
+  }
+  $("sayac").textContent = sorular.length
+    ? `Soru ${Math.min(sira + 1, sorular.length)} / ${sorular.length}` : "Soru yok";
 }
 
-function sorular() {
-  // Fotoğrafta yukarıdan aşağı, soldan sağa
-  return veri.yerler.filter((y) => !y.emin)
-    .sort((a, b) => (a.kutu[1] - b.kutu[1]) || (a.kutu[0] - b.kutu[0]));
+function parlat(id) {
+  for (const d of document.querySelectorAll(".isaret.parla")) d.classList.remove("parla");
+  if (id) document.querySelector(`.isaret[data-id="${id}"]`)?.classList.add("parla");
 }
 
-function soruGoster(y, onEk) {
-  soru = y;
+// --- Sorular -----------------------------------------------------------------------------------------
+
+function sonrakiSoru() {
+  while (sira < sorular.length && sorular[sira].cevap) sira++;
+  ciz();
+  if (sira >= sorular.length) {
+    $("soru").hidden = true;
+    $("bitti-notu").hidden = false;
+    $("sayac").textContent = sorular.length ? `Soru ${sorular.length} / ${sorular.length} ✓` : "Soru yok";
+    return;
+  }
+  const y = sorular[sira];
+  $("bitti-notu").hidden = true;
+  $("soru").hidden = false;
   $("adaylar").innerHTML = "";
   y.adaylar.forEach((a, i) => {
     const b = document.createElement("button");
@@ -93,48 +249,144 @@ function soruGoster(y, onEk) {
     $("adaylar").appendChild(b);
   });
   $("yaz").value = "";
-  $("soru").hidden = false;
-  durum(`${onEk}${sorular().length} soru. İlk soru:`);
-  isaretleriCiz();
+  $("yaz-uyari").textContent = "";
+  kesitCiz(y);
+  odaklan(y);
   soruBaslangic = performance.now();
 }
 
+function kesitCiz(y) {
+  // Kutunun 3 katı (en az 192 px) kesit, yazı yönüne döndürülmüş; hedef kutu mavi çerçeveli
+  const [x0, y0, x1, y1] = y.kutu;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const sw = Math.max(3 * (x1 - x0), 192), sh = Math.max(3 * (y1 - y0), 192);
+  const dik = y.yon === 90 || y.yon === 270;
+  const cw = dik ? sh : sw, ch = dik ? sw : sh;
+  const k = Math.min(320 / cw, 240 / ch, 3);
+  const c = $("kesit");
+  c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+  const ctx = c.getContext("2d");
+  ctx.save();
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate(y.yon * Math.PI / 180);
+  ctx.scale(k, k);
+  ctx.drawImage(img(), cx - sw / 2, cy - sh / 2, sw, sh, -sw / 2, -sh / 2, sw, sh);
+  ctx.strokeStyle = "#0b5cad";
+  ctx.lineWidth = 3 / k;
+  ctx.strokeRect(x0 - cx - 3, y0 - cy - 3, x1 - x0 + 6, y1 - y0 + 6);
+  ctx.restore();
+}
+
 async function cevapla(tur, yeni) {
+  if (mesgul) return;
+  const y = sorular[sira];
   const sure_ms = Math.round(performance.now() - soruBaslangic);
+  mesgul = true;
   for (const b of document.querySelectorAll("#soru button")) b.disabled = true;
-  const olay = { kisi: KISI, kroki: KROKI, yer: soru.id, tur, sure_ms, eski: soru.deger, yeni };
-  const r = await fetch("/api/olay", { method: "POST", headers: { "Content-Type": "application/json" },
-                                       body: JSON.stringify(olay) });
-  if (r.ok) {
-    $("soru").hidden = true;
-    durum("Kaydedildi. (Bu sürümde yalnız ilk soru soruluyor.)");
+  const r = await olayGonder({ yer: y.id, tur, sure_ms, eski: y.deger, yeni });
+  mesgul = false;
+  for (const b of document.querySelectorAll("#soru button")) b.disabled = false;
+  if (r.durum === 200 || r.durum === 409) {   // 409: bu soru daha önce cevaplanmış
+    y.cevap = tur;
+    sira++;
+    durum(r.durum === 409 ? "Bu soru daha önce cevaplanmıştı, sıradakine geçildi." : "");
+    sonrakiSoru();
   } else {
-    const j = await r.json().catch(() => ({}));
-    durum("Kaydedilemedi: " + (j.hata || r.status), true);
-    for (const b of document.querySelectorAll("#soru button")) b.disabled = false;
+    $("yaz-uyari").textContent = "Kaydedilemedi: " + (r.hata || r.durum);
   }
 }
 
 $("yaz-form").onsubmit = (e) => {
   e.preventDefault();
   const v = $("yaz").value.trim();
-  if (v) cevapla("yazma", v);
+  if (!DEGER.test(v)) { $("yaz-uyari").textContent = BICIM_UYARI; return; }
+  cevapla("yazma", v);
 };
 $("sayi-yok").onclick = () => cevapla("sayi_yok", null);
 
-async function krokiAc(onEk) {
-  try { veri = await json(`/api/kroki/${encodeURIComponent(KROKI)}?kisi=${encodeURIComponent(KISI)}`); }
-  catch (e) { durum(e.message, true); return; }
-  const img = $("foto");
-  img.onerror = async () => {
-    const h = await fetch(`/foto/${encodeURIComponent(KROKI)}`).then((x) => x.json()).catch(() => ({}));
-    durum(h.hata || "Fotoğraf açılamadı.", true);
-  };
-  img.onload = () => {
-    const ilk = sorular()[0];
-    if (ilk) soruGoster(ilk, onEk); else { isaretleriCiz(); durum(onEk + "Bu krokide soru yok."); }
-  };
-  img.src = `/foto/${encodeURIComponent(KROKI)}`;
+// --- Fotoğrafa tıklama: emin yeri düzelt ya da eksik sayı ekle ----------------------------------------
+
+function fotoTiklandi(e) {
+  const [x, y] = fotoNoktasi(e);
+  const yer = yerBul(x, y);
+  if (!yer) return eklemeAc(x, y);
+  if (yer.emin || yer.eklenen) return duzenleAc(yer);
+  const i = sorular.indexOf(yer);   // turuncu bir soruya tıklandı: o soruya geç
+  if (i >= 0 && !yer.cevap) { sira = i; sonrakiSoru(); }
 }
+
+function karakterBoyu() {
+  const h = veri.yerler.map((t) => Math.min(t.kutu[2] - t.kutu[0], t.kutu[3] - t.kutu[1])).sort((a, b) => a - b);
+  return h.length ? h[Math.floor(h.length / 2)] : 40;
+}
+
+function kutucukAc(bilgi, baslik, deger, yokDugmesi) {
+  kutucuk = { ...bilgi, baslangic: performance.now() };
+  $("kutucuk-baslik").textContent = baslik;
+  $("kutucuk-deger").value = deger ?? "";
+  $("kutucuk-uyari").textContent = "";
+  $("kutucuk-yok").hidden = !yokDugmesi;
+  $("kutucuk").hidden = false;
+  kutucukYerlestir();
+  $("kutucuk-deger").focus();
+  $("kutucuk-deger").select();
+}
+
+function kutucukKapat() {
+  kutucuk = null;
+  $("kutucuk").hidden = true;
+}
+
+function kutucukYerlestir() {
+  if (!kutucuk) return;
+  const [x, y] = kutucuk.nokta;
+  const a = alan().getBoundingClientRect();
+  const k = $("kutucuk");
+  const sx = Math.min(Math.max(g.tx + x * g.s + 12, 8), a.width - k.offsetWidth - 8);
+  const sy = Math.min(Math.max(g.ty + y * g.s + 12, 8), a.height - k.offsetHeight - 8);
+  k.style.left = sx + "px";
+  k.style.top = sy + "px";
+}
+
+function duzenleAc(yer) {
+  kutucukAc({ tur: "emin_duzeltme", yer, nokta: [yer.kutu[2], yer.kutu[3]] },
+            yer.tur === "yukseklik" ? "Yükseklik notunu düzelt" : "Okunan sayıyı düzelt",
+            yer.deger, true);
+  parlat(yer.id);
+}
+
+function eklemeAc(x, y) {
+  kutucukAc({ tur: "ekleme", nokta: [x, y] }, "Bu noktaya sayı ekle", "", false);
+}
+
+async function kutucukKaydet(yeni) {
+  if (mesgul || !kutucuk) return;
+  if (yeni !== null && !DEGER.test(yeni)) { $("kutucuk-uyari").textContent = BICIM_UYARI; return; }
+  const sure_ms = Math.round(performance.now() - kutucuk.baslangic);
+  mesgul = true;
+  let r;
+  if (kutucuk.tur === "ekleme") {
+    const h = karakterBoyu(), [x, y] = kutucuk.nokta;
+    const kutu = [x - h / 2, y - h / 2, x + h / 2, y + h / 2].map((v) => Math.round(v * 10) / 10);
+    const id = "e" + Date.now();
+    r = await olayGonder({ yer: id, tur: "ekleme", sure_ms, eski: null, yeni, kutu });
+    if (r.durum === 200) veri.yerler.push({ id, kutu, yon: 0, deger: yeni, adaylar: [yeni], emin: true,
+                                            eklenen: true, tur: "olcu" });
+  } else {
+    const yer = kutucuk.yer;
+    r = await olayGonder({ yer: yer.id, tur: "emin_duzeltme", sure_ms, eski: yer.deger, yeni });
+    if (r.durum === 200) { if (yer.ilk === undefined) yer.ilk = yer.deger; yer.deger = yeni; }
+  }
+  mesgul = false;
+  if (r.durum === 200) { kutucukKapat(); ciz(); }
+  else $("kutucuk-uyari").textContent = "Kaydedilemedi: " + (r.hata || r.durum);
+}
+
+$("kutucuk").onsubmit = (e) => { e.preventDefault(); kutucukKaydet($("kutucuk-deger").value.trim()); };
+$("kutucuk-yok").onclick = () => kutucukKaydet(null);
+$("kutucuk-vazgec").onclick = () => { kutucukKapat(); parlat(null); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && kutucuk) kutucukKapat(); });
+
+// --- Başlat ------------------------------------------------------------------------------------------
 
 (KISI ? oturumBaslat() : girisGoster()).catch((e) => { $("calisma").hidden = false; durum(e.message, true); });

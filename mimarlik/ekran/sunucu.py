@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from mimarlik.ekran import ayar as ayar_mod
-from mimarlik.ekran.kayit import guvenli_ad, olay_yaz
+from mimarlik.ekran.kayit import Cakisma, guvenli_ad, olay_yaz
 from mimarlik.ekran.veri import KAYNAKLAR, sozluk, yukle
 
 STATIK = Path(__file__).parent / "static"
@@ -105,6 +105,8 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path) -
         k, kaynak = sonuc
         try:
             olay_yaz(kayit_kok, {**govde, "kaynak": kaynak, "rol": ayar_mod.rol(k, govde["kroki"])})
+        except Cakisma as e:
+            return _hata(409, str(e))
         except ValueError as e:
             return _hata(422, str(e))
         return {"tamam": True}

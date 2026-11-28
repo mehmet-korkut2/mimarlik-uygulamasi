@@ -17,3 +17,13 @@ def test_a_sayilari():
     assert all(y.yon in (0, 90, 180, 270) for y in yerler)
     assert all(v.kaynak == "A" and not v.plan_kurulabilir and v.fotograf.startswith("ornekler/0") for v in veriler)
     assert len({y.id for y in veriler[0].yerler}) == len(veriler[0].yerler)
+
+
+def test_yukseklik_turu():
+    # Florence 03'te "h1"/"h2" önekini hiçbir yerde okumamış; 04–07'deki yükseklik notları (liste: 248, 244, 260, 221)
+    tur = {(k, y.id): y.tur for k in KODLAR for y in a_verisi(k).yerler}
+    for anahtar in (("04", "y21"), ("05", "y03"), ("06", "y04"), ("07", "y16")):
+        assert tur[anahtar] == "yukseklik", anahtar
+    assert sum(t == "yukseklik" for t in tur.values()) == 7   # 04: 2, 05: 3, 06: 1, 07: 1
+    assert all(t in ("olcu", "yukseklik") for t in tur.values())
+    assert not any(t == "yukseklik" for (k, _), t in tur.items() if k == "03")

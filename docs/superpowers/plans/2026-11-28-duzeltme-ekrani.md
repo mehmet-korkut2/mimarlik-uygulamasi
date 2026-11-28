@@ -27,7 +27,8 @@
 **İlerleme:** (her görev bitince güncellenir)
 - Görev 1 bitti (fed7734, 3f1b143): hook kurulu; kullanıcı denedi, çalışıyor. Ek (kullanıcı): PDF/DWG/DXF de engelli, docs/gorseller/ hariç.
 - Görev 2 bitti (63ee279): kullanıcı denedi (04 açıldı, kayıt yazıldı); ön yüz notları Görev 4'e işlendi.
-- Görev 3 bitti: kişi seçimi, ayar + çapraz doğrulama, kaynak gizli; verisi olmayan kroki "hazır değil" diye atlanıyor; kullanıcı denemesi bekleniyor.
+- Görev 3 bitti (0a872eb): kişi seçimi, ayar + çapraz doğrulama, kaynak gizli; verisi olmayan kroki "hazır değil" diye atlanıyor.
+- Görev 4 bitti: bütün sorular + kesit, yakınlaştırma/odak, sayaç, renk açıklaması, yükseklik türü, emin düzeltme, ekleme, "+" kuralı; taze inceleme ve kullanıcı denemesi bekleniyor.
 
 ## Genel kısıtlar
 

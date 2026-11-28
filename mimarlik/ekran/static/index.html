@@ -10,31 +10,70 @@
   <header>
     <h1>Kroki düzeltme</h1>
     <span id="baslik-bilgi"></span>
+    <span id="sayac"></span>
   </header>
+
   <section id="giris" hidden>
     <h2>Kimsiniz?</h2>
     <div id="kisiler"></div>
   </section>
+
   <main id="calisma" hidden>
-    <section id="foto-alani">
-      <div id="foto-kap">
-        <img id="foto" alt="Kroki fotoğrafı">
+    <section id="foto-alani" aria-label="Kroki fotoğrafı">
+      <div id="sahne">
+        <img id="foto" alt="Kroki fotoğrafı" draggable="false">
         <div id="isaretler"></div>
       </div>
+      <div id="yakinlik">
+        <button id="yakinlas" title="Yakınlaştır">+</button>
+        <button id="uzaklas" title="Uzaklaştır">−</button>
+        <button id="sigdir" title="Bütün fotoğraf">Sığdır</button>
+      </div>
+      <form id="kutucuk" class="kutucuk" hidden>
+        <div id="kutucuk-baslik"></div>
+        <input id="kutucuk-deger" inputmode="decimal" autocomplete="off">
+        <div class="kutucuk-dugmeler">
+          <button type="submit" id="kutucuk-kaydet">Kaydet</button>
+          <button type="button" id="kutucuk-yok" class="ikincil">Sayı yok</button>
+          <button type="button" id="kutucuk-vazgec" class="ikincil">Vazgeç</button>
+        </div>
+        <div id="kutucuk-uyari" class="uyari"></div>
+      </form>
     </section>
+
     <aside id="panel">
+      <ul id="renkler">
+        <li><span class="ornek emin"></span>okundu</li>
+        <li><span class="ornek yukseklik"></span>yükseklik notu</li>
+        <li><span class="ornek soru"></span>soru</li>
+        <li><span class="ornek etkin"></span>şu anki soru</li>
+        <li><span class="ornek eklenen"></span>sizin eklediğiniz</li>
+      </ul>
       <div id="durum">Yükleniyor…</div>
+
       <div id="soru" hidden>
-        <h2>Bu sayı doğru mu?</h2>
-        <p class="ipucu">Turuncu çerçeveli yer. Doğru değeri seçin.</p>
+        <h2>Burada hangi sayı yazıyor?</h2>
+        <canvas id="kesit" width="320" height="200" aria-label="Fotoğraftan kesit"></canvas>
         <div id="adaylar"></div>
         <form id="yaz-form">
           <label for="yaz">Başka:</label>
-          <input id="yaz" inputmode="decimal" autocomplete="off">
+          <input id="yaz" inputmode="decimal" autocomplete="off" placeholder="ör. 120 ya da 45+2">
           <button type="submit">✓</button>
         </form>
-        <button id="sayi-yok" class="ikincil">Burada sayı yok</button>
+        <div id="yaz-uyari" class="uyari"></div>
+        <button id="sayi-yok" class="ikincil genis">Burada sayı yok</button>
       </div>
+
+      <div id="bitti-notu" hidden>
+        <h2>Sorular bitti</h2>
+        <p>Eksik bir sayı varsa fotoğrafta yerine tıklayıp yazın. Okunan bir sayı yanlışsa üzerine tıklayıp
+          düzeltin.</p>
+      </div>
+
+      <details id="okunan-kutu" open>
+        <summary>Okunan sayılar <span class="ipucu">(tıklayınca düzeltilir)</span></summary>
+        <div id="okunanlar"></div>
+      </details>
     </aside>
   </main>
   <script src="/static/ekran.js"></script>

@@ -113,3 +113,57 @@ def test_fotograf_yoksa_404_ve_mesaj(kurulum):
     r = istemci.get("/foto/99")
     assert r.status_code == 404
     assert "Fotoğraf bulunamadı: ornekler/99.jpg" in r.json()["hata"]
+
+
+# --- Görev 4: yazma kuralları, çift cevap, emin düzeltme, ekleme ------------------------------------------
+
+def test_ayni_yer_iki_kez_tek_cevap(kurulum):
+    istemci, kayit, _ = kurulum
+    assert istemci.post("/api/olay", json=olay()).status_code == 200
+    r = istemci.post("/api/olay", json=olay(tur="onay", yeni="1,5 20"))
+    assert r.status_code == 409 and "hata" in r.json()
+    assert len(satirlar(kayit, "mimar", "99")) == 1
+
+
+def test_yazma_gecersiz_deger_reddedilir(kurulum):
+    istemci, kayit, _ = kurulum
+    for kotu in ("12o", "", " 12", "45+", "1,", "12  3", None):
+        assert istemci.post("/api/olay", json=olay(tur="yazma", yeni=kotu)).status_code == 422, kotu
+    assert not (kayit / "mimar" / "99.jsonl").exists()
+
+
+def test_arti_kabul_ve_hesaplanir(kurulum):
+    istemci, kayit, _ = kurulum
+    assert istemci.post("/api/olay", json=olay(tur="yazma", yeni="45+2")).status_code == 200
+    assert istemci.post("/api/olay", json=olay(yer="y02", tur="yazma", yeni="1,5+0,5 20")).status_code == 200
+    s = satirlar(kayit, "mimar", "99")
+    assert (s[0]["yeni"], s[0]["yeni_deger"]) == ("45+2", "47")
+    assert (s[1]["yeni"], s[1]["yeni_deger"]) == ("1,5+0,5 20", "2 20")
+
+
+def test_aday_ve_sayi_yok_yeni_deger(kurulum):
+    istemci, kayit, _ = kurulum
+    istemci.post("/api/olay", json=olay())
+    istemci.post("/api/olay", json=olay(yer="y02", tur="sayi_yok", yeni=None))
+    s = satirlar(kayit, "mimar", "99")
+    assert s[0]["yeni_deger"] == "1,5 26" and s[1]["yeni_deger"] is None
+
+
+def test_emin_duzeltme_tekrar_yazilabilir(kurulum):
+    istemci, kayit, _ = kurulum
+    for yeni in ("126", "128", None):
+        assert istemci.post("/api/olay", json=olay(yer="y00", tur="emin_duzeltme", eski="120",
+                                                   yeni=yeni)).status_code == 200
+    assert [x["yeni_deger"] for x in satirlar(kayit, "mimar", "99")] == ["126", "128", None]
+    assert istemci.post("/api/olay", json=olay(yer="y00", tur="emin_duzeltme", yeni="12a")).status_code == 422
+
+
+def test_ekleme_kutu_ister(kurulum):
+    istemci, kayit, _ = kurulum
+    ek = olay(yer="e1", tur="ekleme", eski=None, yeni="85")
+    assert istemci.post("/api/olay", json=ek).status_code == 422               # kutu yok
+    assert istemci.post("/api/olay", json={**ek, "kutu": [1, 2, 3]}).status_code == 422
+    assert istemci.post("/api/olay", json={**ek, "yer": "y9", "kutu": [1, 2, 30, 40]}).status_code == 422
+    assert istemci.post("/api/olay", json={**ek, "kutu": [1, 2, 30, 40]}).status_code == 200
+    assert istemci.post("/api/olay", json={**ek, "kutu": [1, 2, 30, 40]}).status_code == 409   # aynı e1
+    assert satirlar(kayit, "mimar", "99")[0]["kutu"] == [1, 2, 30, 40]

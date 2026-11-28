@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 KAYNAKLAR = ("A", "B", "canli")
+YER_TURLERI = ("olcu", "yukseklik")
 
 
 @dataclass
@@ -20,6 +21,7 @@ class Yer:
     adaylar: list[str]
     emin: bool
     duvar: list[list[float]] | None = None   # 01–02: bağlı duvarın fotoğraftaki iki ucu
+    tur: str = "olcu"                        # "olcu" | "yukseklik" (H=, h1, K.H=: duvar ölçüsü değil, bağlanmaz)
 
 
 @dataclass
