@@ -33,6 +33,7 @@
       <div id="sahne">
         <img id="foto" alt="Kroki fotoğrafı" draggable="false">
         <div id="isaretler"></div>
+        <svg id="duvar-katmani" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
       <div id="yakinlik">
         <button id="yakinlas" title="Yakınlaştır">+</button>
@@ -45,6 +46,7 @@
         <div class="kutucuk-dugmeler">
           <button type="submit" id="kutucuk-kaydet">Kaydet</button>
           <button type="button" id="kutucuk-yok" class="ikincil">Sayı yok</button>
+          <button type="button" id="kutucuk-duvar" class="ikincil" hidden>Yanlış duvar</button>
           <button type="button" id="kutucuk-vazgec" class="ikincil">Vazgeç</button>
         </div>
         <div id="kutucuk-uyari" class="uyari"></div>
@@ -62,9 +64,10 @@
       <div id="durum">Yükleniyor…</div>
 
       <div id="soru" hidden>
-        <h2>Burada hangi sayı yazıyor?</h2>
+        <h2 id="soru-baslik">Burada hangi sayı yazıyor?</h2>
         <canvas id="kesit" width="320" height="200" aria-label="Fotoğraftan kesit"></canvas>
         <div id="adaylar"></div>
+        <p id="kapi-notu" class="ipucu" hidden>Cevabınız kaydedilir; bu sürümde planı değiştirmez.</p>
         <form id="yaz-form">
           <label for="yaz">Başka:</label>
           <input id="yaz" inputmode="decimal" autocomplete="off" placeholder="ör. 120 ya da 45+2">
@@ -72,6 +75,7 @@
         </form>
         <div id="yaz-uyari" class="uyari"></div>
         <button id="sayi-yok" class="ikincil genis">Burada sayı yok</button>
+        <button id="yanlis-duvar" class="ikincil genis" hidden>Bu sayı yanlış duvara bağlanmış</button>
       </div>
 
       <div id="bitti-notu" hidden>
@@ -83,6 +87,10 @@
       <div id="bitti-sonuc" hidden>
         <h2>Kaydedildi</h2>
         <p id="plan-mesaji"></p>
+        <ul id="kapanma-listesi"></ul>
+        <p id="baglanamayan" class="uyari"></p>
+        <img id="plan-onizleme" alt="Plan önizlemesi" hidden>
+        <div id="indirme"></div>
         <button id="sonraki-kroki" class="genis">Sonraki kroki</button>
       </div>
 

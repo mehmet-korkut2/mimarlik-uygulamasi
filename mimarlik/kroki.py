@@ -18,7 +18,7 @@ import math
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import cv2
@@ -36,6 +36,30 @@ from mimarlik.on_isleme import cizgileri_sil, karakter_yuksekligi, murekkep_mask
 from mimarlik.plan_cizimi import ciz
 
 Sor = Callable[[str, bytes], str]
+
+
+@dataclass
+class Duzeltme:
+    """Düzeltme ekranından gelen kullanıcı düzeltmeleri (okuma kodu değişmez; okumadan sonra uygulanır).
+
+    degerler: ölçünün bölge kutusu (rapordaki `bolge`) -> yeni değer (cm) ya da None (sayı yok: ölçü düşer).
+    eklenenler: kullanıcının eklediği sayılar (değer, kutu): değer atamadan önce okunan öğelere katılır.
+    """
+    degerler: dict[tuple[float, float, float, float], int | None]
+    eklenenler: list[tuple[int, tuple[float, float, float, float]]]
+
+
+def _duzeltmeyi_uygula(olculer, degerler):
+    out = []
+    for o in olculer:
+        anahtar = tuple(o.bolge) if o.bolge is not None else None
+        if anahtar in degerler:
+            yeni = degerler[anahtar]
+            if yeni is None:
+                continue
+            o = replace(o, deger=int(yeni), emin=True, sebep="")
+        out.append(o)
+    return out
 
 
 def _parca_geometrisi(sonuc, eslem: dict[str, str]) -> dict[str, list]:
@@ -106,7 +130,7 @@ def _y2(silinmis, sonuc, sor, kayit):
     return parca_gorseli, eslem, geometri, ham_parcalar, kaynak, okuma.parca_degerlerini_ayristir(ham_parcalar, eslem)
 
 
-def coz(bgr: np.ndarray, sor: Sor, kayit: dict | None = None) -> dict:
+def coz(bgr: np.ndarray, sor: Sor, kayit: dict | None = None, duzeltme: Duzeltme | None = None) -> dict:
     """Bütün adımlar; dosya yazmaz. Döner: rapor sözlüğü + "_doc" (DXF) ve "_parca_gorseli".
 
     kayit: önceki çalıştırmanın "ham" bölümü (--okuma). Qwen-1 cevabı her zaman kayıttan alınır; Y2 cevabı
@@ -126,6 +150,8 @@ def coz(bgr: np.ndarray, sor: Sor, kayit: dict | None = None) -> dict:
     sureler["qwen_sayilar_s"] = time.perf_counter() - t0
     gen, yuk = bgr.shape[1], bgr.shape[0]
     ogeler = okuma.sayilari_ayristir(ham_sayilar, gen, yuk)
+    if duzeltme:
+        ogeler = list(ogeler) + [(int(d), tuple(k)) for d, k in duzeltme.eklenenler]
 
     # 1. geçiş (kapı kuralı yok): kapı ipuçları için
     t0 = time.perf_counter()
@@ -141,6 +167,8 @@ def coz(bgr: np.ndarray, sor: Sor, kayit: dict | None = None) -> dict:
     sureler["qwen_parcalar_s"] = time.perf_counter() - t0
 
     olculer, sadece_y2 = birlestir(kroki.olculer, kroki.yeri_bulunamayan, y2, sonuc, h, kapi_parcalari(sonuc, h))
+    if duzeltme:
+        olculer = _duzeltmeyi_uygula(olculer, duzeltme.degerler)
     plan = plan_kur(sonuc, olculer, h)
     doc, kontrol_notlari = ciz(plan, olculer, sadece_y2)
 
@@ -166,6 +194,8 @@ def coz(bgr: np.ndarray, sor: Sor, kayit: dict | None = None) -> dict:
         "ham": {"sayilar": ham_sayilar, "parcalar": ham_parcalar, "eslem": eslem, "parcalar_geometri": geometri,
                 "sayilar_kaynagi": "kayit" if kayit else "qwen", "parcalar_kaynagi": y2_kaynagi},
         "sure_s": {k: round(v, 1) for k, v in sureler.items()},
+        "parcalar_px": {p.id: [[round(v, 1) for v in p.bas], [round(v, 1) for v in p.bit]]
+                        for k in sonuc.kenarlar for p in k.parcalar},
         "_doc": doc,
         "_parca_gorseli": parca_gorseli,
     }

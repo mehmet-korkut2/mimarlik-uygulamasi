@@ -169,3 +169,13 @@ button:disabled { opacity: .5; cursor: default; }
   main { height: auto; grid-template-columns: 1fr; }
   #foto-alani { height: 60vh; }
 }
+
+/* Canlı kroki (01–02): bağlı duvar, plan sonucu */
+#duvar-katmani { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+#duvar-katmani line { stroke: var(--etkin); stroke-width: calc(8px / var(--olcek)); stroke-linecap: round; opacity: .55; }
+.isaret.kapi { border-color: var(--soru); border-style: dashed; border-radius: 50%; }
+#kapanma-listesi { margin: 6px 0; padding-left: 20px; }
+#plan-onizleme { width: 100%; border: 1px solid var(--cizgi); border-radius: 6px; margin: 8px 0; }
+#indirme { display: flex; gap: 8px; flex-wrap: wrap; }
+#indirme a { display: inline-block; padding: 10px 16px; border: 1px solid var(--cizgi); border-radius: 8px;
+             text-decoration: none; color: var(--etkin); font-weight: 600; }

@@ -31,6 +31,8 @@
 - Görev 3 bitti (0a872eb): kişi seçimi, ayar + çapraz doğrulama, kaynak gizli; verisi olmayan kroki "hazır değil" diye atlanıyor.
 - Görev 4 bitti (403ef57) + taze inceleme düzeltmeleri (7e43ad7): hook Türkçe yollar (kritik), soru akışı, süre kuralı (her olay = önceki olaydan bu yana etkin süre), ağ hatası, cevaplı soruyu düzeltme, değişmeyen düzeltme kaydedilmez. Ertelenen küçükler: ilerleme kaydında (progress.md). Kullanıcı denemesi bekleniyor.
 - Görev 5 bitti: özet (ilk açılış, ara, bitiş, boşta, etkin süre, son sayılar), yedek, kaldığın yerden devam (/api/gecmis), Ara ver ve Bitti; kullanıcı denemesi bekleniyor.
+- Görev 6 bitti (20ea99f): B dışa aktarımı (13 uyuşan, 73 soru).
+- Görev 7 bitti: 01–02 canlı akış (kroki.coz düzeltme girişi, canli.py, ısınma hazırlığı, duvar vurgusu, yanlış duvar, kapı soruları, plan + DXF/DWG + kapanma). Kapı cevabı planı değiştirmez (ruling).
 
 ## Genel kısıtlar
 

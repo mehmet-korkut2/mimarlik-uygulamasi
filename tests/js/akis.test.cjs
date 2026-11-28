@@ -81,3 +81,13 @@ test("son sayılar: bilinen ve silinmemiş yerler (Faz 3 doğru cevabı)", () =>
   assert.deepEqual(sonSayilar(yerler).map((s) => [s.yer, s.deger, s.tur]),
                    [["y0", "120", "olcu"], ["y1", "65", "olcu"], ["y3", "248", "yukseklik"], ["e1", "90", "olcu"]]);
 });
+
+test("kapı soruları: cevap kaydı uygulanır, düzeltme kutusu açılmaz, son sayılara girmez (Görev 7)", () => {
+  const yerler = [{ id: "o0", kutu: [0, 0, 1, 1], deger: "300", emin: true, tur: "olcu" },
+                  { id: "k0", kutu: [5, 5, 9, 9], deger: null, adaylar: [], emin: false, kapi: true }];
+  gecmisiUygula(yerler, [{ yer: "k0", tur: "kapi_cevabi", yeni: "evet" }]);
+  assert.equal(yerler[1].cevap, "kapi_cevabi");
+  assert.equal(yerler[1].deger, null);
+  assert.equal(duzenlenebilir(yerler[1]), false);
+  assert.deepEqual(sonSayilar(yerler).map((s) => s.yer), ["o0"]);
+});

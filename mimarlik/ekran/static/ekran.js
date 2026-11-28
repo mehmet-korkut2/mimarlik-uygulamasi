@@ -97,6 +97,12 @@ async function krokiAc(onEk) {
     const a = await post("/api/acilis", {});
     if (a.acilislar > 1 && gecmis.length) onEk += "Kaldığınız yerden devam ediliyor. ";
   } catch (e) { durum(e.message, true); return; }
+  const kb = Math.max(karakterBoyu() * 2, 40);
+  for (const k of veri.kapi_sorulari || []) {
+    const [x, y] = k.nokta;
+    veri.yerler.push({ id: k.id, kutu: [x - kb, y - kb, x + kb, y + kb], yon: 0, deger: null, adaylar: [],
+                       emin: false, kapi: true, tur: "kapi" });
+  }
   Akis.gecmisiUygula(veri.yerler, gecmis);
   $("ara-ver").hidden = false;
   $("bitir").hidden = false;
@@ -216,7 +222,8 @@ function yerBul(x, y) {
 
 function sinif(y) {
   const c = ["isaret"];
-  if (y.eklenen) c.push("eklenen");
+  if (y.kapi) c.push("soru", "kapi", ...(y.cevap ? ["cevaplandi"] : []));
+  else if (y.eklenen) c.push("eklenen");
   else if (y.deger === null) c.push("silindi");
   else if (!y.emin) c.push("soru", ...(y.cevap ? ["cevaplandi"] : []));
   else if (y.tur === "yukseklik") c.push("yukseklik");
@@ -248,6 +255,33 @@ function ciz() {
     liste.appendChild(b);
   }
   $("sayac").textContent = Akis.sayac(sorular);
+  duvarCiz();
+}
+
+// Bağlı duvar (01–02): şu anki soru ya da açık düzeltme kutusunun yeri
+function duvarCiz(id) {
+  const svg = $("duvar-katmani");
+  svg.setAttribute("width", img().naturalWidth);
+  svg.setAttribute("height", img().naturalHeight);
+  svg.innerHTML = "";
+  const hedef = id ? veri.yerler.find((t) => t.id === id)
+    : (kutucuk && kutucuk.yer) || (sira >= 0 ? sorular[sira] : null);
+  if (!hedef || !hedef.duvar) return;
+  const [[x1, y1], [x2, y2]] = hedef.duvar;
+  const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  Object.entries({ x1, y1, x2, y2 }).forEach(([k, v]) => l.setAttribute(k, v));
+  svg.appendChild(l);
+}
+
+async function yanlisDuvar(yer) {
+  if (mesgul || !yer) return;
+  const sure = sureAl();
+  mesgul = true;
+  let r;
+  try { r = await olayGonder({ yer: yer.id, tur: "baglama_yanlis", sure_ms: sure.ms, eski: yer.deger, yeni: null }); }
+  finally { mesgul = false; }
+  if (r.durum === 200) durum("Kaydedildi: bu sayının duvarı yanlış.");
+  else { sure.geriAl(); durum("Kaydedilemedi: " + (r.hata || r.durum), true); }
 }
 
 function parlat(id) {
@@ -270,12 +304,19 @@ function sonrakiSoru() {
   $("bitti-notu").hidden = true;
   $("soru").hidden = false;
   $("adaylar").innerHTML = "";
-  y.adaylar.forEach((a, i) => {
+  $("soru-baslik").textContent = y.kapi ? "Burada kapı var mı?" : "Burada hangi sayı yazıyor?";
+  $("yaz-form").hidden = !!y.kapi;
+  $("sayi-yok").hidden = !!y.kapi;
+  $("kapi-notu").hidden = !y.kapi;
+  $("yanlis-duvar").hidden = !y.duvar;
+  const secenekler = y.kapi ? [["Evet, kapı", "kapi_cevabi", "evet"], ["Hayır", "kapi_cevabi", "hayir"]]
+    : y.adaylar.map((a, i) => [a, i === 0 ? "onay" : "aday_secimi", a]);
+  for (const [metin, tur, deger] of secenekler) {
     const b = document.createElement("button");
-    b.textContent = a;
-    b.onclick = () => cevapla(i === 0 ? "onay" : "aday_secimi", a);
+    b.textContent = metin;
+    b.onclick = () => cevapla(tur, deger);
     $("adaylar").appendChild(b);
-  });
+  }
   $("yaz").value = "";
   $("yaz-uyari").textContent = "";
   kesitCiz(y);
@@ -321,7 +362,7 @@ async function cevapla(tur, yeni) {
     if (r.durum === 409) sure.geriAl();
     y.cevap = tur;
     if (y.ilk === undefined) y.ilk = y.deger;
-    if (r.durum === 200) y.deger = yeni;
+    if (r.durum === 200 && !y.kapi) y.deger = yeni;
     durum(r.durum === 409 ? "Bu soru daha önce cevaplanmıştı, sıradakine geçildi." : "");
     sonrakiSoru();
   } else {
@@ -361,8 +402,10 @@ function kutucukAc(bilgi, baslik, deger, yokDugmesi) {
   $("kutucuk-deger").value = deger ?? "";
   $("kutucuk-uyari").textContent = "";
   $("kutucuk-yok").hidden = !yokDugmesi;
+  $("kutucuk-duvar").hidden = !(bilgi.yer && bilgi.yer.duvar);
   $("kutucuk").hidden = false;
   kutucukYerlestir();
+  duvarCiz();
   $("kutucuk-deger").focus();
   $("kutucuk-deger").select();
 }
@@ -370,6 +413,7 @@ function kutucukAc(bilgi, baslik, deger, yokDugmesi) {
 function kutucukKapat() {
   kutucuk = null;
   $("kutucuk").hidden = true;
+  if (veri) duvarCiz();
 }
 
 function kutucukYerlestir() {
@@ -425,6 +469,8 @@ async function kutucukKaydet(yeni) {
 
 $("kutucuk").onsubmit = (e) => { e.preventDefault(); kutucukKaydet($("kutucuk-deger").value.trim()); };
 $("kutucuk-yok").onclick = () => kutucukKaydet(null);
+$("kutucuk-duvar").onclick = () => kutucuk && yanlisDuvar(kutucuk.yer);
+$("yanlis-duvar").onclick = () => sira >= 0 && yanlisDuvar(sorular[sira]);
 $("kutucuk-vazgec").onclick = () => { kutucukKapat(); parlat(null); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && kutucuk) kutucukKapat(); });
 
@@ -458,11 +504,32 @@ $("bitir").onclick = async () => {
   kutucukKapat();
   mesgul = true;
   try {
+    durum(veri.plan_kurulabilir ? "Plan kuruluyor…" : "");
     const r = await post("/api/bitti", { son_sayilar: Akis.sonSayilar(veri.yerler) });
+    durum("");
     $("soru").hidden = true;
     $("bitti-notu").hidden = true;
     $("bitti-sonuc").hidden = false;
-    $("plan-mesaji").textContent = r.plan_mesaji || "";
+    $("plan-mesaji").textContent = r.plan_mesaji || "Plan düzeltmelerinizle yeniden kuruldu.";
+    $("kapanma-listesi").innerHTML = "";
+    for (const m of r.kapanma_metni || []) {
+      const li = document.createElement("li");
+      li.textContent = m;
+      $("kapanma-listesi").appendChild(li);
+    }
+    $("baglanamayan").textContent = (r.baglanamayan || []).length
+      ? `Eklediğiniz ${r.baglanamayan.length} sayı kaydedildi ama plana bağlanamadı.` : "";
+    $("indirme").innerHTML = "";
+    if (r.indir) {
+      $("plan-onizleme").src = r.indir.png + "?t=" + Date.now();
+      $("plan-onizleme").hidden = false;
+      for (const [ad, url] of [["DWG indir", r.indir.dwg], ["DXF indir", r.indir.dxf]]) {
+        if (!url) continue;
+        const a = document.createElement("a");
+        a.href = url; a.textContent = ad; a.download = "";
+        $("indirme").appendChild(a);
+      }
+    }
     $("ara-ver").hidden = true;
     $("bitir").hidden = true;
     $("sonraki-kroki").focus();

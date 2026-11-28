@@ -6,7 +6,10 @@ Olaylar: `<kayit_kok>/<kişi>/<kroki>.jsonl`. Kişi başına sıra ve kaynak: ay
 """
 
 import json
+import re
 from pathlib import Path
+
+import cv2
 
 from fastapi import Body, FastAPI
 from fastapi.responses import FileResponse, JSONResponse
@@ -15,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from mimarlik.ekran import ayar as ayar_mod
 from mimarlik.ekran import kayit as kayit_mod
 from mimarlik.ekran.kayit import Cakisma, guvenli_ad, olay_yaz
+from mimarlik.ekran import canli as canli_mod
 from mimarlik.ekran.veri import KAYNAKLAR, sozluk, yukle
 
 STATIK = Path(__file__).parent / "static"
@@ -32,7 +36,22 @@ def eksik_veriler(veri_kok: Path, kisiler: dict) -> list[str]:
     return sorted(f"{kod}_{kay}.json" for kod, kay in gerek if not (veri_kok / f"{kod}_{kay}.json").exists())
 
 
-def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path) -> FastAPI:
+_INDIR = re.compile(r"^[\w ]+_\d+(_plan\.png|\.dxf|\.dwg)$")
+
+
+def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, cikti_kok: Path | None = None,
+             onizleme_kok: Path | None = None, sor=None, dwg_yazici=None) -> FastAPI:
+    """cikti_kok: canlı krokilerin DXF/DWG'si (varsayılan <foto_kok>/output/ekran); onizleme_kok: plan PNG'si
+    (varsayılan <foto_kok>/yuklenen). sor: Y2 gerekirse Qwen (varsayılan okuma.qwen_sor)."""
+    if cikti_kok is None:
+        cikti_kok = foto_kok / "output" / "ekran"
+    if onizleme_kok is None:
+        onizleme_kok = foto_kok / "yuklenen"
+    if sor is None:
+        from mimarlik import okuma
+        sor = okuma.qwen_sor
+    if dwg_yazici is None:
+        from mimarlik.dwg import dwg_yaz as dwg_yazici
     kisiler, yedek = ayar_mod.ayar_yukle(ayar_yolu)
     app = FastAPI(title="Düzeltme ekranı")
     app.mount("/static", StaticFiles(directory=STATIK), name="static")
@@ -148,8 +167,38 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path) -
         except ValueError as e:
             return _hata(422, str(e))
         yol = veri_yolu(kod, kaynak)
-        plan = yol is not None and yukle(yol).plan_kurulabilir
-        return {"plan_mesaji": None if plan else PLAN_YOK, "toplam_ms": o["toplam_ms"]}
+        veri = yukle(yol) if yol is not None else None
+        if veri is None or not veri.plan_kurulabilir or kaynak != "canli":
+            return {"plan_mesaji": PLAN_YOK, "toplam_ms": o["toplam_ms"]}
+        return plan_uret(k.ad, kod, veri) | {"toplam_ms": o["toplam_ms"]}
+
+    def plan_uret(kisi: str, kod: str, veri) -> dict:
+        """Canlı kroki: düzeltmelerle planı yeniden kur, DXF (+ DWG) ve önizleme yaz."""
+        from araclar.dxf_resim import dxf_resmi
+        from mimarlik.dxf_yazici import kaydet as dxf_kaydet
+        bgr = cv2.imread(str(foto_kok / veri.fotograf))
+        ham_yolu = veri_kok / f"{kod}_canli_ham.json"
+        ham = json.loads(ham_yolu.read_text(encoding="utf-8")) if ham_yolu.exists() else None
+        olaylar = kayit_mod._onceki(kayit_kok / kisi / f"{kod}.jsonl")
+        rapor, baglanamayan = canli_mod.yeniden_coz(bgr, veri, olaylar, ham, sor)
+        ad = f"{kisi}_{kod}"
+        dxf = dxf_kaydet(rapor["_doc"], cikti_kok / f"{ad}.dxf")
+        dwg = dwg_yazici(dxf)
+        onizleme_kok.mkdir(parents=True, exist_ok=True)
+        dxf_resmi(dxf, onizleme_kok / f"{ad}_plan.png")
+        return {"plan_mesaji": None, "kapanma": rapor["kapanma"], "kapali": rapor["kapali"],
+                "kapanma_metni": canli_mod.kapanma_metni(rapor["kapanma"]), "baglanamayan": baglanamayan,
+                "indir": {"dxf": f"/indir/{ad}.dxf", "dwg": f"/indir/{ad}.dwg" if dwg else None,
+                          "png": f"/indir/{ad}_plan.png"}}
+
+    @app.get("/indir/{dosya}")
+    def indir(dosya: str):
+        if not _INDIR.match(dosya):
+            return _hata(404, "Dosya yok")
+        yol = (onizleme_kok if dosya.endswith(".png") else cikti_kok) / dosya
+        if not yol.is_file():
+            return _hata(404, "Dosya yok")
+        return FileResponse(yol, filename=None if dosya.endswith(".png") else dosya)
 
     @app.post("/api/olay")
     def olay(govde: dict = Body(...)):

@@ -35,7 +35,7 @@
   }
 
   function duzenlenebilir(yer) {
-    return !!(yer.emin || yer.eklenen || yer.cevap);
+    return !yer.kapi && !!(yer.emin || yer.eklenen || yer.cevap);   // kapı sorusu sayı değil
   }
 
   const CEVAPLAR = ["onay", "aday_secimi", "yazma", "sayi_yok"];
@@ -55,7 +55,10 @@
       }
       const t = yer.get(o.yer);
       if (!t) continue;
-      if (CEVAPLAR.includes(o.tur)) {
+      if (o.tur === "kapi_cevabi") {
+        t.cevap = "kapi_cevabi";
+        t.kapiCevabi = o.yeni;
+      } else if (CEVAPLAR.includes(o.tur)) {
         if (t.ilk === undefined) t.ilk = t.deger;
         t.cevap = o.tur;
         t.deger = o.yeni;
