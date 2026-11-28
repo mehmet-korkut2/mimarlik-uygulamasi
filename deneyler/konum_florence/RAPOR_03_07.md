@@ -13,6 +13,8 @@ Qwen3-VL 4B 3 kez, ürünün istemi (`okuma.ISTEM_SAYILAR`); tek fark cevap sın
 > **Güncelleme (aynı gün, bölüm 7–10):** döndürme, örtüşen karolama, yön ağırlıklı oylama ve tek hane süzme ile
 > Florence-2 **18 → 65/147 (%44), fazla 290 → 77**. Ama seçmeli düzeltme benzetiminde düzeltme sayısı (147) hepsini
 > elle yazmakla aynı; oy desteğiyle eleme bunu **120**'ye indiriyor, ölçü çizgisi yakınlığı indirmiyor (bölüm 11).
+> **Bölüm 12:** Qwen3-VL karolu **95/147 (%65)** okuyor ama fazla 181 ve kroki başına ~0,5 saat; iki modelin
+> uyuştuğu yerler 34 doğru / 5 yanlış, yalnız onları göstermek düzeltmeyi **118**'e indiriyor.
 > Özet tablo: bölümlerin sonunda.
 
 ## Kısa sonuç
@@ -392,7 +394,62 @@ Bulgular:
 doğru, çoğu yanlış okunmuş gerçek sayı: kullanıcıya "burada bir sayı var, 2–3 aday" diye sormak yazdırmaktan hızlı).
 Bu benzetimde sayılmadı; düzeltme ekranında ölçülmeli. Çizgi yakınlığı bu haliyle ürüne alınmamalı.
 
-## Bütün denemelerin özeti (03–07, 147 puanlı sayı, Florence-2-large)
+## 12. Qwen3-VL karolu (`karo_qwen_03_07.py` + `puanla_karo_qwen.py`)
+
+Florence'ın karo düzeninin aynısı (640 px, %30 örtüşme, 0/90/180/270°; 60 karo × 4 açı = 240 çağrı), ürünün istemi
+ve modeli, sıcaklık 1, **cevap sınırı 300 token** (tam görselde sınırsız çağrı 27–28 dk takılmıştı). 1 çalıştırma
+(süre nedeniyle). Birleştirme bölüm 10'un en iyi ayarı (dik 0,2, 0° × 1,5, tek hane + ASCII dışı süzme); Qwen'e ek
+süzme: bir çağrıda aynı değer 3+ kez yazıldıysa (tekrar döngüsü, ör. "88" × 19) o değer o çağrıda atılır.
+
+| | Florence karo (§10) | **Qwen karo** |
+|---|---|---|
+| Doğru (147) | 65 (%44) | **95 (%65)** |
+| Fazla | 77 | 181 |
+| Yan / ters / çapraz | 30/68, 8/21, 1/6 | 40/68, 14/21, 6/6 |
+| Düz | 26/52 | 35/52 |
+| Kutu içi / sıkışık | 4/9, 4/7 | 3/9, 2/7 |
+| Virgüllü | 4/18 | 7/18 |
+| Süre / kroki | 4,7–8,7 dk | 26–44 dk |
+
+Kroki başına (Florence → Qwen): 03 6 → 9/13, 04 11 → 20/26, 05 16 → 22/30, 06 16 → 20/44, 07 16 → 24/34.
+
+- **Okuma en iyi sonuç:** Qwen tam görselde 20 → karoyla **95** (Florence karo 65). Karolama Qwen'e Florence'tan
+  çok daha fazla yarıyor; yan, ters ve çapraz sayılarda belirgin üstün. Kutu içi ve sıkışık sayılar hâlâ zayıf.
+- **Ama fazla çok:** 181 yanlış yer (Florence 77). Düzeltme benzetiminde eleme olmadan **224** (taban 147'den kötü:
+  172 silme). Qwen'de oy desteği daha zayıf ayırıyor (AUC 0,66; Florence 0,78). Destek eşikleri: 1,5 → 127,
+  **2 → 125**, 3 → 134, 4 → 145. Florence'ın en iyisi (destek ≥ 2: **120**) ile aynı düzeyde.
+- **Sınıra varan çağrı:** 240'ın 106'sı (03 20, 04 21, 05 16, 06 24, 07 25) 300 token'a vardı; çoğu tekrar döngüsü.
+  Sınır olmasa çağrılar dakikalarca sürerdi; sınır ürüne girecekse bu değer korunmalı ya da karo başına sayı
+  azaltılmalı.
+- **Süre:** karo × açı başına ~40 s (03 38 dk, 04 28 dk, 05 26 dk, 07 44 dk). **06'nın kayıtlı süresi 15 275 s
+  geçersiz:** 4. karo tek başına ~3,8 saat sürdü, diğer karolar ~3 dk; bilgisayar uykuya geçmiş olmalı (gerçek süre
+  ~35 dk tahmin). Kroki başına ~0,5–0,75 saat, mimarın elle ~1 saatlik aktarımına göre ürün için **çok yavaş**
+  (GTX 1650, 4 GB).
+
+### Florence ∩ Qwen, yer bazında (aynı yerde aynı 1. aday)
+
+| | doğru | yanlış | "?" adayı |
+|---|---|---|---|
+| Uyuşan yer | **34** | **5** | 3 |
+| Ayrışan yer (Florence'ın etiketi) | 13 | 50 | 1 |
+| Qwen'de karşılığı yok | 30 yer | | |
+
+- Uyuşma kesinliği yüksek ama tam değil: **34 doğru / 5 yanlış** (%87; 01–02'de 0/72 yanlıştı). Florence'ın 65
+  yanlış yerinin 50'si Qwen'le ayrışıyor: uyuşmazlık "emin değil" için güçlü bir işaret.
+- **Yalnız uyuşan yerleri göstermek: 118 düzeltme** (sil 5, yaz 113). Bütün denemelerin en iyisi ama kazanç küçük
+  (120 → 118), çünkü yalnız 34 sayı otomatik geliyor; kalanı yazılıyor.
+
+**Anlamı:**
+1. Ürüne en uygun düzen "iki model + uyuşma = emin, ayrışma = adaylı soru" (B seçeneği). Ama benzetimde düzeltme hâlâ
+   147'nin %80'i: 03–07 gibi krokilerde okuma tek başına "taslak + hızlı düzeltme"yi sağlamıyor. Ayrışan yerlerde iki
+   modelin adayını seçenek olarak göstermek benzetimde sayılmadı;
+   bunu düzeltme ekranında ölçmek gerekiyor.
+2. Süre engel: Qwen karolu kroki başına ~0,5 saat. Ürüne girerse karo × açı sayısını azaltmak gerekir (ör. yalnız 0°
+   + yazı yönüne göre tek ek açı, ya da yalnız Florence'ın sayı bulduğu karolar). Denenmedi.
+3. 1 çalıştırma, sıcaklık 1: Qwen sonuçları rastgeleliğe açık (tam görselde çalıştırmalar arası fark 18–22 idi).
+   Kesin karar için en az bir tekrar gerekir (~2,5 saat).
+
+## Bütün denemelerin özeti (03–07, 147 puanlı sayı)
 
 | Deneme | Doğru | Fazla | Süre / kroki |
 |---|---|---|---|
@@ -402,9 +459,10 @@ Bu benzetimde sayılmadı; düzeltme ekranında ölçülmeli. Çizgi yakınlığ
 | Karo 0° (§8) | 37 (%25) | 146 | ~1,5 dk |
 | Karo 4 açı, çoğunluk (§8) | 54 (%37) | 151 | 4,7–8,7 dk |
 | Karo 4 açı, yön ağırlıklı (§9) | 59 (%40) | 125 | aynı |
-| **Karo 4 açı, yön ağırlıklı + tek hane süzme (§10)** | **65 (%44)** | **77** | aynı |
+| Karo 4 açı, yön ağırlıklı + tek hane süzme (§10) | 65 (%44) | 77 | aynı |
+| **Qwen3-VL karo 4 açı, aynı birleştirme (§12)** | **95 (%65)** | **181** | 26–44 dk |
 
-Düzeltme benzetimi (§10–11, kaba): eleme yok 147 → **oy desteği ≥ 2 ile 120**; çizgi yakınlığıyla 142–146.
+Düzeltme benzetimi (§10–12, kaba; taban 147): Florence eleme yok 147, **oy desteği ≥ 2 ile 120**, çizgi yakınlığıyla 142–146; Qwen karo eleme yok 224, destek ≥ 2 ile 125; **yalnız Florence ∩ Qwen uyuşan yerler 118** (34 doğru, 5 yanlış).
 
 ## Dosyalar
 
@@ -413,4 +471,4 @@ Düzeltme benzetimi (§10–11, kaba): eleme yok 147 → **oy desteği ≥ 2 ile
 - `puanla_03_07.py`: bu rapordaki tablolar → `sonuclar/puan_03_07.json` (yalnız bu betik yeniden çalıştırılır).
 - `dondurme_03_07.py` + `puanla_dondurme.py`: bölüm 7.
 - `karo_dondurme_03_07.py` (`.venv-deney`) + `puanla_karo.py`: bölüm 8 → `sonuclar/karo_dondurme_03_07.json`.
-- `puanla_karo_yon.py`: bölüm 9; `puanla_karo_son.py`: bölüm 10; `puanla_karo_cizgi.py`: bölüm 11. Liste düzelince bütün `puanla_*` betikleri model çağırmadan yeniden çalışır.
+- `puanla_karo_yon.py`: bölüm 9; `puanla_karo_son.py`: bölüm 10; `puanla_karo_cizgi.py`: bölüm 11; `karo_qwen_03_07.py` (`.venv`) + `puanla_karo_qwen.py`: bölüm 12 → `sonuclar/karo_qwen_03_07.json`, `sonuclar/puan_karo_qwen.json`. Liste düzelince bütün `puanla_*` betikleri model çağırmadan yeniden çalışır.
