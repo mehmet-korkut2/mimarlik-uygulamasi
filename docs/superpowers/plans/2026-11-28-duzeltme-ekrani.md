@@ -33,6 +33,7 @@
 - Görev 5 bitti: özet (ilk açılış, ara, bitiş, boşta, etkin süre, son sayılar), yedek, kaldığın yerden devam (/api/gecmis), Ara ver ve Bitti; kullanıcı denemesi bekleniyor.
 - Görev 6 bitti (20ea99f): B dışa aktarımı (13 uyuşan, 73 soru).
 - Görev 7 bitti: 01–02 canlı akış (kroki.coz düzeltme girişi, canli.py, ısınma hazırlığı, duvar vurgusu, yanlış duvar, kapı soruları, plan + DXF/DWG + kapanma). Kapı cevabı planı değiştirmez (ruling).
+- Görev 8 bitti: analiz betiği (deneyler/duzeltme_olcumu/analiz.py). Son taze inceleme sırada.
 
 ## Genel kısıtlar
 
