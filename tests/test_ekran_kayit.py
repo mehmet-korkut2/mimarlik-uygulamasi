@@ -147,3 +147,12 @@ def test_bitince_yedege_kopyalanir(tmp_path):
     assert o["bitis"] and o["son_sayilar"][0]["deger_hesaplanan"] == "47"
     assert (tmp_path / "yedek" / "pilot" / "04.jsonl").exists()
     assert json.loads((tmp_path / "yedek" / "pilot" / "04_ozet.json").read_text(encoding="utf-8"))["bitis"]
+
+
+def test_yedek_yazilamazsa_bitis_yine_kaydedilir(tmp_path):
+    acilis(tmp_path, "pilot", "04", "A", "pilot", simdi=T0)
+    engel = tmp_path / "yedek_dosya"
+    engel.write_text("klasör değil", encoding="utf-8")          # yedek "klasörü" aslında dosya: OSError
+    o = bitir(tmp_path, "pilot", "04", [], engel, simdi=T0 + timedelta(seconds=30))
+    assert o["bitis"] and o["yedek_hatasi"]
+    assert json.loads(ozet_yolu(tmp_path, "pilot", "04").read_text(encoding="utf-8"))["bitis"]

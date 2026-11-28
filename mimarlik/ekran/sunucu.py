@@ -76,8 +76,7 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, c
         return (k, ayar_mod.kaynak(k, kod)), None
 
     def bitti_mi(kisi: str, kod: str) -> bool:
-        ozet = kayit_kok / kisi / f"{kod}_ozet.json"
-        return ozet.exists() and bool(json.loads(ozet.read_text(encoding="utf-8")).get("bitis"))
+        return kayit_mod.bitti_mi(kayit_kok, kisi, kod)
 
     @app.get("/")
     def ana_sayfa():
@@ -150,6 +149,8 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, c
         s, hata = govdeden(govde)
         if hata:
             return hata
+        if bitti_mi(s[0].ad, s[1]):
+            return _hata(409, "Bu kroki bitirildi")
         try:
             kayit_mod.ara(kayit_kok, s[0].ad, s[1], govde.get("ms"))
         except ValueError as e:
@@ -162,15 +163,22 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, c
         if hata:
             return hata
         k, kod, kaynak = s
+        if bitti_mi(k.ad, kod):
+            return _hata(409, "Bu kroki zaten bitirildi")
         try:
-            o = kayit_mod.bitir(kayit_kok, k.ad, kod, govde.get("son_sayilar"), yedek)
+            o = kayit_mod.bitir(kayit_kok, k.ad, kod, govde.get("son_sayilar"), yedek,
+                                kalan_ms=govde.get("kalan_ms", 0))
         except ValueError as e:
             return _hata(422, str(e))
+        ek = {"toplam_ms": o["toplam_ms"], "yedek_hatasi": o.get("yedek_hatasi")}
         yol = veri_yolu(kod, kaynak)
         veri = yukle(yol) if yol is not None else None
         if veri is None or not veri.plan_kurulabilir or kaynak != "canli":
-            return {"plan_mesaji": PLAN_YOK, "toplam_ms": o["toplam_ms"]}
-        return plan_uret(k.ad, kod, veri) | {"toplam_ms": o["toplam_ms"]}
+            return {"plan_mesaji": PLAN_YOK} | ek
+        try:   # plan kurmak en iyi çaba: kroki zaten bitti, hata sebebi ekranda görünür
+            return plan_uret(k.ad, kod, veri) | ek
+        except Exception as e:  # noqa: BLE001
+            return {"plan_mesaji": f"Plan kurulamadı: {type(e).__name__}: {e}"} | ek
 
     def plan_uret(kisi: str, kod: str, veri) -> dict:
         """Canlı kroki: düzeltmelerle planı yeniden kur, DXF (+ DWG) ve önizleme yaz."""
@@ -206,6 +214,8 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, c
         if hata:
             return _hata(422, hata)
         k, kaynak = sonuc
+        if bitti_mi(k.ad, govde["kroki"]):
+            return _hata(409, "Bu kroki bitirildi; değişiklik kaydedilmez")
         try:
             olay_yaz(kayit_kok, {**govde, "kaynak": kaynak, "rol": ayar_mod.rol(k, govde["kroki"])})
         except Cakisma as e:

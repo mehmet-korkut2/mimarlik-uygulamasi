@@ -3,7 +3,10 @@
     PYTHONIOENCODING=utf-8 .venv/Scripts/python deneyler/duzeltme_olcumu/analiz.py [kayıt klasörü] [--pilot]
 Varsayılan klasör `kayitlar/` (ya da yedek: ~/MimarlikYedek). Çıktı: tablo + sonuclar/analiz.json (yalnız sayılar).
 
-- Yalnız `rol="olcum"` olayları sayılır (ısınma ve pilot hariç); `--pilot` yalnız pilotu gösterir.
+- Yalnız `rol="olcum"` ve bitmiş krokiler sayılır (ısınma, pilot ve yarım kalanlar hariç; yarım kalanlar ayrıca
+  listelenir); `--pilot` yalnız pilotu gösterir.
+- Emin yanlış = programın emin gösterdiği ve kullanıcının düzelttiği yer sayısı (kullanıcının kendi cevabını ya da
+  eklemesini düzeltmesi sayılmaz).
 - Düzeltme sayısı = olay sayısı (CLAUDE.md bölüm 4: bir soruyu cevaplamak, bir sayıyı değiştirmek, eklemek, duvarı
   "yanlış" işaretlemek hepsi düzeltmedir). Süre: özetteki toplam_ms (aralar düşülmüş; tarayıcı kapalı süre dahil,
   `bosta_ms` ayrıca) ve etkin_ms (olay süreleri toplamı; süre kuralı: her olay önceki olaydan bu yana etkin süre).
@@ -40,7 +43,10 @@ def _oku(kok: Path):
 
 def analiz(kok: Path, pilot: bool = False) -> dict:
     rol = "pilot" if pilot else "olcum"
-    kayitlar = [(oz, ol) for oz, ol in _oku(kok) if oz.get("rol") == rol]
+    hepsi = [(oz, ol) for oz, ol in _oku(kok) if oz.get("rol") == rol]
+    kayitlar = [(oz, ol) for oz, ol in hepsi if oz.get("bitis")]          # yarım kalan kroki toplamlara girmez
+    bitmemis = [{"kisi": oz["kisi"], "kroki": oz["kroki"], "kaynak": oz["kaynak"], "olay": len(ol)}
+                for oz, ol in hepsi if not oz.get("bitis")]
     kaynaklar = ("A",) if pilot else KAYNAKLAR
 
     kroki_kaynak = defaultdict(lambda: defaultdict(dict))
@@ -65,7 +71,11 @@ def analiz(kok: Path, pilot: bool = False) -> dict:
             if o["tur"] == "ekleme":
                 ekleme[kisi].append(o["sure_ms"])
         if kay in emin_yanlis:
-            emin_yanlis[kay] += len({o["yer"] for o in ol if o["tur"] == "emin_duzeltme"})
+            # Programın "emin" gösterdiği yer düzeltildi: kullanıcının kendi cevabını ya da eklemesini
+            # düzeltmesi sayılmaz (e… = ekleme; daha önce soru olarak cevaplanmış yer).
+            cevapli = {o["yer"] for o in ol if o["tur"] in SORU_CEVAPLARI}
+            emin_yanlis[kay] += len({o["yer"] for o in ol if o["tur"] == "emin_duzeltme"
+                                     and not str(o["yer"]).startswith("e") and o["yer"] not in cevapli})
             baglama[kay] += sum(o["tur"] == "baglama_yanlis" for o in ol)
 
     # Gizle tahmini
@@ -85,7 +95,7 @@ def analiz(kok: Path, pilot: bool = False) -> dict:
     def sozluk(d):
         return {k: sozluk(v) if isinstance(v, defaultdict) else v for k, v in d.items()}
 
-    return {"rol": rol, "kroki_kaynak": sozluk(kroki_kaynak), "kaynak_toplam": toplam,
+    return {"rol": rol, "kroki_kaynak": sozluk(kroki_kaynak), "kaynak_toplam": toplam, "bitmemis": bitmemis,
             "tur_ortalama_ms": {t: mean(v) for t, v in sorted(tur_sure.items())},
             "emin_yanlis": emin_yanlis, "baglama_yanlis": baglama,
             "gizle_tahmini": {"tahmin": True, "kisi_ekleme_ort_ms": ek_ort, "kisi_ekleme_kaynagi": ek_kaynak,
@@ -116,6 +126,8 @@ def main(argv=None) -> int:
         print(f"  {kay}: {t['kroki']} kroki, {t['duzeltme']} düzeltme, toplam {_dk(t['toplam_ms'])}, "
               f"etkin {_dk(t['etkin_ms'])}, emin yer düzeltmesi {a['emin_yanlis'][kay]}, "
               f"yanlış duvar {a['baglama_yanlis'][kay]}")
+    if a["bitmemis"]:
+        print("  Bitmemiş (toplamlara girmedi):", a["bitmemis"])
     print("\nTür başına ortalama süre:", {t: f"{v / 1000:.1f} s" for t, v in a["tur_ortalama_ms"].items()})
     print("\nSor / gizle (gizle = TAHMİN; ekleme ortalaması:",
           {k: _dk(v) for k, v in a["gizle_tahmini"]["kisi_ekleme_ort_ms"].items()}, ")")

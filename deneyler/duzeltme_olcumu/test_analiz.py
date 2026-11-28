@@ -77,3 +77,23 @@ def test_ekleme_yoksa_genel_ortalama(tmp_path):
     _yaz(tmp_path, "iç mimar", "03", "B", "olcum", [("e1", "ekleme", 4000)], 5000, 4000)
     g = analiz(tmp_path)["gizle_tahmini"]
     assert g["kisi_ekleme_ort_ms"]["mimar"] == 4000 and g["kisi_ekleme_kaynagi"]["mimar"] == "genel ortalama"
+
+
+def test_emin_yanlis_yalniz_programin_emin_yerleri(tmp_path):
+    _yaz(tmp_path, "mimar", "03", "A", "olcum",
+         [("y1", "onay", 1000), ("y1", "emin_duzeltme", 1000),      # kendi cevabını düzeltti: sayılmaz
+          ("e1", "ekleme", 1000), ("e1", "emin_duzeltme", 1000),    # kendi eklemesini düzeltti: sayılmaz
+          ("y7", "emin_duzeltme", 1000), ("y7", "emin_duzeltme", 1000)], 9000, 6000)   # programın emin yeri: 1
+    assert analiz(tmp_path)["emin_yanlis"]["A"] == 1
+
+
+def test_bitmemis_kroki_toplamlara_girmez(tmp_path):
+    _yaz(tmp_path, "mimar", "03", "A", "olcum", [("y1", "onay", 1000)], 5000, 1000)
+    _yaz(tmp_path, "mimar", "05", "A", "olcum", [("y1", "onay", 1000)], 0, 1000)
+    ozet = tmp_path / "mimar" / "05_ozet.json"
+    d = json.loads(ozet.read_text(encoding="utf-8"))
+    del d["bitis"]
+    ozet.write_text(json.dumps(d), encoding="utf-8")
+    a = analiz(tmp_path)
+    assert a["kaynak_toplam"]["A"]["kroki"] == 1 and set(a["kroki_kaynak"]) == {"03"}
+    assert a["bitmemis"] == [{"kisi": "mimar", "kroki": "05", "kaynak": "A", "olay": 1}]

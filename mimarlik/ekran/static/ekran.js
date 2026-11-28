@@ -14,6 +14,7 @@ let sorular = [];         // emin olmayan yerler, yukarıdan aşağı, soldan sa
 let sira = 0;             // şu anki soru (-1: hepsi cevaplı)
 let saat = null;          // süre kuralı: akis.js (her olay = önceki olaydan bu yana etkin süre)
 let mesgul = false;       // istek sürerken ikinci tıklama yok sayılır
+let bitti = false;        // "Bitti"den sonra kroki salt okunur (sunucu da reddeder)
 let kutucuk = null;       // açık düzenleme/ekleme kutusu: {tur, yer?, nokta?}
 const g = { s: 1, tx: 0, ty: 0 };   // sahne dönüşümü: ekran = t + s · fotoğraf
 
@@ -252,6 +253,7 @@ function ciz() {
     b.onmouseenter = () => parlat(y.id);
     b.onmouseleave = () => parlat(null);
     b.onclick = () => duzenleAc(y);
+    b.disabled = bitti;
     liste.appendChild(b);
   }
   $("sayac").textContent = Akis.sayac(sorular);
@@ -280,7 +282,8 @@ async function yanlisDuvar(yer) {
   let r;
   try { r = await olayGonder({ yer: yer.id, tur: "baglama_yanlis", sure_ms: sure.ms, eski: yer.deger, yeni: null }); }
   finally { mesgul = false; }
-  if (r.durum === 200) durum("Kaydedildi: bu sayının duvarı yanlış.");
+  if (r.durum === 200) durum("Kaydedildi: bu sayının duvarı yanlış. (Bu sürümde planı değiştirmez.)");
+  else if (r.durum === 409) { sure.geriAl(); durum("Bu sayının duvarı zaten 'yanlış' işaretlenmişti."); }
   else { sure.geriAl(); durum("Kaydedilemedi: " + (r.hata || r.durum), true); }
 }
 
@@ -382,7 +385,7 @@ $("sayi-yok").onclick = () => cevapla("sayi_yok", null);
 // --- Fotoğrafa tıklama: emin yeri düzelt ya da eksik sayı ekle ----------------------------------------
 
 function fotoTiklandi(e) {
-  if (mesgul) return;               // cevap kaydedilirken başka soruya geçilmez
+  if (mesgul || bitti) return;               // cevap kaydedilirken başka soruya geçilmez
   const [x, y] = fotoNoktasi(e);
   const yer = yerBul(x, y);
   if (!yer) return eklemeAc(x, y);
@@ -428,6 +431,7 @@ function kutucukYerlestir() {
 }
 
 function duzenleAc(yer) {
+  if (bitti) return;
   kutucukAc({ tur: "emin_duzeltme", yer, nokta: [yer.kutu[2], yer.kutu[3]] },
             yer.tur === "yukseklik" ? "Yükseklik notunu düzelt" : "Okunan sayıyı düzelt",
             yer.deger, true);
@@ -439,7 +443,7 @@ function eklemeAc(x, y) {
 }
 
 async function kutucukKaydet(yeni) {
-  if (mesgul || !kutucuk) return;
+  if (mesgul || bitti || !kutucuk) return;
   if (yeni !== null && !DEGER.test(yeni)) { $("kutucuk-uyari").textContent = BICIM_UYARI; return; }
   if (kutucuk.tur === "emin_duzeltme" && !Akis.degisti(kutucuk.yer.deger, yeni)) {
     kutucukKapat(); ciz(); return;   // değişiklik yok: olay değil (düzeltme sayısını şişirmez)
@@ -505,7 +509,12 @@ $("bitir").onclick = async () => {
   mesgul = true;
   try {
     durum(veri.plan_kurulabilir ? "Plan kuruluyor…" : "");
-    const r = await post("/api/bitti", { son_sayilar: Akis.sonSayilar(veri.yerler) });
+    const kalan = sureAl();   // son olaydan "Bitti"ye: son kontrol de etkin süredir
+    let r;
+    try { r = await post("/api/bitti", { son_sayilar: Akis.sonSayilar(veri.yerler), kalan_ms: kalan.ms }); }
+    catch (e) { kalan.geriAl(); throw e; }
+    bitti = true;
+    ciz();
     durum("");
     $("soru").hidden = true;
     $("bitti-notu").hidden = true;
@@ -517,8 +526,9 @@ $("bitir").onclick = async () => {
       li.textContent = m;
       $("kapanma-listesi").appendChild(li);
     }
-    $("baglanamayan").textContent = (r.baglanamayan || []).length
-      ? `Eklediğiniz ${r.baglanamayan.length} sayı kaydedildi ama plana bağlanamadı.` : "";
+    $("baglanamayan").textContent = ((r.baglanamayan || []).length
+      ? `Eklediğiniz ${r.baglanamayan.length} sayı kaydedildi ama plana bağlanamadı. ` : "")
+      + (r.yedek_hatasi ? `Yedek klasörüne yazılamadı (${r.yedek_hatasi}); kayıtlar kayitlar/ içinde.` : "");
     $("indirme").innerHTML = "";
     if (r.indir) {
       $("plan-onizleme").src = r.indir.png + "?t=" + Date.now();

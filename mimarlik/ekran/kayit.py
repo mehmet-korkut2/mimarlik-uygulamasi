@@ -91,6 +91,8 @@ def olay_yaz(kok: Path, olay: dict) -> Path:
         raise Cakisma(f"bu soru zaten cevaplandı: {olay['yer']}")
     if tur == "ekleme" and any(o["yer"] == olay["yer"] for o in onceki):
         raise Cakisma(f"bu ekleme zaten kayıtlı: {olay['yer']}")
+    if tur == "baglama_yanlis" and any(o["yer"] == olay["yer"] and o["tur"] == tur for o in onceki):
+        raise Cakisma(f"bu yerin duvarı zaten 'yanlış' işaretlendi: {olay['yer']}")
     yol.parent.mkdir(parents=True, exist_ok=True)
     satir = {"zaman": datetime.now().astimezone().isoformat(timespec="milliseconds"), **olay}
     if "kutu" in satir and tur != "ekleme":
@@ -134,6 +136,11 @@ def _ozet_yaz(kok: Path, kisi: str, kroki: str, ozet: dict) -> None:
     gecici.replace(yol)
 
 
+def bitti_mi(kok: Path, kisi: str, kroki: str) -> bool:
+    ozet = _ozet_oku(kok, kisi, kroki)
+    return bool(ozet and ozet.get("bitis"))
+
+
 def acilis(kok: Path, kisi: str, kroki: str, kaynak: str, rol: str, simdi: datetime | None = None) -> dict:
     """Krokinin özeti; yoksa oluşturur. İlk açılış zamanı korunur, açılış sayısı artar."""
     ozet = _ozet_oku(kok, kisi, kroki) or {"kisi": kisi, "kroki": kroki, "kaynak": kaynak, "rol": rol,
@@ -171,10 +178,16 @@ def _bosta(ozet: dict, olaylar: list[dict], bitis: datetime) -> list[dict]:
 
 
 def bitir(kok: Path, kisi: str, kroki: str, son_sayilar: list[dict], yedek: Path,
-          simdi: datetime | None = None) -> dict:
-    """Krokiyi bitirir: özeti tamamlar, kişi/kroki dosyalarını yedek klasörüne kopyalar."""
+          simdi: datetime | None = None, kalan_ms: int = 0) -> dict:
+    """Krokiyi bitirir: özeti tamamlar, kişi/kroki dosyalarını yedek klasörüne kopyalar.
+
+    kalan_ms: son olaydan "Bitti"ye kadar geçen etkin süre (son kontrol); etkin_ms'e eklenir (`son_ms`).
+    Yedek yazılamazsa (sürücü yok vb.) bitiş yine kaydedilir, hata `yedek_hatasi`'nda.
+    """
     if not isinstance(son_sayilar, list) or not all(isinstance(s, dict) for s in son_sayilar):
         raise ValueError("son_sayilar bir liste olmalı")
+    if type(kalan_ms) is not int or kalan_ms < 0:
+        raise ValueError(f"kalan_ms negatif olmayan tamsayı olmalı: {kalan_ms!r}")
     ozet = _ozet_oku(kok, kisi, kroki)
     if ozet is None:
         raise ValueError("kroki açılmamış")
@@ -192,15 +205,20 @@ def bitir(kok: Path, kisi: str, kroki: str, son_sayilar: list[dict], yedek: Path
         "bitis": _iso(bitis),
         "toplam_ms": round((bitis - datetime.fromisoformat(ozet["ilk_acilis"])).total_seconds() * 1000)
                      - ozet["ara_ms"],
-        "etkin_ms": sum(o.get("sure_ms", 0) for o in olaylar if type(o.get("sure_ms")) is int),
+        "son_ms": kalan_ms,
+        "etkin_ms": sum(o.get("sure_ms", 0) for o in olaylar if type(o.get("sure_ms")) is int) + kalan_ms,
         "olay_sayisi": len(olaylar),
         "bosta": _bosta(ozet, olaylar, bitis),
         "son_sayilar": sayilar,
     })
     _ozet_yaz(kok, kisi, kroki, ozet)
-    hedef = yedek / kisi
-    hedef.mkdir(parents=True, exist_ok=True)
-    for dosya in (kok / kisi).glob(f"{kroki}*"):
-        if dosya.suffix in (".jsonl", ".json") and dosya.stem in (kroki, f"{kroki}_ozet"):
-            shutil.copy2(dosya, hedef / dosya.name)
+    try:
+        hedef = yedek / kisi
+        hedef.mkdir(parents=True, exist_ok=True)
+        for dosya in (kok / kisi).glob(f"{kroki}*"):
+            if dosya.suffix in (".jsonl", ".json") and dosya.stem in (kroki, f"{kroki}_ozet"):
+                shutil.copy2(dosya, hedef / dosya.name)
+    except OSError as e:
+        ozet["yedek_hatasi"] = f"{type(e).__name__}: {e}"
+        _ozet_yaz(kok, kisi, kroki, ozet)
     return ozet

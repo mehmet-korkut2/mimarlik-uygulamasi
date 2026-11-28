@@ -194,3 +194,34 @@ def test_bitti_acilissiz_ve_yabanci_kisi(kurulum):
     istemci, _, _ = kurulum
     assert istemci.post("/api/bitti", json={"kisi": "misafir", "kroki": "04", "son_sayilar": []}).status_code == 422
     assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": "x"}).status_code == 422
+
+
+# --- Son inceleme: Bitti son durumdur; ikinci "yanlış duvar" sayılmaz; kalan süre etkin süreye girer --------
+
+def test_bittiden_sonra_olay_ara_ve_ikinci_bitti_reddedilir(kurulum):
+    istemci, kayit, _ = kurulum
+    istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
+    istemci.post("/api/olay", json=olay(kroki="04"))
+    assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [],
+                                            "kalan_ms": 4000}).status_code == 200
+    assert istemci.post("/api/olay", json=olay(kroki="04", yer="y02", tur="sayi_yok", yeni=None)).status_code == 409
+    assert istemci.post("/api/ara", json={"kisi": "mimar", "kroki": "04", "ms": 10}).status_code == 409
+    assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": []}).status_code == 409
+    ozet = json.loads((kayit / "mimar" / "04_ozet.json").read_text(encoding="utf-8"))
+    assert ozet["son_ms"] == 4000 and ozet["etkin_ms"] == 1200 + 4000
+    assert len(satirlar(kayit, "mimar", "04")) == 1
+
+
+def test_kalan_ms_dogrulanir(kurulum):
+    istemci, _, _ = kurulum
+    istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
+    r = istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [], "kalan_ms": -5})
+    assert r.status_code == 422
+
+
+def test_yanlis_duvar_ikinci_kez_sayilmaz(kurulum):
+    istemci, kayit, _ = kurulum
+    bd = olay(tur="baglama_yanlis", yeni=None)
+    assert istemci.post("/api/olay", json=bd).status_code == 200
+    assert istemci.post("/api/olay", json=bd).status_code == 409
+    assert len(satirlar(kayit, "mimar", "99")) == 1

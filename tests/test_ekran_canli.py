@@ -131,3 +131,23 @@ def test_kapanma_metni():
     assert kapanma_metni(k) == ["yatayda 48 cm fark (kapanmıyor)", "dikey: kapanıyor"]
     k["dikey"] = {"fark_cm": 57, "tutuyor": False, "durum": "kapanmiyor"}
     assert kapanma_metni(k)[1] == "dikeyde 57 cm fark (kapanmıyor)"
+
+
+def test_plan_kurulamazsa_bitti_yine_200(tmp_path):
+    bgr, sor = _sentetik()
+    (tmp_path / "foto" / "ornekler").mkdir(parents=True)
+    cv2.imwrite(str(tmp_path / "foto" / "ornekler" / "02.jpg"), bgr)
+    ayar = tmp_path / "olcum.json"
+    ayar.write_text(json.dumps({"yedek_klasoru": "yedek", "kisiler": {
+        "pilot": {"isinma": "02", "sira": ["99"], "kaynak": {"99": "A"}, "olcume_girmez": True}}}), encoding="utf-8")
+    hazirla("02", tmp_path / "foto", "ornekler/02.jpg", None, tmp_path / "veri", sor)
+
+    def bozuk(dxf):
+        raise RuntimeError("ODA çöktü")
+
+    istemci = TestClient(uygulama(tmp_path / "veri", tmp_path / "kayit", tmp_path / "foto", ayar,
+                                  cikti_kok=tmp_path / "cikti", sor=sor, dwg_yazici=bozuk))
+    istemci.post("/api/acilis", json={"kisi": "pilot", "kroki": "02"})
+    r = istemci.post("/api/bitti", json={"kisi": "pilot", "kroki": "02", "son_sayilar": []})
+    assert r.status_code == 200 and r.json()["plan_mesaji"].startswith("Plan kurulamadı")
+    assert "ODA çöktü" in r.json()["plan_mesaji"]
