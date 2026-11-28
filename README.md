@@ -129,6 +129,7 @@ Gereken: Python 3.13, [Ollama](https://ollama.com) (yalnızca kroki okuma için)
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # Linux/macOS: .venv/bin/pip
 ollama pull qwen3-vl:4b-instruct                  # ~3,3 GB
+git config core.hooksPath .githooks               # gizlilik kontrolü: fotoğraf/kayıt commit'e girmez
 ```
 
 ## Kullanım

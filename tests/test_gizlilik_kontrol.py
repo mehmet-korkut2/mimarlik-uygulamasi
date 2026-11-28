@@ -1,0 +1,44 @@
+"""araclar.gizlilik_kontrol + .githooks/pre-commit: fotoğraf, kayıt ve dışa aktarılmış okuma commit'e girmesin."""
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from araclar.gizlilik_kontrol import yasakli
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+def test_yasak_yollar():
+    yasak = ["kayitlar/mimar/04.jsonl", "veri/ekran/04_A.json", "yuklenen/a.jpg", "x/foto.JPG",
+             "deneyler/a/gorseller/k.png"]
+    serbest = ["docs/gorseller/demo_oda.png", "mimarlik/ekran/sunucu.py"]
+    assert yasakli(yasak + serbest) == yasak
+
+
+def _git(kok, *arg):
+    return subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", *arg],
+                          cwd=kok, capture_output=True, text=True, encoding="utf-8")
+
+
+def test_zorla_eklenen_dosya_yakalanir(tmp_path):
+    _git(tmp_path, "init", "-q")
+    (tmp_path / ".githooks").mkdir()
+    shutil.copy(REPO / ".githooks" / "pre-commit", tmp_path / ".githooks" / "pre-commit")
+    (tmp_path / "araclar").mkdir()
+    shutil.copy(REPO / "araclar" / "gizlilik_kontrol.py", tmp_path / "araclar" / "gizlilik_kontrol.py")
+    _git(tmp_path, "config", "core.hooksPath", ".githooks")
+    (tmp_path / ".gitignore").write_text("kayitlar/\n", encoding="utf-8")
+    (tmp_path / "kayitlar").mkdir()
+    (tmp_path / "kayitlar" / "x.jsonl").write_text("{}\n", encoding="utf-8")
+    _git(tmp_path, "add", "-f", "kayitlar/x.jsonl")
+    os.environ["GIZLILIK_PYTHON"] = sys.executable
+    try:
+        sonuc = _git(tmp_path, "commit", "-m", "deneme")
+    finally:
+        del os.environ["GIZLILIK_PYTHON"]
+    assert sonuc.returncode != 0
+    assert "kayitlar/x.jsonl" in sonuc.stdout + sonuc.stderr
+    assert _git(tmp_path, "log", "--oneline").stdout == ""

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Gizlilik kontrolü (araclar/gizlilik_kontrol.py). Kurulum: git config core.hooksPath .githooks
+kok=$(git rev-parse --show-toplevel)
+if [ -n "$GIZLILIK_PYTHON" ]; then
+  py="$GIZLILIK_PYTHON"
+elif [ -x "$kok/.venv/Scripts/python.exe" ]; then
+  py="$kok/.venv/Scripts/python.exe"
+elif [ -x "$kok/.venv/bin/python" ]; then
+  py="$kok/.venv/bin/python"
+else
+  py=python
+fi
+PYTHONIOENCODING=utf-8 exec "$py" "$kok/araclar/gizlilik_kontrol.py"
