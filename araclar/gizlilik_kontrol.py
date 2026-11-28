@@ -8,9 +8,11 @@ Tek başına da çalışır (paket içe aktarmaz).
 import subprocess
 import sys
 
-GORSEL = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp", ".heic", ".gif")
+GORSEL = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp", ".heic", ".gif",
+          ".pdf",            # bazı PDF'lerde kroki fotoğrafı var
+          ".dwg", ".dxf")    # çizimler (müşteri işi olabilir); output/ zaten tamamen yasak
 KLASORLER = ("kayitlar/", "veri/ekran/", "yuklenen/", "ornekler/", "output/")
-SERBEST_GORSEL = ("docs/gorseller/",)   # yalnız programın ürettiği sentetik görseller
+SERBEST_GORSEL = ("docs/gorseller/",)   # yalnız programın ürettiği sentetik demo dosyaları
 
 
 def yasakli(yollar: list[str]) -> list[str]:

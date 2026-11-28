@@ -18,6 +18,13 @@ def test_yasak_yollar():
     assert yasakli(yasak + serbest) == yasak
 
 
+def test_pdf_dwg_dxf():
+    yasak = ["belgeler/kroki.pdf", "a/B.PDF", "cizim/plan.dwg", "x/oda.DXF", "output/02.dxf", "docs/rapor.pdf"]
+    serbest = ["docs/gorseller/demo_oda.dxf", "docs/gorseller/demo_oda.dwg", "docs/gorseller/demo.pdf",
+               "mimarlik/dxf_yazici.py"]
+    assert yasakli(yasak + serbest) == yasak
+
+
 def _git(kok, *arg):
     return subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", *arg],
                           cwd=kok, capture_output=True, text=True, encoding="utf-8")
