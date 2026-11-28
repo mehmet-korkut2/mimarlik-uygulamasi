@@ -23,6 +23,7 @@
 - Taze inceleyici iki kez: **Görev 4'ten sonra** ve **en sonda** (bütün dal).
 - Bağlam dolmaya yaklaşınca kullanıcıya söyle; ilerlemeyi bu dosyadaki kutucuklara işle.
 - Onay değişiklikleri: yazma kutusu "+" kabul eder (Görev 4'teki kural); hook Görev 1'e alındı.
+- **2026-11-29 (kullanıcı): "Görevlerin hepsini bitir, bana sorma."** Görev 6–8 durmadan yapılır, sonra son taze inceleme ve düzeltmeler; kullanıcıya en sonda tek rapor.
 
 **İlerleme:** (her görev bitince güncellenir)
 - Görev 1 bitti (fed7734, 3f1b143): hook kurulu; kullanıcı denedi, çalışıyor. Ek (kullanıcı): PDF/DWG/DXF de engelli, docs/gorseller/ hariç.
