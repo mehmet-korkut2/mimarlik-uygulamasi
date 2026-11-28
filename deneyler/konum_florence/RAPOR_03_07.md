@@ -18,6 +18,9 @@ Qwen3-VL 4B 3 kez, ürünün istemi (`okuma.ISTEM_SAYILAR`); tek fark cevap sın
 > **Bölüm 13 (hafif B):** Qwen yalnız Florence'ın düşük destekli 27 karosunda, 54 çağrı, ~10 dk/kroki → düzeltme
 > 119 (Qwen'siz 121): Qwen hedef sayıyı okumuyor (86 düşük yerin 5'i). Tam Qwen'le aynı fikir 114 veriyor;
 > sıradaki adım Qwen'e karo yerine yerin çevresini vermek.
+> **Bölüm 14 (kesit B, son okuma denemesi):** Qwen'e düşük destekli 86 yerin 3× kesiti → hedef 56/86 okunuyor,
+> düzeltme **115**, 13,0 dk/kroki, emin yanlış 16/63. Önceden konan kural (≤ 15 dk ve ≤ 116) → **B** (pay 1 düzeltme).
+> Okuma deneyleri burada durdu; sırada düzeltme ekranı.
 > Özet tablo: bölümlerin sonunda.
 
 ## Kısa sonuç
@@ -537,6 +540,72 @@ yazı yönüne döndürülmüş. Böylece hedef sayı kesitteki tek ya da en bel
 Risk: 01–02'deki bul–kes–okut denemesinde gerçek kutulardan dar kesitle okuma tam görselden kötüydü (15/14/14). Bu
 yüzden kesit dar tutulmamalı, bağlam bırakılmalı.
 
+## 14. Kesit B: Qwen'e düşük destekli yerin çevresi (`kesit_b_03_07.py` + `puanla_kesit_b.py`)
+
+Son okuma denemesi; A/B kararı bunun sonucuna göre, **önceden konan kuralla** verilir.
+
+**Önceden konan kurallar** (çalıştırmadan önce iki betiğin docstring'ine yazıldı, sonra değiştirilmedi):
+- **Yerler:** bölüm 13'ün aynı 86 yeri (Florence destek < 2,5).
+- **Kesit:** kutu merkezli, yer başına 1 Qwen çağrısı. Büyütme yok.
+  - **3×** (ana): her kenar kutunun 3 katı, en az 192 px.
+  - **6×** (bilgi): 6 katı, en az 384 px.
+  - Kutular küçük olduğu için kesitlerin medyanı en küçük boyutta kaldı (192 / 384 px). İkisi de 01–02'deki
+    bul–kes–okut kesitinden geniş; orada kutuya her yönde yalnız yüksekliğin yarısı kadar pay bırakılmıştı.
+- **Yön:** Florence'ın kazanan okumalarının en sık açısı (eşitlikte 0°). Dağılım: 0° 23, 90° 28, 180° 19, 270° 16.
+- **Qwen:** ürünün istemi, sınır 40 token, `repeat_penalty` 1,3.
+- **Hedef okundu:** Qwen okumasının fotoğrafa geri çevrilmiş kutusu hedefle örtüşüyor ya da merkezi hedef kutunun
+  iki katı alanın içinde.
+- **Emin:** Florence destek ≥ 2,5, ya da düşük destekli ve Qwen'in hedefteki değeri Florence'ın 1. adayıyla aynı.
+  Gösterim "gizle" (bölüm 11–13 ile aynı sayım).
+- **Karar:** 3× ile. 03–07 ortalaması kroki başı (Florence + Qwen) ≤ 15 dk **ve** düzeltme ≤ 116 → B; değilse A.
+
+| | 3× (ana) | 6× | Hafif B (§13) | Tam B (§12) | Florence ≥ 2,5, Qwen yok |
+|---|---|---|---|---|---|
+| Qwen çağrısı | 86 | 86 | 54 | 240 | 0 |
+| Qwen okuma döndürdü | 86/86 | 85/86 | — | — | — |
+| **Hedef sayıyı okudu (86 yer)** | **56** | 19 | 5 | 66 | — |
+| Süzmeden sonra değer kaldı | 28 | 8 | — | — | — |
+| Uyuşan (doğru / yanlış / "?") | 9 / 3 / 1 | 1 / 0 / 1 | 2 / 0 / 0 | 11 / 4 / 0 | — |
+| Süre dk/kroki, ortalama | **13,0** | 13,0 | 10,3 | ~40 | 6,8 |
+| Süre dk/kroki, en uzun | 17,5 (06) | 17,6 (06) | 15,7 (07) | — | 8,7 (07) |
+| **Düzeltme** | **115** | 120 | 119 | 118 | 121 |
+| **Emin yanlış / emin** | **16 / 63** | 13 / 52 | 13 / 52 | 5 / 42 | 13 / 50 |
+| Kural | **B** | A | — | — | — |
+
+- **Hedef ölçütü farkı:** hafif B ve tam B'de "hedef okundu" yalnız örtüşmeydi (bölüm 13); kesit B'de iki katı alan da sayılıyor. Biraz daha gevşek, ama hafif B'den farkı bunu çok aşıyor.
+- **Kroki başına süre (3×):** 03 8,5, 04 10,8, 05 12,4, 06 17,5, 07 15,6 dk.
+- **Qwen çağrısı** ~21,5 s. 86 çağrının 84'ü 40 token sınırına vardı, yani her çağrı tek sayı döndürdü (beklenen).
+  5 dakikayı aşan çağrı olmadı; süreler geçerli.
+
+**Kural sonucu: B** (3×: ortalama 13,0 ≤ 15 dk, düzeltme 115 ≤ 116).
+
+**Kararın zayıf yanları.**
+- **Pay çok küçük:** eşiğin yalnız 1 altında. Tek çalıştırma ve sıcaklık 1; Qwen'in tam görsel okumaları
+  çalıştırmalar arasında 18–22 arasında değişmişti. Tekrarlanırsa 116'nın üstüne çıkabilir.
+- **Bazı krokiler süreyi aşıyor:** 06 (17,5) ve 07 (15,6) kroki başına 15 dk'yı geçiyor. Kural ortalamaya bakıyor.
+- **Emin yanlış arttı:** Florence tek başına 13'tü, 3× ile 16. Qwen'in uyuştuğu 13 yerin 3'ü yanlış (aynı yanlış
+  değeri iki model birden okumuş). Tam B 5'teydi.
+- **Kazanç küçük:** 6 düzeltme (121 → 115). Hepsini elle yazmanın (147) %78'i.
+
+**Ne öğrendik.**
+- **Hedefleme işe yarıyor:** 3× kesitte hedef sayıyı okuma 5/86'dan (hafif B) **56/86**'ya çıktı.
+- **Ama Qwen çoğu zaman sayının yalnız bir parçasını okuyor.** 56 okumanın 21'i tek hane ("1", "2", "8"), 7'si sayı
+  değil ("+", "HE", "sop"); süzmeden sonra 28 değer kalıyor.
+- **6× kesit hedefi kaçırıyor:** hedef 19/86. Kesitte başka sayılar da var ve Qwen tek sayı yazınca çoğunlukla başka
+  birini seçiyor. Yani boyut iki yönden zarar veriyor: dar kesitte sayı parçalanıyor, geniş kesitte hedef kayboluyor.
+  Bir sonraki iyileştirme, kesitte hedefi işaretlemek ya da istemde "ortadaki sayı" demek olurdu; okuma deneyleri
+  burada durdurulduğu için denenmedi.
+
+**Okuma deneylerinin sonu.** Kullanıcı kararıyla okuma deneyleri burada durdu; sırada düzeltme ekranı var. Ürün
+kodu bu bölümlerin hiçbirinde değişmedi. Ürüne geçirilecek düzen (B, 3× kesit) ayrı bir adımda ürün koduna alınacak.
+
+**Düzeltme ekranı için öneri.** "Emin" yerler planda ve listede normal gösterilsin, ama tek tıkla düzenlenebilsin.
+Bu deneyde emin yerlerin ~%25'i (16/63) yanlış; ekran onları "doğru" diye kilitlememeli, fotoğraftaki yeri
+üzerine gelince göstermeli. Düşük destekli yerler, fotoğraftan kesitiyle birlikte, adaylı soru olarak sırayla
+sorulsun: Florence ve Qwen'in değerleri (en çok 3) düğme, ayrıca "yaz" kutusu ve "burada sayı yok". Benzetim
+soru ile yazmayı eşit sayıyor ("sor" 158, "gizle" 115); gerçekte bir sorunun mu bir yazmanın mı daha hızlı olduğunu
+ekranın kaydettiği süreler gösterecek, gizlemek ile sormak arasındaki seçim o ölçümle yapılmalı.
+
 ## Bütün denemelerin özeti (03–07, 147 puanlı sayı)
 
 | Deneme | Doğru | Fazla | Süre / kroki |
@@ -550,8 +619,9 @@ yüzden kesit dar tutulmamalı, bağlam bırakılmalı.
 | Karo 4 açı, yön ağırlıklı + tek hane süzme (§10) | 65 (%44) | 77 | aynı |
 | **Qwen3-VL karo 4 açı, aynı birleştirme (§12)** | **95 (%65)** | **181** | 26–44 dk |
 | Hafif B: Florence + Qwen yalnız düşük destekli 27 karoda, 2 açı, sınır 40 (§13) | — | — | ~10 dk (F + Q) |
+| **Kesit B: Florence + Qwen 86 düşük yerin 3× kesitinde, sınır 40 (§14)** | — | — | **13,0 dk (F + Q)** |
 
-Düzeltme benzetimi (§10–12, kaba; taban 147): Florence eleme yok 147, **oy desteği ≥ 2 ile 120**, çizgi yakınlığıyla 142–146; Qwen karo eleme yok 224, destek ≥ 2 ile 125; **yalnız Florence ∩ Qwen uyuşan yerler 118** (34 doğru, 5 yanlış); hafif B (54 çağrı) 119; üst sınır (Florence ≥ 2,5 + tam Qwen düşük yerlerde) **114**.
+Düzeltme benzetimi (§10–12, kaba; taban 147): Florence eleme yok 147, **oy desteği ≥ 2 ile 120**, çizgi yakınlığıyla 142–146; Qwen karo eleme yok 224, destek ≥ 2 ile 125; **yalnız Florence ∩ Qwen uyuşan yerler 118** (34 doğru, 5 yanlış); hafif B (54 çağrı) 119; üst sınır (Florence ≥ 2,5 + tam Qwen düşük yerlerde) 114; **kesit B 3× (86 çağrı) 115, emin yanlış 16/63 → önceden konan kurala göre B**.
 
 ## Dosyalar
 
@@ -560,4 +630,4 @@ Düzeltme benzetimi (§10–12, kaba; taban 147): Florence eleme yok 147, **oy d
 - `puanla_03_07.py`: bu rapordaki tablolar → `sonuclar/puan_03_07.json` (yalnız bu betik yeniden çalıştırılır).
 - `dondurme_03_07.py` + `puanla_dondurme.py`: bölüm 7.
 - `karo_dondurme_03_07.py` (`.venv-deney`) + `puanla_karo.py`: bölüm 8 → `sonuclar/karo_dondurme_03_07.json`.
-- `puanla_karo_yon.py`: bölüm 9; `puanla_karo_son.py`: bölüm 10; `puanla_karo_cizgi.py`: bölüm 11; `karo_qwen_03_07.py` (`.venv`) + `puanla_karo_qwen.py`: bölüm 12 → `sonuclar/karo_qwen_03_07.json`, `sonuclar/puan_karo_qwen.json`; `puanla_karo_qwen_hiz.py`: açı alt kümeleri (bölüm 13 öncesi, kayıttan); `hiz_olcum_qwen.py`: çağrı süresinin dağılımı → `sonuclar/hiz_olcum_qwen.json`; `hafif_b_03_07.py` (`.venv`) + `puanla_hafif_b.py`: bölüm 13 → `sonuclar/hafif_b_qwen_40.json`, `hafif_b_qwen_110.json`, `puan_hafif_b.json`. Liste düzelince bütün `puanla_*` betikleri model çağırmadan yeniden çalışır.
+- `puanla_karo_yon.py`: bölüm 9; `puanla_karo_son.py`: bölüm 10; `puanla_karo_cizgi.py`: bölüm 11; `karo_qwen_03_07.py` (`.venv`) + `puanla_karo_qwen.py`: bölüm 12 → `sonuclar/karo_qwen_03_07.json`, `sonuclar/puan_karo_qwen.json`; `puanla_karo_qwen_hiz.py`: açı alt kümeleri (bölüm 13 öncesi, kayıttan); `hiz_olcum_qwen.py`: çağrı süresinin dağılımı → `sonuclar/hiz_olcum_qwen.json`; `hafif_b_03_07.py` (`.venv`) + `puanla_hafif_b.py`: bölüm 13 → `sonuclar/hafif_b_qwen_40.json`, `hafif_b_qwen_110.json`, `puan_hafif_b.json`; `kesit_b_03_07.py` (`.venv`) + `puanla_kesit_b.py`: bölüm 14 → `sonuclar/kesit_b_qwen_3x.json`, `kesit_b_qwen_6x.json`, `puan_kesit_b.json`. Liste düzelince bütün `puanla_*` betikleri model çağırmadan yeniden çalışır.

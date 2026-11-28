@@ -1,0 +1,92 @@
+{
+ "kural": "3x: ort. ≤ 15 dk ve düzeltme ≤ 116 → B",
+ "boyutlar": {
+  "3x": {
+   "sayim": {
+    "yer": 86,
+    "okuma_var": 86,
+    "hedef": 56,
+    "hedef_deger": 28,
+    "hedef_listede": 15,
+    "kesik": 84,
+    "uzun": 0,
+    "uyusan_doğru": 9,
+    "uyusan_yanlış": 3,
+    "uyusan_soru": 1
+   },
+   "kroki_dk": {
+    "03": 8.5,
+    "04": 10.8,
+    "05": 12.4,
+    "06": 17.5,
+    "07": 15.6
+   },
+   "ort_dk": 13.0,
+   "qwen_s_cagri": 21.52441860465116,
+   "gizle": {
+    "dogru": 44,
+    "secim": 4,
+    "sil": 12,
+    "yaz": 99,
+    "emin_yanlis": 16,
+    "emin_gosterilen": 63,
+    "duzeltme": 115
+   },
+   "sor": {
+    "dogru": 44,
+    "secim": 4,
+    "sil": 12,
+    "soru": 73,
+    "yaz": 69,
+    "emin_yanlis": 16,
+    "emin_gosterilen": 63,
+    "soru_isabet": 30,
+    "duzeltme": 158
+   },
+   "kural_sonucu": "B"
+  },
+  "6x": {
+   "sayim": {
+    "yer": 86,
+    "okuma_var": 85,
+    "hedef": 19,
+    "hedef_deger": 8,
+    "hedef_listede": 4,
+    "kesik": 86,
+    "uzun": 0,
+    "uyusan_doğru": 1,
+    "uyusan_soru": 1
+   },
+   "kroki_dk": {
+    "03": 8.5,
+    "04": 10.8,
+    "05": 12.5,
+    "06": 17.6,
+    "07": 15.7
+   },
+   "ort_dk": 13.0,
+   "qwen_s_cagri": 21.712790697674418,
+   "gizle": {
+    "dogru": 36,
+    "secim": 4,
+    "sil": 9,
+    "yaz": 107,
+    "emin_yanlis": 13,
+    "emin_gosterilen": 52,
+    "duzeltme": 120
+   },
+   "sor": {
+    "dogru": 36,
+    "secim": 4,
+    "sil": 9,
+    "soru": 84,
+    "yaz": 71,
+    "emin_yanlis": 13,
+    "emin_gosterilen": 52,
+    "soru_isabet": 36,
+    "duzeltme": 168
+   },
+   "kural_sonucu": "A"
+  }
+ }
+}
