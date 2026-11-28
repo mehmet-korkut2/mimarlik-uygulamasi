@@ -16,6 +16,16 @@
 
 **Tasarım:** `docs/superpowers/specs/2026-11-28-duzeltme-ekrani-design.md`
 
+## Yürütme kararları (kullanıcı, 2026-11-28; yeni oturum buradan devam eder)
+
+- Görevleri ana oturum yapar; her görevde önce test (TDD).
+- **Her görevden sonra dur**, kullanıcıya ne deneyeceğini söyle; kullanıcı denemeden sonraki göreve geçme.
+- Taze inceleyici iki kez: **Görev 4'ten sonra** ve **en sonda** (bütün dal).
+- Bağlam dolmaya yaklaşınca kullanıcıya söyle; ilerlemeyi bu dosyadaki kutucuklara işle.
+- Onay değişiklikleri: yazma kutusu "+" kabul eder (Görev 4'teki kural); hook Görev 1'e alındı.
+
+**İlerleme:** (her görev bitince güncellenir)
+
 ## Genel kısıtlar
 
 - Sunucu yalnız `127.0.0.1`.
@@ -25,7 +35,7 @@
 - Olay türleri tam olarak: `onay`, `aday_secimi`, `yazma`, `sayi_yok`, `emin_duzeltme`, `ekleme`, `kapi_cevabi`,
   `baglama_yanlis`.
 - Olay alanları: `zaman`, `kisi`, `kroki`, `kaynak`, `rol` (`olcum` | `isinma` | `pilot`), `yer`, `tur`,
-  `sure_ms`, `eski`, `yeni`.
+  `sure_ms`, `eski`, `yeni` (girilen metin), `yeni_deger` (hesaplanmış; "45+2" → "47").
 - Ekran A/B'yi hiçbir yerde göstermez: metin, renk ya da sırayla belli etmez. Kaynak yalnız sunucuda ve kayıtta.
 - Düşük destek eşiği 2,5 (A ve B).
 - Boşta eşiği 2 dakika.
@@ -37,7 +47,7 @@
 ## İnceleme odağı (testi olmayan, en çok can yakabilecekler)
 
 1. **Fotoğraf yok:** `ornekler/` içinde fotoğraf yoksa (başka bilgisayar) ekran açık bir hata vermeli, çökmemeli.
-   → Görev 1, `test_fotograf_yoksa_404_ve_mesaj`.
+   → Görev 2, `test_fotograf_yoksa_404_ve_mesaj`.
 2. **Aynı soruya iki kez basmak** (çift tıklama) iki olay yazmamalı. → Görev 4, `test_ayni_yer_iki_kez_tek_cevap`.
 3. **Sayı kutusuna sayı olmayan yazı** ("12o", boş): kayda girmemeli, kutu uyarmalı. → Görev 4,
    `test_yazma_gecersiz_deger_reddedilir`.
@@ -48,7 +58,41 @@
 
 ---
 
-### Görev 1: En küçük çalışan parça (tek kroki, tek soru, kayıt)
+### Görev 1: Gizlilik hook'u (kayitlar/ oluşmadan önce)
+
+**Dosyalar:**
+- Oluştur: `.githooks/pre-commit`, `araclar/gizlilik_kontrol.py`.
+- Test: `tests/test_gizlilik_kontrol.py`.
+
+**Arayüzler:**
+- Üretir: `yasakli(yollar: list[str]) -> list[str]`, reddedilen yollar.
+  - Reddedilenler: uzantısı jpg/jpeg/png/bmp/tif/tiff/webp/heic/gif olanlar (`docs/gorseller/` hariç: yalnız
+    programın ürettiği sentetik görseller); `kayitlar/`, `veri/ekran/`, `yuklenen/`, `ornekler/`, `output/`
+    altındakiler.
+- `main() -> int`: `git diff --cached --name-only --diff-filter=ACMR` → yasak varsa listeler, 1 döner.
+- `.githooks/pre-commit`: `.venv/Scripts/python -m araclar.gizlilik_kontrol` (yoksa `python`).
+- Kurulum: `git config core.hooksPath .githooks`. README'ye bir satır (yeni klonda gerekiyor).
+
+- [ ] **Adım 1: Başarısız test.**
+  - `test_yasak_yollar`:
+    - `["kayitlar/mimar/04.jsonl", "veri/ekran/04_A.json", "yuklenen/a.jpg", "x/foto.JPG", "deneyler/a/gorseller/k.png"]`
+      hepsi yasak.
+    - `["docs/gorseller/demo_oda.png", "mimarlik/ekran/sunucu.py"]` serbest.
+  - `test_zorla_eklenen_dosya_yakalanir`: `tmp_path`'te `git init`, hook kurulu, `kayitlar/x.jsonl` için
+    `git add -f` + `git commit` → çıkış kodu ≠ 0, çıktıda yol var.
+- [ ] **Adım 2:** `.venv/Scripts/python -m pytest tests/test_gizlilik_kontrol.py -v` → FAIL.
+- [ ] **Adım 3:** Yaz, hook'u kur.
+- [ ] **Adım 4:** Test → PASS. Bu deponun kendi commit'i hook'tan geçer.
+- [ ] **Adım 5:** Commit + push.
+
+**Deneyebileceğin:**
+1. Rastgele bir `.jpg` dosyasını `git add -f` ile ekleyip `git commit` dene. Commit reddedilmeli ve hangi dosya
+   olduğu yazmalı.
+2. Sonra `git reset` ile geri al.
+
+---
+
+### Görev 2: En küçük çalışan parça (tek kroki, tek soru, kayıt)
 
 **Dosyalar:**
 - Oluştur:
@@ -124,40 +168,6 @@
 
 ---
 
-### Görev 2: Gizlilik hook'u
-
-**Dosyalar:**
-- Oluştur: `.githooks/pre-commit`, `araclar/gizlilik_kontrol.py`.
-- Test: `tests/test_gizlilik_kontrol.py`.
-
-**Arayüzler:**
-- Üretir: `yasakli(yollar: list[str]) -> list[str]`, reddedilen yollar.
-  - Reddedilenler: uzantısı jpg/jpeg/png/bmp/tif/tiff/webp/heic/gif olanlar (`docs/gorseller/` hariç: yalnız
-    programın ürettiği sentetik görseller); `kayitlar/`, `veri/ekran/`, `yuklenen/`, `ornekler/`, `output/`
-    altındakiler.
-- `main() -> int`: `git diff --cached --name-only --diff-filter=ACMR` → yasak varsa listeler, 1 döner.
-- `.githooks/pre-commit`: `.venv/Scripts/python -m araclar.gizlilik_kontrol` (yoksa `python`).
-- Kurulum: `git config core.hooksPath .githooks`. README'ye bir satır (yeni klonda gerekiyor).
-
-- [ ] **Adım 1: Başarısız test.**
-  - `test_yasak_yollar`:
-    - `["kayitlar/mimar/04.jsonl", "veri/ekran/04_A.json", "yuklenen/a.jpg", "x/foto.JPG", "deneyler/a/gorseller/k.png"]`
-      hepsi yasak.
-    - `["docs/gorseller/demo_oda.png", "mimarlik/ekran/sunucu.py"]` serbest.
-  - `test_zorla_eklenen_dosya_yakalanir`: `tmp_path`'te `git init`, hook kurulu, `kayitlar/x.jsonl` için
-    `git add -f` + `git commit` → çıkış kodu ≠ 0, çıktıda yol var.
-- [ ] **Adım 2:** `.venv/Scripts/python -m pytest tests/test_gizlilik_kontrol.py -v` → FAIL.
-- [ ] **Adım 3:** Yaz, hook'u kur.
-- [ ] **Adım 4:** Test → PASS. Bu deponun kendi commit'i hook'tan geçer.
-- [ ] **Adım 5:** Commit + push.
-
-**Deneyebileceğin:**
-1. Rastgele bir `.jpg` dosyasını `git add -f` ile ekleyip `git commit` dene. Commit reddedilmeli ve hangi dosya
-   olduğu yazmalı.
-2. Sonra `git reset` ile geri al.
-
----
-
 ### Görev 3: Kişi seçimi ve ayar dosyası
 
 **Dosyalar:**
@@ -205,8 +215,12 @@
 
 **Arayüzler:**
 - Sunucu, `POST /api/olay` için:
-  - `yazma`, `emin_duzeltme` ve `ekleme`'de `yeni` sayı biçiminde değilse 422. Kabul: rakam, virgül ve
-    sayılar arası tek boşluk; `^\d+(,\d+)?( \d+(,\d+)?)*$`. İstisna: `emin_duzeltme`'de `yeni=null` ("sayı yok").
+  - `yazma`, `emin_duzeltme` ve `ekleme`'de `yeni` sayı biçiminde değilse 422.
+    - Kabul edilen: sayı = rakamlar, isteğe bağlı virgüllü kesir; terim = sayılar `+` ile ("45+2"); metin =
+      terimler tek boşlukla. Regex `^\d+(,\d+)?(\s*\+\s*\d+(,\d+)?)*( \d+(,\d+)?(\s*\+\s*\d+(,\d+)?)*)*$`.
+    - `yeni` girilen metin olduğu gibi kaydedilir. Ayrıca `yeni_deger` = her terimin toplamı, boşlukla birleşik
+      ("45+2" → "47", "1,5+0,5 20" → "2 20"; virgül korunur, tam sayıysa kesirsiz).
+    - İstisna: `emin_duzeltme`'de `yeni=null` ("sayı yok").
   - Aynı kişi/kroki/yer için ikinci cevap (`onay`, `aday_secimi`, `yazma`, `sayi_yok`) 409.
   - `emin_duzeltme` aynı yere birden çok kez yazılabilir.
   - `ekleme`'de `yer` = `e<n>`, `kutu` alanı (tıklanan nokta etrafında 1 karakter boyu kare).
@@ -223,6 +237,7 @@
 - [ ] **Adım 1: Başarısız testler.**
   - `test_ayni_yer_iki_kez_tek_cevap`: ikinci `aday_secimi` 409, dosyada 1 satır.
   - `test_yazma_gecersiz_deger_reddedilir`: `"12o"` ve `""` → 422.
+  - `test_arti_kabul_ve_hesaplanir`: `"45+2"` → 200, kayıtta `yeni="45+2"`, `yeni_deger="47"`; `"45+"` → 422.
   - `test_emin_duzeltme_tekrar_yazilabilir`.
   - `test_ekleme_kutu_ister`.
 - [ ] **Adım 2:** FAIL.
