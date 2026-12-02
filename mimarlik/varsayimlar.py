@@ -74,3 +74,11 @@ def kenar_boyu(parca_degerleri: list[int | None]) -> tuple[int | None, bool]:
     if len(dolu) == 1 and TEK_SAYI_KENARIN_TAMAMI:  # S3: tek sayı köşeden köşeye
         return dolu[0], True
     return None, False
+
+# --- Faz 3 geometri (çok odalı plan; dal faz3-geometri, 2026-12-02) ------------------------------------------
+# AÇIK: iki oda arasındaki duvarın kalınlığı krokide yazılmamışsa (04'te çift çizgili taralı duvarlar, kalınlıklar
+# çoğunlukla yazılmamış). İç duvar varsayılanı kullanılır; çıktıda "varsayım" diye işaretlenir, mimara sorulur.
+ODALAR_ARASI_DUVAR_KALINLIGI = IC_DUVAR_KALINLIGI
+# AÇIK: oda başına kapanma toleransı (cm). Yalnız yuvarlama için; mimarın röleve toleransı gelince güncellenecek
+# (bağlama-kapanma deneyinde de aynı soru: deneyler/baglama_kapanma/RAPOR.md).
+KAPANMA_TOLERANSI_CM = 1.0
