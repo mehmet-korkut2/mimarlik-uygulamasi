@@ -11,7 +11,7 @@ Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md
 
 ---
 
-## A. En önemli 10 soru (bütün planları etkiler)
+## A. En önemli 9 soru (bütün planları etkiler)
 
 ### 1. Röleve toleransı ve kapanmayan fark
 - **Neden önemli:** Karşılıklı duvar toplamları tutmadığında program bunu "kapanmıyor" diye işaretliyor. Şu an 1 cm'yi
@@ -22,13 +22,7 @@ Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md
 - **Plana etkisi:** Kapanma denetimi ve eşleştirme eşiği bu değere göre ayarlanır. Fark dağıtma kuralı DXF'teki
   köşeleri belirler.
 
-### 2. 01 ve 02'nin düzeltilmiş ölçüleri
-- **Neden önemli:** 01–02'yi çizim hatalı bulmuştunuz (01: yatayda 40, dikeyde 53 cm; 02: yatayda 48, dikeyde 60 cm
-  fark). Programın doğru planı üretip üretmediğini ölçmek için "doğru hal" gerekli.
-- **Soru:** 01 ve 02'nin her duvarının doğru ölçüsünü yazabilir misiniz (ya da hangi sayının yanlış olduğunu)?
-- **Plana etkisi:** Test verisi olur; kapanma ve eşleştirme kuralları buna göre yeniden değerlendirilir.
-
-### 3. Duvar kalınlığı yazılmamışsa
+### 2. Duvar kalınlığı yazılmamışsa
 - **Neden önemli:** 03 ve 04'te hiçbir kalınlık yazmıyor. Şu an dış duvar 25 cm, iç duvar ve iki oda arası 10 cm
   çiziliyor. Daha önce "dış duvar değişiyor" demiştiniz.
 - **Soru A:** Yazılmamışsa dış duvarı kaç cm çizelim? İç duvarı?
@@ -36,13 +30,13 @@ Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md
   S13, S15; 03 S17)
 - **Plana etkisi:** Bütün dış yüzler ve odaların birbirine göre yeri değişir.
 
-### 4. Kutu içine yazılmış sayılar
+### 3. Kutu içine yazılmış sayılar
 - **Neden önemli:** 05'te 610, 674, 543; 06'da 244, 567, 543,5, 99, 267; 04'te 267 kutu içinde. Köşegense eğik ve
   çok odalı planlar ancak bunlarla kurulabilir.
 - **Soru:** Kutu içindeki sayı nedir? Seçenekler: köşegen (iki köşe arası); tavan yüksekliği; başka bir şey.
 - **Plana etkisi:** Köşegense program odayı üçgenlerle kurar. Yükseklikse yalnız not olur.
 
-### 5. Eğik duvar nasıl ölçülüyor? (03)
+### 4. Eğik duvar nasıl ölçülüyor? (03)
 - **Krokide yer:** 03, sol duvar (429) eğik. Açısı ve sağ duvarın üst parçası (sağ üst köşeden 24'lük kademeye
   kadar) yazılmamış. Üstte kesikli çizgi boyunca 225 var.
 - **Soru A:** Eğik duvarın açısını ya da bir köşegeni ölçtünüz mü? Sağ duvarın üst parçası kaç cm?
@@ -50,33 +44,33 @@ Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md
 - **Plana etkisi:** Şu an açı (9,8°) ve sağ üst parça (196) çizimden kaba tahmin; 03 bu yüzden 106 cm kapanmıyor.
   (03 S5, S7, S8)
 
-### 6. Kapı kuralı
+### 5. Kapı kuralı
 - **Soru A:** Kapının yanına yazılan sayı net geçiş mi, kasa dahil mi?
 - **Soru B:** Kapı genişliği yazılmamışsa standart (80 / 90) mı alalım? (03'teki alt sağ kapı: S10)
 - **Soru C:** Kapının hangi yandan menteşelendiği ve nereye açıldığı krokide nasıl belli oluyor? Şu an program
   "içeri açılır, menteşe açıklığın başında" diyor.
 - **Plana etkisi:** Kapı boşluğu, kanat ve yay.
 
-### 7. Odaların birbirine göre yeri (04)
+### 6. Odaların birbirine göre yeri (04)
 - **Krokide yer:** 04'te WC, koridor ve Oda 2 ayrı ölçülmüş; aralarındaki kayma yazılmamış. Program koridorun üst
   ucunu WC kapısı hizasına (82 cm aşağı) ve kapıları hizalı (Oda 2, 1,5 cm aşağı) kabul etti.
 - **Soru:** Odaların birbirine göre yerini rölevede nasıl ölçersiniz (ortak bir köşeden, kapı hizasından, toplam
   ölçüden)? 04'te doğru mu kabul ettik? (04 S12, S14)
 - **Plana etkisi:** Çok odalı planda odalar bu kurala göre yerleşir.
 
-### 8. Kesikli çizgi ve h1 / h2 / H notları
+### 7. Kesikli çizgi ve h1 / h2 / H notları
 - **Krokide yer:** 03'te kesikli çizgi, h1:263, h2:217. 04'te H=232 (WC), K.H=243 (Oda 2), H=248 (koridor).
 - **Soru:** Kesikli çizgi tavan yüksekliğinin değiştiği yer mi, kiriş mi? h1/h2 ve K.H neyi gösteriyor?
 - **Plana etkisi:** Kesikli çizgi plana çizilir ya da çizilmez; yükseklikler 3D için saklanır. (03 S8, S15)
 
-### 9. Girintiler ve kolonlar
+### 8. Girintiler ve kolonlar
 - **Krokide yer:** 03'te üst duvarda odanın içine doğru küçük dikdörtgen (17 / 39, yanında 56) ve alt duvarda (5? /
   36). 04'te Oda 2'nin sol üst köşesinde küçük kare ve "15".
 - **Soru:** Bunlar kolon mu, baca/şaft mı, niş mi? Kolonsa dış duvar düz mü kalıyor?
 - **Plana etkisi:** Şu an duvar girintiyi izliyor (dış duvar da kırılıyor). Kolonsa dış duvar düz kalır, kolon ayrı
   çizilir. (03 S2, S3, S6; 04 S10)
 
-### 10. Çizim kuralları sahada uygulanabilir mi?
+### 9. Çizim kuralları sahada uygulanabilir mi?
 - **Neden önemli:** Programın en çok zorlandığı yerler bunlar: sayının hangi duvara ait olduğu ve sayının okunması.
 - **Soru A:** Her ölçüde ölçü çizgisi ve iki ucunda işaret (tik ya da ok) çizilebilir mi?
 - **Soru B:** Ölçüler duvarlardan farklı bir renkle yazılabilir mi (ör. duvar mavi, ölçü kırmızı)?
@@ -91,6 +85,11 @@ Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md
 
 Her satır: soru kodu (ayrıntı `sorular_03.md` / `sorular_04.md`'de), krokideki yer, iki seçenek. Cevabı satırın
 sonuna yazın.
+
+> **Görüşmeden önce yapılacak:** Ölçüm kayıtlarına bakılıp mimarın (ve iç mimarın) ölçümde zaten düzelttiği şüpheli
+> sayılar bu listeden çıkarılacak. Betik: `deneyler/duzeltme_olcumu/belirsiz_sayilar.py`, yalnız ölçüm bittikten sonra
+> çalıştırılır. Betik "çözüldü" diye önerdiklerini listeler; çıkarmadan önce gözle kontrol edin. Eşleme değer
+> üzerinden, konumsuz yapılıyor; aynı sayı krokide başka yerde de geçiyorsa betik "çözüldü?" der.
 
 ### 03 (eğik duvarlı oda)
 - **03-S1:** Üst sol sayı (sol köşeden girintiye). 57 mi, 52 mi? (Modeller okurken 52 diyor.)
@@ -136,8 +135,12 @@ Krokide nasıl yazdığından emin olamadığımız sayılar. Her biri için do�
 
 ## C. Rica
 
-1. **04'ün AutoCAD çizimi (DWG):** Varsa paylaşır mısınız? Programın 04 çıktısını doğru cevapla karşılaştırmak için
+1. **01 ve 02'nin düzeltilmiş ölçüleri:** 01–02'yi çizim hatalı bulmuştunuz (01: yatayda 40, dikeyde 53 cm; 02:
+   yatayda 48, dikeyde 60 cm fark). Her duvarın doğru ölçüsünü (ya da hangi sayının yanlış olduğunu) sonradan yazıp
+   gönderebilir misiniz? Programın doğru planı üretip üretmediğini ölçmek için "doğru hal" olarak kullanılacak;
+   kapanma ve eşleştirme kuralları buna göre yeniden değerlendirilecek.
+2. **04'ün AutoCAD çizimi (DWG):** Varsa paylaşır mısınız? Programın 04 çıktısını doğru cevapla karşılaştırmak için
    kullanacağız. (03 için de varsa çok yardımcı olur.)
-2. **Kurallara uygun 2–3 yeni kroki:** A-10'daki çizim kurallarıyla (ölçü çizgisi + uç işaretleri, ölçüler ayrı
+3. **Kurallara uygun 2–3 yeni kroki:** A-9'daki çizim kurallarıyla (ölçü çizgisi + uç işaretleri, ölçüler ayrı
    renkte, sayı duvarın yanında). Mümkünse en az birinde birden fazla oda olsun. Mümkünse AutoCAD karşılıklarıyla
    birlikte. Programın yeni kurallarla ne kadar iyileştiğini bunlarla ölçeceğiz.
