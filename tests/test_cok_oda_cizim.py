@@ -92,3 +92,13 @@ def test_komut_satiri(tmp_path, capsys):
     assert j["odalar"]["A"]["kapali"] is False and "20 cm dikey" in j["odalar"]["A"]["kapanma"]
     assert len(j["varsayimlar"]) == 4
     assert "A" in capsys.readouterr().out
+
+
+def test_pencere():
+    # 04'te WC solundaki 88 ve Oda 2 sağındaki 144 pencere: duvarda boşluk + PENCERE katmanında iki çizgi
+    from mimarlik.standartlar import KATMAN_PENCERE
+    p = tek_oda((300, 236, 300, 236), parcalar={3: [(74, "duvar"), (88, "pencere"), (74, "duvar")]})
+    doc, _ = ciz(kur(plandan(p)))
+    assert len(varliklar(doc, "HATCH", KATMAN_DUVAR)) == 5
+    assert len(varliklar(doc, "LINE", KATMAN_PENCERE)) == 2
+    assert not varliklar(doc, "ARC", KATMAN_KAPI)

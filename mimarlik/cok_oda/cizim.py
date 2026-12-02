@@ -13,7 +13,7 @@ from mimarlik.cok_oda.geometri import (Nokta, OdaGeometri, PlanSonucu, dis_norma
 from mimarlik.cok_oda.plan import deger
 from mimarlik.dxf_yazici import cizgi_ekle, daire_ekle, olcu_ekle, yay_ekle, yazi_ekle, yeni_cizim
 from mimarlik.plan_cizimi import ISARET, LISTE_MESAFESI, SATIR, YAZI
-from mimarlik.standartlar import KATMAN_DUVAR, KATMAN_KAPI, KATMAN_KONTROL, KATMAN_OLCU
+from mimarlik.standartlar import KATMAN_DUVAR, KATMAN_KAPI, KATMAN_KONTROL, KATMAN_OLCU, KATMAN_PENCERE
 
 OLCU_ICERI = 40.0     # cm: iç ölçü çizgisi kenardan içeri bu kadar
 ODA_ADI_YAZI = 20.0   # cm
@@ -51,9 +51,15 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
             s += boy
             if s1 <= s0:
                 continue
-            if p.tur == "kapi":
+            if p.tur in ("kapi", "pencere"):
                 cizgi_ekle(doc, [(*_nokta(a, u, s0), *_nokta(a, u, s0, no, t)),
                                  (*_nokta(a, u, s1), *_nokta(a, u, s1, no, t))], KATMAN_DUVAR)   # söveler
+            if p.tur == "pencere":   # duvarın içinde iki ince çizgi (cam)
+                cizgi_ekle(doc, [(*_nokta(a, u, s0, no, t / 3), *_nokta(a, u, s1, no, t / 3)),
+                                 (*_nokta(a, u, s0, no, 2 * t / 3), *_nokta(a, u, s1, no, 2 * t / 3))],
+                           KATMAN_PENCERE)
+                continue
+            if p.tur == "kapi":
                 w = s1 - s0
                 mentese, iceri = _nokta(a, u, s0), (-no[0], -no[1])
                 cizgi_ekle(doc, [(*mentese, *_nokta(a, u, s0, iceri, w))], KATMAN_KAPI)
