@@ -95,24 +95,50 @@ def dis_normal(a: Nokta, b: Nokta) -> Nokta:
     return (-u[1], u[0])
 
 
-def dis_yuz(koseler: list[Nokta], kalinliklar: list[float]) -> list[Nokta]:
-    """Her kenar dışarı kalınlığı kadar ötelenir; köşe = ardışık ötelenmiş doğruların kesişimi (miter)."""
+MITER_SINIRI = 3.0   # dış köşe, köşeden kalınlığın bu katından uzaksa düz kesilir (neredeyse düz köşede sivri)
+
+
+def dis_yuz(koseler: list[Nokta], kalinliklar: list[float], bas: list[float] | None = None,
+            son: list[float] | None = None) -> list[Nokta]:
+    """Her kenar dışarı ötelenir; köşe = ardışık ötelenmiş doğruların kesişimi (miter).
+
+    bas/son: kenarın başındaki ve sonundaki kalınlık (varsayılan kalinliklar). Köşe i, kenar i−1'in son
+    kalınlığı ile kenar i'nin baş kalınlığıyla kurulur (ortak duvara değen uçta ortak duvarın kalınlığı).
+    Miter köşeden MITER_SINIRI × kalınlıktan uzaksa kenar i'nin ötelenmiş başı kullanılır (düz kesim)."""
     n = len(koseler)
-    hatlar = []
-    for i in range(n):
-        a, b = koseler[i], koseler[(i + 1) % n]
-        no, t = dis_normal(a, b), kalinliklar[i]
-        hatlar.append(((a[0] + t * no[0], a[1] + t * no[1]), _birim(a, b)))
+    bas = list(kalinliklar) if bas is None else bas
+    son = list(kalinliklar) if son is None else son
     out = []
     for i in range(n):
-        (p1, u1), (p2, u2) = hatlar[i - 1], hatlar[i]
+        a0, a1 = koseler[i - 1], koseler[i]
+        b1 = koseler[(i + 1) % n]
+        n1, u1, t1 = dis_normal(a0, a1), _birim(a0, a1), son[i - 1]
+        n2, u2, t2 = dis_normal(a1, b1), _birim(a1, b1), bas[i]
+        p1 = (a1[0] + t1 * n1[0], a1[1] + t1 * n1[1])
+        p2 = (a1[0] + t2 * n2[0], a1[1] + t2 * n2[1])
         capraz = u1[0] * u2[1] - u1[1] * u2[0]
         if abs(capraz) < 1e-9:   # aynı doğrultuda: kesişim yok, öteleme noktası
             out.append(p2)
             continue
         s = ((p2[0] - p1[0]) * u2[1] - (p2[1] - p1[1]) * u2[0]) / capraz
-        out.append((p1[0] + s * u1[0], p1[1] + s * u1[1]))
+        m = (p1[0] + s * u1[0], p1[1] + s * u1[1])
+        out.append(m if math.dist(m, a1) <= MITER_SINIRI * max(t1, t2) else p2)
     return out
+
+
+def uc_kalinliklari(g: "OdaGeometri", haric_oda: dict) -> tuple[list[float], list[float]]:
+    """Kenar başı ve sonu kalınlıkları: ortak duvar aralığı kenarın ucuna değiyorsa o uçta ortak duvarınki."""
+    v = g.koseler[:-1]
+    bas, son = list(g.kalinliklar), list(g.kalinliklar)
+    for kid, araliklar in (haric_oda or {}).items():
+        i = g.kenar_idler.index(kid)
+        boy = math.dist(v[i], v[(i + 1) % len(v)])
+        for s0, s1, t in araliklar:
+            if s0 <= 1e-6:
+                bas[i] = t
+            if s1 >= boy - 1e-6:
+                son[i] = t
+    return bas, son
 
 
 @dataclass
@@ -195,9 +221,13 @@ def _iliski_degerleri(il, sonuc: PlanSonucu) -> tuple[float, float]:
         t, soru = deger(il.kalinlik)
         if soru:
             sonuc.varsayimlar.append(Varsayim(ad, "kalinlik", t, soru, f"{ad}: aradaki duvar {t:g} cm (soru {soru})"))
-    k, soru = deger(il.kayma)
-    if soru:
-        sonuc.varsayimlar.append(Varsayim(ad, "kayma", k, soru, f"{ad}: kayma {k:g} cm (soru {soru})"))
+    if il.kayma is None:
+        k = 0.0
+        sonuc.varsayimlar.append(Varsayim(ad, "kayma", k, None, f"{ad}: kayma krokide yazmıyor, 0 cm kabul edildi"))
+    else:
+        k, soru = deger(il.kayma)
+        if soru:
+            sonuc.varsayimlar.append(Varsayim(ad, "kayma", k, soru, f"{ad}: kayma {k:g} cm (soru {soru})"))
     return t, k
 
 

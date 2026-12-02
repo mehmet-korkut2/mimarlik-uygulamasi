@@ -29,7 +29,7 @@ def test_dikdortgen_yuklenir():
     assert [k.id for k in a.kenarlar] == ["A.1", "A.2", "A.3", "A.4"]
     assert a.kenarlar[0].boy == 300 and a.kenarlar[0].donus == 90 and a.kenarlar[0].kalinlik is None
     assert a.kenarlar[0].parcalar == [Parca(300, "duvar")]
-    assert p.iliskiler[0].kayma == 0 and p.iliskiler[0].kalinlik is None and p.notlar == {}
+    assert p.iliskiler[0].kayma is None and p.iliskiler[0].kalinlik is None and p.notlar == {}   # yazılmamış
 
 
 def test_parca_kaynakli_ve_kapi():

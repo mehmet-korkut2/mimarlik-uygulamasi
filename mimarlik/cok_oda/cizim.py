@@ -9,11 +9,11 @@ import math
 from ezdxf.document import Drawing
 
 from mimarlik.cok_oda.geometri import (Nokta, OdaGeometri, PlanSonucu, dis_normal, dis_yuz, kapanma_metni,
-                                       kose_noktalari)
+                                       kose_noktalari, uc_kalinliklari)
 from mimarlik.cok_oda.plan import deger
 from mimarlik.dxf_yazici import cizgi_ekle, daire_ekle, olcu_ekle, yay_ekle, yazi_ekle, yeni_cizim
 from mimarlik.plan_cizimi import ISARET, LISTE_MESAFESI, SATIR, YAZI
-from mimarlik.standartlar import KATMAN_DUVAR, KATMAN_KAPI, KATMAN_KONTROL, KATMAN_OLCU, KATMAN_PENCERE
+from mimarlik.standartlar import KATMAN_DUVAR, KATMAN_KAPI, KATMAN_KONTROL, KATMAN_OLCU, KATMAN_PENCERE, OLCU_STILI
 
 OLCU_ICERI = 40.0     # cm: iç ölçü çizgisi kenardan içeri bu kadar
 ODA_ADI_YAZI = 20.0   # cm
@@ -39,7 +39,7 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
     kendi dış gövdesi çizilmez; kapı/pencere söveleri ortak duvarın kalınlığında çizilir.
     """
     koseler = kose_noktalari(g)
-    dis = dis_yuz(koseler, g.kalinliklar)
+    dis = dis_yuz(koseler, g.kalinliklar, *uc_kalinliklari(g, haric))
     n = len(koseler)
     for i, k in enumerate(oda.kenarlar):
         a, b = koseler[i], koseler[(i + 1) % n]
@@ -77,7 +77,18 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
                 dis0 = dis[i] if h0 == 0 else _nokta(a, u, h0, no, t)
                 dis1 = dis[(i + 1) % n] if h1 >= uzunluk else _nokta(a, u, h1, no, t)
                 _govde(doc, [ic0, ic1, dis1, dis0])
-        olcu_ekle(doc, a, b, -OLCU_ICERI, KATMAN_OLCU)
+        if s < uzunluk - 0.5:   # kapanmayan odanın kapatma kenarı yazılandan uzun: kalan uç da duvar
+            t = g.kalinliklar[i]
+            for h0, h1 in _kirp(s, uzunluk, [(h0, h1) for h0, h1, _ in ortak]):
+                dis1 = dis[(i + 1) % n] if h1 >= uzunluk - 1e-6 else _nokta(a, u, h1, no, t)
+                _govde(doc, [_nokta(a, u, h0), _nokta(a, u, h1), dis1, _nokta(a, u, h0, no, t)])
+        if abs(k.boy - uzunluk) > 0.5:   # çizilen boy yazılandan farklı (kapatma kenarı): ölçüde yazılı değer
+            olcu = doc.modelspace().add_aligned_dim(p1=a, p2=b, distance=-OLCU_ICERI, dimstyle=OLCU_STILI,
+                                                    text=f"{k.boy:g}".replace(".", ","),
+                                                    dxfattribs={"layer": KATMAN_OLCU})
+            olcu.render()
+        else:
+            olcu_ekle(doc, a, b, -OLCU_ICERI, KATMAN_OLCU)
     orta = (sum(p[0] for p in koseler) / n, sum(p[1] for p in koseler) / n)
     yazi_ekle(doc, g.ad, orta, ODA_ADI_YAZI, KATMAN_OLCU, ortala=True)
 
@@ -86,8 +97,9 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
         i = g.kenar_idler.index(v.yer) if v.yer in g.kenar_idler else None
         yer = None if i is None else _orta(koseler[i], koseler[(i + 1) % n])
         notlar.append((f"varsayım: {v.aciklama}", yer))
-    if not g.kapali:
-        notlar.append((f"{g.ad} kapanmıyor: {kapanma_metni(g)}", koseler[-1]))
+    if not g.kapali:   # kapatma kenarının ortasında (fark orada)
+        notlar.append((f"{g.ad} kapanmıyor: {kapanma_metni(g)}; son kenar kapatılarak çizildi",
+                       _orta(koseler[-1], koseler[0])))
     return notlar
 
 
@@ -118,8 +130,13 @@ def _kirp(s0: float, s1: float, haric: list[tuple[float, float]]) -> list[tuple[
 
 
 def kontrol_listesi(doc: Drawing, maddeler: list[tuple[str, Nokta | None]], sag_x: float, ust_y: float) -> None:
+    yigin = {}
     for n, (_, nokta) in enumerate(maddeler, 1):
-        if nokta is not None:
+        if nokta is not None:   # aynı yerdeki notlar yan yana (ürünün plan_cizimi düzeni gibi)
+            anahtar = (round(nokta[0], 1), round(nokta[1], 1))
+            sira = yigin.get(anahtar, 0)
+            yigin[anahtar] = sira + 1
+            nokta = (nokta[0] + sira * ISARET * 2.6, nokta[1])
             daire_ekle(doc, nokta, ISARET, KATMAN_KONTROL)
             yazi_ekle(doc, str(n), nokta, ISARET * 0.9, KATMAN_KONTROL, ortala=True)
     if not maddeler:

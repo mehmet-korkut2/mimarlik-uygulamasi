@@ -78,7 +78,7 @@ class Iliski:
     oda_b: str
     kenar_b: str
     kalinlik: Deger | None = None
-    kayma: Deger = 0
+    kayma: Deger | None = None      # None: krokide yazılmamış; geometri 0 kullanır ve "varsayım" diye işaretler
 
 
 @dataclass
@@ -123,7 +123,7 @@ def plandan(d: dict) -> Plan:
         if i["oda_a"] == i["oda_b"]:
             raise ValueError(f"ilişki: bir oda kendisiyle ilişkilendirilemez: {i['oda_a']}")
         iliskiler.append(Iliski(i["oda_a"], i["kenar_a"], i["oda_b"], i["kenar_b"], i.get("kalinlik"),
-                                i.get("kayma", 0)))
+                                i.get("kayma")))
     return Plan(str(d["kroki"]), odalar, iliskiler, dict(d.get("notlar", {})))
 
 
