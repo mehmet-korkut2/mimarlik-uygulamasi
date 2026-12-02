@@ -111,25 +111,199 @@ def dis_yuz(koseler: list[Nokta], kalinliklar: list[float]) -> list[Nokta]:
 
 
 @dataclass
+class OrtakDuvar:
+    ad: str                      # "A–B"
+    oda_a: str
+    kenar_a: str
+    oda_b: str
+    kenar_b: str
+    bas: Nokta                   # A'nın iç yüzünde çakışan aralığın uçları
+    bit: Nokta
+    kalinlik: float
+    govdeler: list[tuple[float, float]] = field(default_factory=list)   # A kenarı boyunca (s0, s1): duvar gövdesi
+    p0: Nokta = (0.0, 0.0)       # A kenarının başı
+    u: Nokta = (1.0, 0.0)        # A kenarının yönü
+    n: Nokta = (0.0, 1.0)        # A'nın dışı (B'ye doğru)
+
+
+@dataclass
 class PlanSonucu:
     odalar: dict[str, OdaGeometri]
-    ortak_duvarlar: list = field(default_factory=list)
+    ortak_duvarlar: list[OrtakDuvar] = field(default_factory=list)
     varsayimlar: list[Varsayim] = field(default_factory=list)
     uyusmazliklar: list[str] = field(default_factory=list)
     plan: object = None
+    haric: dict = field(default_factory=dict)        # {oda: {kenar: [(s0, s1, kalınlık)]}}: ortak duvar aralıkları
+    iliskisiz: list[str] = field(default_factory=list)
+
+
+def _kenar_indeksi(oda: Oda, kid: str) -> int:
+    return [k.id for k in oda.kenarlar].index(kid)
+
+
+def _yerlestir(oda: Oda, kid: str, hedef_bas: Nokta, hedef_yon: float) -> OdaGeometri:
+    """Odayı, `kid` kenarının başı hedef_bas'ta ve yönü hedef_yon (derece) olacak şekilde kurar."""
+    j = _kenar_indeksi(oda, kid)
+    yon0 = hedef_yon + sum(deger(k.donus)[0] for k in oda.kenarlar[:j])
+    g = oda_geometrisi(oda, (0.0, 0.0), yon0)
+    kx, ky = g.koseler[j]
+    return oda_geometrisi(oda, (hedef_bas[0] - kx, hedef_bas[1] - ky), yon0)
+
+
+def _kenar_uclari(g: OdaGeometri, kid: str) -> tuple[Nokta, Nokta]:
+    v = kose_noktalari(g)
+    i = g.kenar_idler.index(kid)
+    return v[i], v[(i + 1) % len(v)]
+
+
+def _aci(v: Nokta) -> float:
+    return math.degrees(math.atan2(v[1], v[0]))
+
+
+def _duvar_araliklari(kenar) -> list[tuple[float, float]]:
+    out, s = [], 0.0
+    for p in kenar.parcalar:
+        b = deger(p.boy)[0]
+        if p.tur == "duvar":
+            out.append((s, s + b))
+        s += b
+    return out
+
+
+def _kesisim(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    out = []
+    for a0, a1 in a:
+        for b0, b1 in b:
+            lo, hi = max(a0, b0), min(a1, b1)
+            if hi - lo > 1e-6:
+                out.append((lo, hi))
+    return sorted(out)
+
+
+def _iliski_degerleri(il, sonuc: PlanSonucu) -> tuple[float, float]:
+    ad = f"{il.oda_a}–{il.oda_b}"
+    if il.kalinlik is None:
+        t = float(varsayimlar.ODALAR_ARASI_DUVAR_KALINLIGI)
+        sonuc.varsayimlar.append(Varsayim(ad, "kalinlik", t, None, f"{ad}: aradaki duvar kalınlığı krokide yazmıyor, "
+                                                                     f"varsayılan {t:g} cm"))
+    else:
+        t, soru = deger(il.kalinlik)
+        if soru:
+            sonuc.varsayimlar.append(Varsayim(ad, "kalinlik", t, soru, f"{ad}: aradaki duvar {t:g} cm (soru {soru})"))
+    k, soru = deger(il.kayma)
+    if soru:
+        sonuc.varsayimlar.append(Varsayim(ad, "kayma", k, soru, f"{ad}: kayma {k:g} cm (soru {soru})"))
+    return t, k
+
+
+def _b_icin_hedef(ga: OdaGeometri, il, t: float, k: float, plan) -> tuple[Nokta, float]:
+    """A yerleşikken B'nin kenarının başı ve yönü."""
+    p0, p1 = _kenar_uclari(ga, il.kenar_a)
+    u, n = _birim(p0, p1), dis_normal(p0, p1)
+    lb = plan.odalar[il.oda_b].kenar(il.kenar_b).boy
+    q0 = (p0[0] + (k + lb) * u[0] + t * n[0], p0[1] + (k + lb) * u[1] + t * n[1])
+    return q0, _aci((-u[0], -u[1]))
+
+
+def _a_icin_hedef(gb: OdaGeometri, il, t: float, k: float) -> tuple[Nokta, float]:
+    """B yerleşikken A'nın kenarının başı ve yönü."""
+    q0, q1 = _kenar_uclari(gb, il.kenar_b)
+    w = _birim(q0, q1)
+    u = (-w[0], -w[1])
+    n = (-u[1], u[0])
+    p0 = (q1[0] - k * u[0] - t * n[0], q1[1] - k * u[1] - t * n[1])
+    return p0, _aci(u)
+
+
+def _ortak_duvar(il, ga: OdaGeometri, gb: OdaGeometri, t: float, plan, sonuc: PlanSonucu) -> None:
+    p0, p1 = _kenar_uclari(ga, il.kenar_a)
+    q0, q1 = _kenar_uclari(gb, il.kenar_b)
+    u, n = _birim(p0, p1), dis_normal(p0, p1)
+    la = math.dist(p0, p1)
+    sb0 = (q1[0] - p0[0]) * u[0] + (q1[1] - p0[1]) * u[1]       # B kenarının sonu, A boyunca
+    lb = math.dist(q0, q1)
+    s0, s1 = max(0.0, sb0), min(la, sb0 + lb)
+    ad = f"{il.oda_a}–{il.oda_b}"
+    if s1 - s0 <= 1e-6:
+        sonuc.uyusmazliklar.append(f"{ad}: {il.kenar_a} ile {il.kenar_b} çakışmıyor (ortak duvar yok)")
+        return
+    kenar_a, kenar_b = plan.odalar[il.oda_a].kenar(il.kenar_a), plan.odalar[il.oda_b].kenar(il.kenar_b)
+    b_duvar = [(sb0 + lb - e, sb0 + lb - b) for b, e in _duvar_araliklari(kenar_b)]   # B parçaları, A boyunca
+    govdeler = _kesisim(_kesisim(_duvar_araliklari(kenar_a), [(s0, s1)]), sorted(b_duvar))
+    sonuc.ortak_duvarlar.append(OrtakDuvar(ad, il.oda_a, il.kenar_a, il.oda_b, il.kenar_b,
+                                           (p0[0] + s0 * u[0], p0[1] + s0 * u[1]),
+                                           (p0[0] + s1 * u[0], p0[1] + s1 * u[1]), t, govdeler, p0, u, n))
+    sonuc.haric.setdefault(il.oda_a, {}).setdefault(il.kenar_a, []).append((s0, s1, t))
+    sonuc.haric.setdefault(il.oda_b, {}).setdefault(il.kenar_b, []).append((sb0 + lb - s1, sb0 + lb - s0, t))
 
 
 def kur(plan, odalar: list[str] | None = None) -> PlanSonucu:
-    """Odaları kurar. İlişkisiz odalar soldan sağa, aralarında ODA_ARASI_BOSLUK ile dizilir."""
+    """Odaları kurar: ilk oda (0, 0)'da, diğerleri ilişkilerle sırayla (ağaç). Fazla ilişki denetlenir;
+    ilişkisiz odalar sağa ODA_ARASI_BOSLUK ile dizilir."""
     secilen = [ad for ad in plan.odalar if odalar is None or ad in odalar]
     sonuc = PlanSonucu({}, plan=plan)
-    x = 0.0
-    for ad in secilen:
-        g0 = oda_geometrisi(plan.odalar[ad])
-        dis = dis_yuz(kose_noktalari(g0), g0.kalinliklar)
-        sol = min(p[0] for p in dis)
-        g = oda_geometrisi(plan.odalar[ad], baslangic=(x - sol, 0.0))
-        sonuc.odalar[ad] = g
-        sonuc.varsayimlar += g.varsayimlar
-        x = max(p[0] for p in dis_yuz(kose_noktalari(g), g.kalinliklar)) + ODA_ARASI_BOSLUK
+    iliskiler = [il for il in plan.iliskiler if il.oda_a in secilen and il.oda_b in secilen]
+    kullanilan = set()
+    for kok in secilen:
+        if kok in sonuc.odalar:
+            continue
+        if sonuc.odalar:      # yeni bileşen: mevcutların sağına
+            x = max(p[0] for g in sonuc.odalar.values() for p in dis_yuz(kose_noktalari(g), g.kalinliklar))
+            x += ODA_ARASI_BOSLUK
+        else:
+            x = 0.0
+        g0 = oda_geometrisi(plan.odalar[kok])
+        sol = min(p[0] for p in dis_yuz(kose_noktalari(g0), g0.kalinliklar))
+        sonuc.odalar[kok] = oda_geometrisi(plan.odalar[kok], baslangic=(x - sol if sonuc.odalar else 0.0, 0.0))
+        bilesen = {kok}
+        degisti = True
+        while degisti:
+            degisti = False
+            for i, il in enumerate(iliskiler):
+                if i in kullanilan:
+                    continue
+                a_var, b_var = il.oda_a in sonuc.odalar, il.oda_b in sonuc.odalar
+                if a_var == b_var:
+                    continue
+                t, k = _iliski_degerleri(il, sonuc)
+                if a_var:
+                    bas, yon = _b_icin_hedef(sonuc.odalar[il.oda_a], il, t, k, plan)
+                    sonuc.odalar[il.oda_b] = _yerlestir(plan.odalar[il.oda_b], il.kenar_b, bas, yon)
+                    bilesen.add(il.oda_b)
+                else:
+                    bas, yon = _a_icin_hedef(sonuc.odalar[il.oda_b], il, t, k)
+                    sonuc.odalar[il.oda_a] = _yerlestir(plan.odalar[il.oda_a], il.kenar_a, bas, yon)
+                    bilesen.add(il.oda_a)
+                _ortak_duvar(il, sonuc.odalar[il.oda_a], sonuc.odalar[il.oda_b], t, plan, sonuc)
+                kullanilan.add(i)
+                degisti = True
+        if len(bilesen) == 1 and len(secilen) > 1:
+            sonuc.iliskisiz.append(kok)
+    for i, il in enumerate(iliskiler):      # fazla ilişkiler: ağaçta kullanılmadı, tutarlılık denetimi
+        if i in kullanilan:
+            continue
+        t, k = _iliski_degerleri(il, sonuc)
+        bas, yon = _b_icin_hedef(sonuc.odalar[il.oda_a], il, t, k, plan)
+        beklenen = _yerlestir(plan.odalar[il.oda_b], il.kenar_b, bas, yon)
+        fark = max(math.dist(p, q) for p, q in zip(beklenen.koseler, sonuc.odalar[il.oda_b].koseler))
+        if fark > varsayimlar.KAPANMA_TOLERANSI_CM:
+            sonuc.uyusmazliklar.append(f"{il.oda_a}–{il.oda_b} ({il.kenar_a}/{il.kenar_b}): ilişki diğer "
+                                       f"ilişkilerle {fark:.0f} cm uyuşmuyor")
+        else:
+            _ortak_duvar(il, sonuc.odalar[il.oda_a], sonuc.odalar[il.oda_b], t, plan, sonuc)
+    _tamami_ortak_kenarlar(sonuc, plan)
+    sonuc.varsayimlar = [v for g in sonuc.odalar.values() for v in g.varsayimlar] + sonuc.varsayimlar
     return sonuc
+
+
+def _tamami_ortak_kenarlar(sonuc: PlanSonucu, plan) -> None:
+    """Boyunun tamamı ortak duvar olan kenar dış duvar değildir: kalınlığı ortak duvarınki (dış yüz ve köşe
+    birleşimleri buna göre), "dış duvar varsayılanı" varsayımı kalkar. Kısmen ortak kenar kendi kalınlığını korur."""
+    for ad, kenarlar in sonuc.haric.items():
+        g = sonuc.odalar[ad]
+        for kid, araliklar in kenarlar.items():
+            boy = plan.odalar[ad].kenar(kid).boy
+            kaplanan = sum(h1 - h0 for h0, h1, _ in araliklar)
+            if kaplanan >= boy - 1e-6:
+                g.kalinliklar[g.kenar_idler.index(kid)] = max(t for _, _, t in araliklar)
+                g.varsayimlar = [v for v in g.varsayimlar if not (v.yer == kid and v.ne == "kalinlik")]

@@ -35,7 +35,8 @@ def _govde(doc: Drawing, kose: list[Nokta]) -> None:
 def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> list[tuple[str, Nokta]]:
     """Bir odanın duvarlarını, kapılarını ve ölçülerini çizer. Döner: [(KONTROL notu, yeri)].
 
-    haric: {kenar id: [(s0, s1), ...]} kenar boyunca dış gövdesi çizilmeyecek aralıklar (ortak duvar, Görev 5).
+    haric: {kenar id: [(s0, s1, kalınlık), ...]}: kenar boyunca ortak duvar aralıkları (Görev 5). Orada odanın
+    kendi dış gövdesi çizilmez; kapı/pencere söveleri ortak duvarın kalınlığında çizilir.
     """
     koseler = kose_noktalari(g)
     dis = dis_yuz(koseler, g.kalinliklar)
@@ -44,6 +45,7 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
         a, b = koseler[i], koseler[(i + 1) % n]
         u, no, t = _birim(a, b), dis_normal(a, b), g.kalinliklar[i]
         uzunluk = math.dist(a, b)
+        ortak = (haric or {}).get(k.id, [])
         s = 0.0
         for j, p in enumerate(k.parcalar):
             boy = deger(p.boy)[0]
@@ -52,6 +54,7 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
             if s1 <= s0:
                 continue
             if p.tur in ("kapi", "pencere"):
+                t = next((tk for h0, h1, tk in ortak if h0 - 1e-6 <= s0 and s1 <= h1 + 1e-6), g.kalinliklar[i])
                 cizgi_ekle(doc, [(*_nokta(a, u, s0), *_nokta(a, u, s0, no, t)),
                                  (*_nokta(a, u, s1), *_nokta(a, u, s1, no, t))], KATMAN_DUVAR)   # söveler
             if p.tur == "pencere":   # duvarın içinde iki ince çizgi (cam)
@@ -66,7 +69,8 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
                 yay_ekle(doc, mentese, w, math.degrees(math.atan2(iceri[1], iceri[0])),
                          math.degrees(math.atan2(u[1], u[0])), KATMAN_KAPI)
                 continue
-            for h0, h1 in _kirp(s0, s1, (haric or {}).get(k.id, [])):
+            t = g.kalinliklar[i]
+            for h0, h1 in _kirp(s0, s1, [(h0, h1) for h0, h1, _ in ortak]):
                 ic0, ic1 = _nokta(a, u, h0), _nokta(a, u, h1)
                 dis0 = dis[i] if h0 == 0 else _nokta(a, u, h0, no, t)
                 dis1 = dis[(i + 1) % n] if h1 >= uzunluk else _nokta(a, u, h1, no, t)
@@ -132,6 +136,8 @@ def ciz(sonuc: PlanSonucu) -> tuple[Drawing, list[str]]:
         maddeler += oda_ciz(doc, g, sonuc.plan.odalar[ad], haric.get(ad))
     maddeler += ortak_duvarlari_ciz(doc, sonuc)
     maddeler += [(f"uyuşmazlık: {m}", None) for m in sonuc.uyusmazliklar]
+    maddeler += [(f"{ad}: başka odayla ilişkisi yok, yan tarafa yerleştirildi", None) for ad in sonuc.iliskisiz
+                 if sonuc.plan.iliskiler]
     noktalar = [p for g in sonuc.odalar.values() for p in dis_yuz(kose_noktalari(g), g.kalinliklar)]
     kontrol_listesi(doc, maddeler, max((p[0] for p in noktalar), default=0.0),
                     max((p[1] for p in noktalar), default=0.0))
@@ -139,7 +145,12 @@ def ciz(sonuc: PlanSonucu) -> tuple[Drawing, list[str]]:
 
 
 def ortak_duvarlari_ciz(doc: Drawing, sonuc: PlanSonucu) -> list[tuple[str, Nokta | None]]:
-    """Ortak duvarlar (Görev 5): iki iç yüz arası tek gövde."""
+    """Ortak duvarlar: iki iç yüz arası tek gövde (kapı/pencere aralıklarında boşluk). Döner: ilişki varsayımlarının
+    KONTROL notları (ortak duvarın ortasında)."""
+    orta = {}
     for o in sonuc.ortak_duvarlar:
-        _govde(doc, [o.bas, o.bit, o.bit_b, o.bas_b])
-    return []
+        for s0, s1 in o.govdeler:
+            _govde(doc, [_nokta(o.p0, o.u, s0), _nokta(o.p0, o.u, s1), _nokta(o.p0, o.u, s1, o.n, o.kalinlik),
+                         _nokta(o.p0, o.u, s0, o.n, o.kalinlik)])
+        orta.setdefault(o.ad, _orta(o.bas, o.bit))
+    return [(f"varsayım: {v.aciklama}", orta.get(v.yer)) for v in sonuc.varsayimlar if "–" in v.yer]
