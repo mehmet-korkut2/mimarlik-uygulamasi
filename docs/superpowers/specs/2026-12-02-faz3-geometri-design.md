@@ -1,6 +1,6 @@
 # Faz 3 geometri: "doğru plan" dosyasından çok odalı DXF/DWG: tasarım
 
-Tarih: 2026-12-02 · Dal: `faz3-geometri` (`main` ve `olcum-v1` ölçüm bitene kadar değişmez) · Durum: **taslak, onay bekliyor**
+Tarih: 2026-12-02 · Dal: `faz3-geometri` (`main` ve `olcum-v1` ölçüm bitene kadar değişmez) · Durum: **onaylandı (2026-12-02)**
 
 ## 1. Amaç ve neden
 
