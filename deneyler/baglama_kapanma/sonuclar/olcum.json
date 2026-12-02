@@ -1,0 +1,252 @@
+{
+ "01": {
+  "tani": {
+   "kombinasyon": 4,
+   "dogru_adaylarda": true,
+   "dogru_skor": 93.0,
+   "dogru_artik": [
+    -40.0,
+    -53.0
+   ],
+   "dogru_sira": 2,
+   "daha_iyi_yanlis": 1,
+   "esit_yanlis": 0
+  },
+  "secici": {
+   "dogru": 8,
+   "duzeltilen": 4,
+   "yanlis": 2,
+   "bozulan": 1,
+   "sayi": 10,
+   "bugunku_dogru": 5,
+   "dogru_adaylarda": 10,
+   "tam_kapanmadi": true,
+   "skor": 53.0
+  },
+  "eleyici": {
+   "dogru": 8,
+   "duzeltilen": 4,
+   "yanlis": 2,
+   "bozulan": 1,
+   "sayi": 10,
+   "bugunku_dogru": 5,
+   "dogru_adaylarda": 10,
+   "esik": 50.0,
+   "kalan": 1,
+   "hicbiri_kalmadi": false
+  },
+  "bugunku": {
+   "dogru": 5,
+   "yanlis": 1,
+   "yok": 4,
+   "sayi": 10,
+   "bugunku_dogru": 5,
+   "dogru_adaylarda": 10
+  },
+  "sure_ms": 0.19,
+  "urun_sure_s": 1.4
+ },
+ "02": {
+  "tani": {
+   "kombinasyon": 36,
+   "dogru_adaylarda": false,
+   "dogru_skor": 108.0,
+   "dogru_artik": [
+    48.0,
+    -60.0
+   ],
+   "dogru_sira": null,
+   "daha_iyi_yanlis": 0,
+   "esit_yanlis": 8
+  },
+  "secici": {
+   "yanlis": 3,
+   "dogru": 5,
+   "duzeltilen": 1,
+   "belirsiz": 6,
+   "soruya_giden_dogru": 5,
+   "sayi": 14,
+   "bugunku_dogru": 9,
+   "dogru_adaylarda": 12,
+   "tam_kapanmadi": true,
+   "skor": 108.0
+  },
+  "eleyici": {
+   "yanlis": 3,
+   "dogru": 11,
+   "duzeltilen": 2,
+   "sayi": 14,
+   "bugunku_dogru": 9,
+   "dogru_adaylarda": 12,
+   "esik": 72.10000000000001,
+   "kalan": 4,
+   "hicbiri_kalmadi": false
+  },
+  "bugunku": {
+   "yok": 2,
+   "dogru": 9,
+   "yanlis": 3,
+   "sayi": 14,
+   "bugunku_dogru": 9,
+   "dogru_adaylarda": 12
+  },
+  "sure_ms": 1.19,
+  "urun_sure_s": 1.7
+ },
+ "01_kapali": {
+  "kopya": 16,
+  "secici": {
+   "dogru": 160,
+   "duzeltilen": 80,
+   "sayi": 160,
+   "bugunku_dogru": 80,
+   "dogru_adaylarda": 160,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "eleyici": {
+   "dogru": 160,
+   "duzeltilen": 80,
+   "sayi": 160,
+   "bugunku_dogru": 80,
+   "dogru_adaylarda": 160,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "bugunku": {
+   "dogru": 80,
+   "yanlis": 16,
+   "yok": 64,
+   "sayi": 160,
+   "bugunku_dogru": 80,
+   "dogru_adaylarda": 160,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "dogru_sira": {
+   "1": 16
+  },
+  "sure_ms_ort": 0.12
+ },
+ "02_kapali": {
+  "kopya": 20,
+  "secici": {
+   "yanlis": 94,
+   "dogru": 144,
+   "duzeltilen": 20,
+   "belirsiz": 42,
+   "soruya_giden_dogru": 38,
+   "sayi": 280,
+   "bugunku_dogru": 180,
+   "dogru_adaylarda": 240,
+   "tam_kapanmadi": 20,
+   "hicbiri_kalmadi": 0,
+   "bozulan": 18
+  },
+  "eleyici": {
+   "yanlis": 62,
+   "dogru": 218,
+   "duzeltilen": 39,
+   "bozulan": 1,
+   "sayi": 280,
+   "bugunku_dogru": 180,
+   "dogru_adaylarda": 240,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "bugunku": {
+   "yok": 40,
+   "dogru": 180,
+   "yanlis": 60,
+   "sayi": 280,
+   "bugunku_dogru": 180,
+   "dogru_adaylarda": 240,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "dogru_sira": {
+   "null": 20
+  },
+  "sure_ms_ort": 1.34
+ },
+ "sentetik_0.25": {
+  "oda": 300,
+  "secici": {
+   "dogru": 2214,
+   "duzeltilen": 563,
+   "sayi": 2374,
+   "bugunku_dogru": 1774,
+   "dogru_adaylarda": 2374,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0,
+   "belirsiz": 160,
+   "soruya_giden_dogru": 123
+  },
+  "eleyici": {
+   "belirsiz": 274,
+   "soruya_giden_dogru": 137,
+   "dogru": 2060,
+   "duzeltilen": 424,
+   "sayi": 2374,
+   "bugunku_dogru": 1774,
+   "dogru_adaylarda": 2374,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0,
+   "yanlis": 40,
+   "bozulan": 1
+  },
+  "bugunku": {
+   "dogru": 1774,
+   "yanlis": 600,
+   "sayi": 2374,
+   "bugunku_dogru": 1774,
+   "dogru_adaylarda": 2374,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "dogru_sira_1": 300,
+  "dogru_adaylarda_oda": 300,
+  "sure_ms_ort": 0.08,
+  "sure_ms_en_cok": 0.39
+ },
+ "sentetik_0.4": {
+  "oda": 300,
+  "secici": {
+   "dogru": 2214,
+   "duzeltilen": 884,
+   "sayi": 2374,
+   "bugunku_dogru": 1427,
+   "dogru_adaylarda": 2374,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0,
+   "belirsiz": 160,
+   "soruya_giden_dogru": 97
+  },
+  "eleyici": {
+   "belirsiz": 350,
+   "soruya_giden_dogru": 175,
+   "dogru": 1918,
+   "duzeltilen": 668,
+   "sayi": 2374,
+   "bugunku_dogru": 1427,
+   "dogru_adaylarda": 2374,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0,
+   "yanlis": 106,
+   "bozulan": 2
+  },
+  "bugunku": {
+   "dogru": 1427,
+   "yanlis": 947,
+   "sayi": 2374,
+   "bugunku_dogru": 1427,
+   "dogru_adaylarda": 2374,
+   "tam_kapanmadi": 0,
+   "hicbiri_kalmadi": 0
+  },
+  "dogru_sira_1": 300,
+  "dogru_adaylarda_oda": 300,
+  "sure_ms_ort": 0.08,
+  "sure_ms_en_cok": 0.63
+ }
+}
