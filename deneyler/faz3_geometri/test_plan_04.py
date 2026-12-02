@@ -51,3 +51,19 @@ def test_wc_ve_oda2_ciziliyor():
     assert not doc.audit().has_errors
     for ad in ("WC", "Oda 2"):
         assert s.odalar[ad].artik is not None
+
+
+def test_plan_04_uc_oda():
+    assert set(plan().odalar) == {"WC", "Koridor", "Oda 2"}
+
+
+def test_04_yerlesim():
+    s = kur(plan())
+    assert s.iliskisiz == [] and len(s.ortak_duvarlar) == 2
+    for m in s.uyusmazliklar:
+        assert re.search(r"S\d+", m), m
+    # WC solda, koridor ortada, Oda 2 sağda (iç yüzlerin x aralıkları)
+    xs = {ad: (min(x for x, _ in g.koseler), max(x for x, _ in g.koseler)) for ad, g in s.odalar.items()}
+    assert xs["WC"][1] < xs["Koridor"][0] and xs["Koridor"][1] < xs["Oda 2"][0]
+    doc, _ = ciz(s)
+    assert not doc.audit().has_errors

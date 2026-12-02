@@ -4,9 +4,12 @@ Okuyan: Claude, büyütülmüş kesitlerden (2026-12-02). Sayılar `deneyler/kon
 aynı. Ölçüler iç ölçü (mimar, A-6). Kenarlar iç yüzde, saat yönünde, sol üst köşeden doğuya; parçalar yürüyüş
 sırasıyla (sol duvar aşağıdan yukarı, sağ duvar yukarıdan aşağı).
 
-Bu adım (Görev 4): WC ve Oda 2, ilişkisiz (her biri kendi içinde kapanma denetimi). Koridor ve odalar arası
-ilişkiler Görev 6'da eklenecek. "Oda 3" yalnız yazı, plana alınmadı. Duvar kalınlıkları krokide yazmıyor: None
-(dış duvar varsayılanı, soru S11).
+Görev 4: WC ve Oda 2 (her biri kendi içinde kapanma denetimi). Görev 6: koridor ve odalar arası ilişkiler
+(WC – Koridor, Koridor – Oda 2). "Oda 3" yalnız yazı, plana alınmadı. Duvar kalınlıkları krokide yazmıyor: None
+(dış duvar varsayılanı, soru S11); odalar arası duvarlar S13, S15.
+
+Koridor iki ucu açık (S17): üst ve alt kenar "bosluk". Kapılar yalnız oda tarafında "kapi" yazılır (WC'nin 86,5'i,
+Oda 2'nin 94'ü); koridor tarafında aynı aralık "duvar" yazılır, ortak duvar o aralıkta yine boşluk bırakır.
 """
 
 from mimarlik.cok_oda.plan import Bilinmez
@@ -33,11 +36,32 @@ PLAN = {
                                         (Bilinmez("S7", 94), "kapi", "kapı yayı; 94 koridor tarafında (S7)"),
                                         (163, "duvar", "sol üst 163")], "kaynak": "sol duvar, koridor tarafı"},
         ]},
+        "Koridor": {"kenarlar": [
+            {"id": "K.1", "parcalar": [(106, "bosluk", "üstte 106, açık uç (S17, S18)")], "kaynak": "üst uç"},
+            {"id": "K.2", "parcalar": [(164.5, "duvar", "sağ üst 164,5"),
+                                       (94, "duvar", "94: Oda 2 kapısı (kanat Oda 2 tarafında)"),
+                                       (24, "duvar", "24 (S16)"), (100, "duvar", "sağ alt 100")],
+             "kaynak": "sağ duvar, Oda 2 tarafı"},
+            {"id": "K.3", "parcalar": [(107, "bosluk", "altta 107 (ters), açık uç: 'Koridor' (S17, S18)")],
+             "kaynak": "alt uç"},
+            {"id": "K.4", "parcalar": [(296, "duvar", "sol alt 296"),
+                                       (86.5, "duvar", "86,5: WC kapısı (kanat WC tarafında)")],
+             "kaynak": "sol duvar, WC tarafı"},
+        ]},
     },
-    "iliskiler": [],
+    "iliskiler": [
+        # WC'nin sağ duvarı (WC.2) koridorun sol duvarına (K.4) bakar. Kayma: koridorun üst ucu WC kapısının üst
+        # hizasında (WC'nin sağ üst köşesinden 82 aşağı) varsayıldı (S12). Ara duvar kalınlığı S13.
+        {"oda_a": "WC", "kenar_a": "WC.2", "oda_b": "Koridor", "kenar_b": "K.4",
+         "kalinlik": Bilinmez("S13", 10), "kayma": Bilinmez("S12", 82)},
+        # Koridorun sağ duvarı (K.2) Oda 2'nin sol duvarına (O2.4) bakar. Kayma: kapılar hizalı varsayıldı (koridor
+        # tarafında kapı 164,5'te, Oda 2 tarafında 163'te başlıyor: Oda 2'nin üstü 1,5 aşağıda; S14). Duvar S15.
+        {"oda_a": "Koridor", "kenar_a": "K.2", "oda_b": "Oda 2", "kenar_b": "O2.4",
+         "kalinlik": Bilinmez("S15", 10), "kayma": Bilinmez("S14", 1.5)},
+    ],
     "notlar": {
         "yukseklik": ["H=232 (WC)", "K.H=243 (Oda 2, sol üst; kapı yüksekliği?)", "H=248 (koridor)"],
         "kutu": ["267 (Oda 2 ortasında, dikey ölçü çizgisi üstünde; S9)"],
-        "yazi": ["Oda 3 (yalnız yazı, plana alınmadı)", "Koridor (Görev 6)"],
+        "yazi": ["Oda 3 (yalnız yazı, plana alınmadı)", "Koridor (alt uçta ok: koridor devam ediyor)"],
     },
 }

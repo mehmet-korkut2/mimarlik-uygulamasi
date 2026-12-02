@@ -11,6 +11,8 @@ from mimarlik import varsayimlar
 from mimarlik.cok_oda.plan import Oda, deger
 
 Nokta = tuple[float, float]
+EPS = 1e-6          # cm: kayan nokta payı (döndürülmüş odada 1 cm fark 1,0000001 çıkabiliyor)
+KIRINTI = 0.01      # cm: bundan kısa ortak duvar gövdesi kayan nokta kırıntısıdır, çizilmez
 
 
 @dataclass
@@ -51,6 +53,9 @@ def oda_geometrisi(oda: Oda, baslangic: Nokta = (0.0, 0.0), yon_derece: float = 
         yon -= donus
         if k.kalinlik is None:
             t = float(varsayimlar.DIS_DUVAR_KALINLIGI)
+            if all(p.tur == "bosluk" for p in k.parcalar):   # duvarsız kenar: kalınlık önemsiz, not yok
+                kalinliklar.append(t)
+                continue
             vs.append(Varsayim(k.id, "kalinlik", t, None, f"{k.id}: kalınlık krokide yazmıyor, dış duvar "
                                                           f"varsayılanı {t:g} cm"))
         else:
@@ -59,7 +64,7 @@ def oda_geometrisi(oda: Oda, baslangic: Nokta = (0.0, 0.0), yon_derece: float = 
                 vs.append(Varsayim(k.id, "kalinlik", t, soru, f"{k.id}: kalınlık {t:g} cm (soru {soru})"))
         kalinliklar.append(t)
     artik = (koseler[-1][0] - koseler[0][0], koseler[-1][1] - koseler[0][1])
-    kapali = math.hypot(*artik) <= varsayimlar.KAPANMA_TOLERANSI_CM
+    kapali = math.hypot(*artik) <= varsayimlar.KAPANMA_TOLERANSI_CM + EPS   # döndürmede kayan nokta payı
     return OdaGeometri(oda.ad, koseler, artik, kapali, kalinliklar, vs, [k.id for k in oda.kenarlar])
 
 
@@ -175,7 +180,7 @@ def _kesisim(a: list[tuple[float, float]], b: list[tuple[float, float]]) -> list
     for a0, a1 in a:
         for b0, b1 in b:
             lo, hi = max(a0, b0), min(a1, b1)
-            if hi - lo > 1e-6:
+            if hi - lo > KIRINTI:
                 out.append((lo, hi))
     return sorted(out)
 

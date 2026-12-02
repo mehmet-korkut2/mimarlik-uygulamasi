@@ -105,3 +105,14 @@ def test_tamami_ortak_kenarin_kalinligi_ortak_duvar():
     assert s.odalar["A"].kalinliklar[1] == 10                # A.2 de tamamen ortak (B 200 boyunda)
     k = kur(iki_oda(b_boy=100))                              # A.2 kısmen ortak: kendi kalınlığı kalır
     assert k.odalar["A"].kalinliklar[1] == 25 and k.odalar["B"].kalinliklar[3] == 10
+
+
+def test_dondurulmus_odada_tolerans_ve_kirinti_govde_yok():
+    # B döndürülerek yerleşir; 1 cm fark (106/107) kayan nokta yüzünden 1,0000001 olup "kapanmıyor" çıkmamalı;
+    # kapı kenarında kayan nokta kırıntısı (0,001 cm) ortak duvar gövdesi olmamalı
+    odalar = {"A": oda("A", [175, 236, 173, 236], {1: [(82, "duvar"), (86.5, "kapi"), (67.5, "duvar")]}),
+              "B": oda("B", [106, 382.5, 107, 382.5], {3: [(296, "duvar"), (86.5, "duvar")]})}
+    s = kur(plan(odalar, [{"oda_a": "A", "kenar_a": "A.2", "oda_b": "B", "kenar_b": "B.4", "kalinlik": 10,
+                           "kayma": 82}]))
+    assert s.odalar["B"].kapali
+    assert all(s1 - s0 > 0.01 for s0, s1 in s.ortak_duvarlar[0].govdeler)

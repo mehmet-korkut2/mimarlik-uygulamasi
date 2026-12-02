@@ -53,6 +53,8 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
             s += boy
             if s1 <= s0:
                 continue
+            if p.tur == "bosluk":   # duvarsız açıklık: hiçbir şey çizilmez
+                continue
             if p.tur in ("kapi", "pencere"):
                 t = next((tk for h0, h1, tk in ortak if h0 - 1e-6 <= s0 and s1 <= h1 + 1e-6), g.kalinliklar[i])
                 cizgi_ekle(doc, [(*_nokta(a, u, s0), *_nokta(a, u, s0, no, t)),

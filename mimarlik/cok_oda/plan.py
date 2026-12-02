@@ -12,7 +12,8 @@ Dosya bir Python modülüdür ve `PLAN` sözlüğünü tanımlar (yorum yazılab
 
 - Kenarlar iç yüzde, saat yönünde (DXF'te y yukarı), başlangıç sol üst köşe, ilk kenar doğuya.
 - `donus`: bir sonraki kenara geçerken sağa dönüş açısı (derece); dik açılı odada 90 (varsayılan).
-- Parça: `(boy, tur)` ya da `(boy, tur, kaynak)`; `tur` "duvar", "kapi" ya da "pencere". Kenar boyu = parçaların
+- Parça: `(boy, tur)` ya da `(boy, tur, kaynak)`; `tur` "duvar", "kapi", "pencere" ya da "bosluk"
+  (duvarsız açıklık, ör. açık koridor ucu). Kenar boyu = parçaların
   toplamı.
 - `kalinlik`: None ise krokide yazmıyor demektir; geometri varsayılanı kullanıp "varsayım" diye işaretler.
 - Bilinmeyen değer `Bilinmez("S<n>", varsayılan)`: varsayılan kullanılır, soru numarasıyla işaretlenir.
@@ -22,7 +23,7 @@ import runpy
 from dataclasses import dataclass, field
 from pathlib import Path
 
-PARCA_TURLERI = ("duvar", "kapi", "pencere")
+PARCA_TURLERI = ("duvar", "kapi", "pencere", "bosluk")   # bosluk: duvarsız açıklık (ör. koridor ucu)
 
 
 @dataclass(frozen=True)

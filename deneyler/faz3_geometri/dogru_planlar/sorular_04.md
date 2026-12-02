@@ -1,4 +1,4 @@
-# 04 krokisi: mimara sorular (WC ve Oda 2)
+# 04 krokisi: mimara sorular (WC, koridor, Oda 2)
 
 Kroki: `04_orta_oda2_wc` (WC, koridor, Oda 2). Programın çizdiği taslak plan: `output/04_cok_oda.dwg`.
 
@@ -9,6 +9,9 @@ Kroki: `04_orta_oda2_wc` (WC, koridor, Oda 2). Programın çizdiği taslak plan:
 - **WC:** yatayda 2 cm kapanmıyor (üst 175, alt 173). Dikeyde kapanıyor (sol 74 + 88 + 74 = sağ 82 + 86,5 + 67,5 =
   236).
 - **Oda 2:** kapanıyor (üst = alt 425; sağ 51 + 144 + 70 = 265, sol 163 + 94 + 8 = 265 varsayımla).
+- **Koridor:** kapanıyor; 1 cm fark tolerans içinde (üstte 106, altta 107; sağ 164,5 + 94 + 24 + 100 = sol 296 +
+  86,5 = 382,5).
+- **Yerleşim:** WC solda, koridor ortada, Oda 2 sağda. Odalar arası duvarlar ve kaymalar varsayım (S12–S15).
 
 Bir oda kapanmıyorsa ya bir sayı yanlış okundu ya da çizimde küçük bir hata var. Her soruda iki olası cevap ve
 cevabın plana etkisi yazıyor. "Şu an kullanılan", cevap gelene kadar planda kullandığımız değer.
@@ -90,3 +93,53 @@ cevabın plana etkisi yazıyor. "Şu an kullanılan", cevap gelene kadar planda 
 - **Seçenek B:** Başka bir değer (hangi duvar kaç cm?). **Etkisi:** dış yüzler ve odalar arası mesafeler
   değişir (Görev 6'da koridorla ilişki).
 - **Şu an kullanılan:** 25 (varsayımlar.DIS_DUVAR_KALINLIGI).
+
+## Koridor ve odalar arası ilişkiler
+
+### S12: Koridorun üst ucu nerede (WC'ye göre)?
+- **Fotoğrafta yer:** Koridorun üstündeki 106 ölçüsü; WC'nin sağ duvarında 82'nin altındaki kapı (86,5).
+- **Seçenek A:** Koridorun üst ucu WC kapısının üst hizasında (WC'nin sağ üst köşesinden 82 cm aşağıda).
+  **Etkisi:** koridor ve Oda 2, WC'ye göre 82 cm aşağıda başlar.
+- **Seçenek B:** Başka bir yerde (ör. WC'nin üst duvarı hizasında). **Etkisi:** koridor ve ona bağlı Oda 2 o kadar
+  yukarı kayar; WC'nin 82'lik duvarı koridora bakar.
+- **Şu an kullanılan:** 82 (A).
+
+### S13: WC ile koridor arasındaki duvarın kalınlığı
+- **Fotoğrafta yer:** WC'nin sağ duvarı ile koridorun sol duvarı arasındaki taralı duvar; kalınlık yazılmamış.
+- **Seçenek A:** 10 cm (iç duvar varsayılanı). **Etkisi:** koridor WC'nin 10 cm sağında.
+- **Seçenek B:** Başka bir değer (ör. 15, 20). **Etkisi:** koridor ve Oda 2 o kadar sağa kayar.
+- **Şu an kullanılan:** 10 (A).
+
+### S14: Oda 2 koridora göre nerede (kapılar hizalı mı)?
+- **Fotoğrafta yer:** Koridorun sağ duvarı: 164,5, sonra 94 (Oda 2 kapısı). Oda 2 içinde: 163, sonra kapı.
+- **Seçenek A:** Kapı iki taraftan aynı yerde; Oda 2'nin üst duvarı koridorun üst ucundan 1,5 cm aşağıda.
+  **Etkisi:** Oda 2, 1,5 cm aşağıda başlar.
+- **Seçenek B:** Oda 2'nin üst duvarı koridorun üst ucuyla aynı hizada (fark ölçü farkı). **Etkisi:** Oda 2
+  1,5 cm yukarı kayar; kapı iki tarafta 1,5 cm kayık görünür.
+- **Şu an kullanılan:** 1,5 (A).
+
+### S15: Koridor ile Oda 2 arasındaki duvarın kalınlığı
+- **Fotoğrafta yer:** Koridorun sağ duvarı ile Oda 2'nin sol duvarı arasındaki taralı duvar; kalınlık yazılmamış.
+- **Seçenek A:** 10 cm (iç duvar varsayılanı). **Etkisi:** Oda 2 koridorun 10 cm sağında.
+- **Seçenek B:** Başka bir değer. **Etkisi:** Oda 2 o kadar sağa kayar.
+- **Şu an kullanılan:** 10 (A).
+
+### S16: Koridorun sağ duvarındaki 24 ne?
+- **Fotoğrafta yer:** Koridorun sağ duvarı, Oda 2 kapısının (94) altında, Oda 2'nin sol alt köşesinin yanında 24.
+- **Seçenek A:** Oda 2'nin kapı altındaki duvar parçası + Oda 2'nin alt duvarı (ör. 8 + 16). **Etkisi:** plan
+  değişmez; S8'deki 8 doğrulanır, Oda 2'nin alt duvarı ~16 cm.
+- **Seçenek B:** Oda 2'nin kapı altındaki duvar parçasının kendisi (24). **Etkisi:** S8 = 24 olur; Oda 2'nin sol
+  duvarı 281 cm, sağ duvarla (265) 16 cm çelişir: bir ölçü yeniden okunmalı.
+- **Şu an kullanılan:** A'ya yakın (koridor duvarında 24 ayrı parça; Oda 2'de 8).
+
+### S17: Koridorun iki ucu açık mı?
+- **Fotoğrafta yer:** Koridorun üstü ("Oda 3" yazısına doğru) ve altı ("Koridor" oku).
+- **Seçenek A:** İki uç da açık; koridor devam ediyor. **Etkisi:** uçlarda duvar çizilmez.
+- **Seçenek B:** Bir uç (ya da ikisi) kapalı ya da kapılı. **Etkisi:** o uçta duvar ya da kapı çizilir.
+- **Şu an kullanılan:** iki uç açık (A).
+
+### S18: Koridor genişliği 106 mı, 107 mi?
+- **Fotoğrafta yer:** Üstte 106, aşağıda (296'nın ortasında) ters yazılmış 107.
+- **Seçenek A:** İkisi de doğru: koridor 1 cm daralıyor. **Etkisi:** yok denecek kadar az (tolerans içinde).
+- **Seçenek B:** Biri yazım farkı. **Etkisi:** koridor tam dikdörtgen çizilir.
+- **Şu an kullanılan:** iki değer olduğu gibi (1 cm fark tolerans içinde).

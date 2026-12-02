@@ -74,3 +74,10 @@ def test_kalinlik_yazili_varsayim_yok():
 def test_baslangic_ve_yon():
     g = oda_geometrisi(oda([300, 200, 300, 200]), baslangic=(100, 50), yon_derece=-90)
     assert yakin(g.koseler[:2], [(100, 50), (100, -250)])
+
+
+def test_bosluk_kenarinda_kalinlik_varsayimi_yok():
+    o = oda([106, 382.5, 107, 382.5])
+    o.kenarlar[0].parcalar = [Parca(106, "bosluk")]
+    g = oda_geometrisi(o)
+    assert [v.yer for v in g.varsayimlar if v.ne == "kalinlik"] == ["A.2", "A.3", "A.4"]

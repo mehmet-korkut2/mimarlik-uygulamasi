@@ -102,3 +102,12 @@ def test_pencere():
     assert len(varliklar(doc, "HATCH", KATMAN_DUVAR)) == 5
     assert len(varliklar(doc, "LINE", KATMAN_PENCERE)) == 2
     assert not varliklar(doc, "ARC", KATMAN_KAPI)
+
+
+def test_bosluk():
+    # 04 koridorunun iki ucu açık: "bosluk" parçası duvarsız, kapı kanadı ve söve yok
+    p = tek_oda((106, 382.5, 106, 382.5), parcalar={0: [(106, "bosluk")], 2: [(106, "bosluk")]})
+    doc, _ = ciz(kur(plandan(p)))
+    assert len(varliklar(doc, "HATCH", KATMAN_DUVAR)) == 2
+    assert not varliklar(doc, "ARC", KATMAN_KAPI)
+    assert len(varliklar(doc, "DIMENSION", KATMAN_OLCU)) == 4
