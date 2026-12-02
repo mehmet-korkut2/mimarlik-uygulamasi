@@ -8,6 +8,9 @@ Görev 4: WC ve Oda 2 (her biri kendi içinde kapanma denetimi). Görev 6: korid
 (WC – Koridor, Koridor – Oda 2). "Oda 3" yalnız yazı, plana alınmadı. Duvar kalınlıkları krokide yazmıyor: None
 (dış duvar varsayılanı, soru S11); odalar arası duvarlar S13, S15.
 
+KAPANMAYA GÖRE SEÇİLENLER (okuma değil, doğru cevap sayılmaz): S1 (67,5: karalanmış sayı), S8 (8: yazılmamış),
+S12 ve S14 (kaymalar: kapı hizası). Hepsi Bilinmez; mimarın cevabıyla değişecek (sorular_04.md, ölçümden SONRA).
+
 Koridor iki ucu açık (S17): üst ve alt kenar "bosluk". Kapılar yalnız oda tarafında "kapi" yazılır (WC'nin 86,5'i,
 Oda 2'nin 94'ü); koridor tarafında aynı aralık "duvar" yazılır, ortak duvar o aralıkta yine boşluk bırakır.
 """
@@ -21,7 +24,7 @@ PLAN = {
             {"id": "WC.1", "parcalar": [(175, "duvar", "üstte 175")], "kaynak": "üst duvar (S3: altta 173)"},
             {"id": "WC.2", "parcalar": [(82, "duvar", "sağ üst 82"),
                                         (86.5, "kapi", "86,5: koridora açıklık (S5)"),
-                                        (Bilinmez("S1", 67.5), "duvar", "sağ alt, karalanmış sayı (S1)")],
+                                        (Bilinmez("S1", 67.5), "duvar", "sağ alt, karalanmış sayı; 67,5 kapanmaya göre seçildi (S1)")],
              "kaynak": "sağ duvar, koridor tarafı"},
             {"id": "WC.3", "parcalar": [(173, "duvar", "altta 173")], "kaynak": "alt duvar (S3)"},
             {"id": "WC.4", "parcalar": [(74, "duvar", "sol alt 74"), (88, "pencere", "88, kalın çizgi (S4)"),
@@ -32,7 +35,7 @@ PLAN = {
             {"id": "O2.2", "parcalar": [(51, "duvar", "sağ üst 51"), (144, "pencere", "144, V işaretli (S6)"),
                                         (70, "duvar", "sağ alt 70")], "kaynak": "sağ duvar"},
             {"id": "O2.3", "parcalar": [(425, "duvar", "altta 425 (ters yazılmış)")], "kaynak": "alt duvar"},
-            {"id": "O2.4", "parcalar": [(Bilinmez("S8", 8), "duvar", "kapının altı, yazılmamış (S8)"),
+            {"id": "O2.4", "parcalar": [(Bilinmez("S8", 8), "duvar", "kapının altı, yazılmamış; 8 kapanmaya göre seçildi (S8)"),
                                         (Bilinmez("S7", 94), "kapi", "kapı yayı; 94 koridor tarafında (S7)"),
                                         (163, "duvar", "sol üst 163")], "kaynak": "sol duvar, koridor tarafı"},
         ]},

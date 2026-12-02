@@ -1,5 +1,14 @@
 # 04 krokisi: mimara sorular (WC, koridor, Oda 2)
 
+> **ZAMANLAMA:** Bu listeyi mimara **ölçüm (olcum-v1) bittikten SONRA** götür. 04 ölçüm krokilerinden biri; mimar ya da
+> iç mimar bu soruları ölçümden önce görürse 04'teki düzeltmeleri etkilenir.
+
+> **Kapanmaya göre seçilen değerler okuma değildir.** Aşağıdakiler krokide okunamadı ya da yazmıyor; odanın kapanması
+> ya da kapı hizası tutsun diye seçildi. Doğru cevap sayılmaz, mimarın cevabıyla değiştirilecek:
+> - **S1:** WC sağ alt 67,5 (karalanmış sayı; sol duvarla aynı toplam versin diye).
+> - **S8:** Oda 2 sol alt 8 (yazılmamış; sağ duvarla aynı toplam versin diye).
+> - **S12, S14:** kaymalar 82 ve 1,5 (kapı hizasından çıkarıldı).
+
 Kroki: `04_orta_oda2_wc` (WC, koridor, Oda 2). Programın çizdiği taslak plan: `output/04_cok_oda.dwg`.
 
 > **Mimardan ricamız:** 04'ün kendi AutoCAD çizimi (DWG) varsa, programın çıktısını doğru cevapla karşılaştırmak için
@@ -18,6 +27,8 @@ cevabın plana etkisi yazıyor. "Şu an kullanılan", cevap gelene kadar planda 
 
 ### S1: WC sağ duvarının alt parçası
 - **Fotoğrafta yer:** WC'nin sağ duvarı (koridor tarafı), en altta, 296'nın hemen üstünde karalanmış bir sayı.
+- **Not:** Sayı karalanmış, okunamadı. 67,5 krokiden okunmadı; sol duvarla aynı toplamı versin diye seçildi
+  (kapanmaya göre). Doğru cevap sayılmaz.
 - **Seçenek A:** 67,5 cm. **Etkisi:** sağ duvar 82 + 86,5 + 67,5 = 236 cm, sol duvarla aynı; WC dikeyde kapanır.
 - **Seçenek B:** başka bir sayı (ör. 675 değil, iptal edilmiş). **Etkisi:** sağ duvarın boyu sol duvardan farklı
   olur; WC dikeyde kapanmaz, fark KONTROL'de görünür.
@@ -67,6 +78,7 @@ cevabın plana etkisi yazıyor. "Şu an kullanılan", cevap gelene kadar planda 
 
 ### S8: Oda 2 sol duvarında, kapının altındaki parça
 - **Fotoğrafta yer:** Oda 2 sol alt köşesi, kapının altı; sayı yazılmamış.
+- **Not:** 8 krokide yazmıyor; sağ duvarla aynı toplamı versin diye seçildi (kapanmaya göre). Doğru cevap sayılmaz.
 - **Seçenek A:** Yaklaşık 8 cm duvar var. **Etkisi:** sol duvar 163 + 94 + 8 = 265, sağ duvarla aynı; oda kapanır.
 - **Seçenek B:** Kapı köşeye bitişik (0 cm). **Etkisi:** sol duvar 257; oda dikeyde 8 cm kapanmaz (ya da 163
   ya da 94 farklı).
