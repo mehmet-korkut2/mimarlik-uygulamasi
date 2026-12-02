@@ -49,3 +49,11 @@ def test_03_ciziliyor():
     s = kur(plan())
     doc, notlar = ciz(s)
     assert not doc.audit().has_errors and s.odalar["Oda"].artik is not None
+
+
+def test_kalinlik_notu_oda_basina_tek():
+    # "kalınlık krokide yazmıyor" her duvar için ayrı değil, oda başına tek not (KONTROL okunur kalsın)
+    _, notlar = ciz(kur(plan()))
+    kalinlik = [n for n in notlar if "kalınlık krokide yazmıyor" in n]
+    assert len(kalinlik) == 1 and "E1" in kalinlik[0] and "E14" in kalinlik[0] and "25 cm" in kalinlik[0]
+    assert len(notlar) <= 13

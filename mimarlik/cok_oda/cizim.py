@@ -93,7 +93,15 @@ def oda_ciz(doc: Drawing, g: OdaGeometri, oda, haric: dict | None = None) -> lis
     yazi_ekle(doc, g.ad, orta, ODA_ADI_YAZI, KATMAN_OLCU, ortala=True)
 
     notlar = []
+    # Krokide yazmayan kalınlıklar oda başına tek notta (her duvar için ayrı not KONTROL listesini boğuyordu)
+    yazmayan = [v for v in g.varsayimlar if v.ne == "kalinlik" and v.soru is None]
+    if yazmayan:
+        degerler = sorted({v.deger for v in yazmayan})
+        notlar.append((f"varsayım: {g.ad}: kalınlık krokide yazmıyor ({', '.join(v.yer for v in yazmayan)}); dış duvar "
+                       f"varsayılanı {', '.join(f'{d:g}' for d in degerler)} cm", orta))
     for v in g.varsayimlar:
+        if v in yazmayan:
+            continue
         i = g.kenar_idler.index(v.yer) if v.yer in g.kenar_idler else None
         yer = None if i is None else _orta(koseler[i], koseler[(i + 1) % n])
         notlar.append((f"varsayım: {v.aciklama}", yer))
