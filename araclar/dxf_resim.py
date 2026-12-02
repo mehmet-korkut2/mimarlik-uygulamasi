@@ -75,8 +75,11 @@ def dxf_resmi(dxf_yolu, png_yolu, en_boy: int = 1400, pay: float = 150) -> Path:
                         cv2.LINE_AA)
     png_yolu = Path(png_yolu)
     png_yolu.parent.mkdir(parents=True, exist_ok=True)
-    if not cv2.imwrite(str(png_yolu), img):
+    # cv2.imwrite Windows'ta Türkçe karakterli adları bozuk yazar ("iç" -> "iÃ§"); kodlayıp Python ile yaz
+    tamam, veri = cv2.imencode(".png", img)
+    if not tamam:
         raise ValueError(f"PNG yazılamadı: {png_yolu}")
+    png_yolu.write_bytes(veri.tobytes())
     return png_yolu
 
 
