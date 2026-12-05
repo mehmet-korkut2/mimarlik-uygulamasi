@@ -58,6 +58,15 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, c
     app = FastAPI(title="Düzeltme ekranı")
     app.mount("/static", StaticFiles(directory=STATIK), name="static")
 
+    @app.middleware("http")
+    async def onbellek(request, call_next):
+        """Ekran dosyaları (sayfa, CSS, JS) her açılışta sunucuya sorulur; değişmediyse 304. Pilotta (2026-12-06)
+        tarayıcı güncellemeden sonra eski CSS/JS'i kullandı ve ekran bozuk açıldı."""
+        yanit = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/static/"):
+            yanit.headers["Cache-Control"] = "no-cache"
+        return yanit
+
     def veri_yolu(kod: str, kaynak: str) -> Path | None:
         try:
             guvenli_ad(kod, "kroki")

@@ -259,3 +259,26 @@ def test_asama_olayi_ve_alani(kurulum):
     assert [(o["tur"], o.get("asama")) for o in s] == [("aday_secimi", 1), ("asama", 1)]
     g = istemci.get("/api/gecmis/99", params={"kisi": "mimar"}).json()
     assert g[1]["tur"] == "asama" and g[1]["yeni"] == 2      # kaldığın yerden devam: aşama geri kurulur
+
+
+# --- Önbellek (pilot, 2026-12-06): ekran güncellenince tarayıcı eski CSS/JS'i kullanmasın ------------------
+
+@pytest.mark.parametrize("yol", ["/", "/static/index.html", "/static/ekran.css", "/static/ekran.js",
+                                 "/static/akis.js"])
+def test_ekran_dosyalari_onbellege_alinmaz(kurulum, yol):
+    istemci, _, _ = kurulum
+    r = istemci.get(yol)
+    assert r.status_code == 200
+    assert r.headers["cache-control"] == "no-cache"      # her açılışta sunucuya sorulur (değişmediyse 304)
+
+
+def test_degismeyen_statik_dosya_304(kurulum):
+    istemci, _, _ = kurulum
+    ilk = istemci.get("/static/ekran.js")
+    r = istemci.get("/static/ekran.js", headers={"If-None-Match": ilk.headers["etag"]})
+    assert r.status_code == 304 and r.headers["cache-control"] == "no-cache"
+
+
+def test_fotograf_onbellek_basligi_almaz(kurulum):
+    istemci, _, _ = kurulum
+    assert "cache-control" not in istemci.get("/foto/99").headers   # fotoğraf değişmez; önbellekte kalabilir
