@@ -9,9 +9,14 @@ da fotoğrafı yanınızda olsun. Her soruda iki olası cevap ve cevabın plana 
 Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md` ve `sorular_04.md`. Bu belge onları ve
 önceki görüşmeden açık kalanları tek yerde topluyor.
 
+**Arka plan (2026-12-06):** İnternetten bulunan, başka ülkelerden ve başka kişilerin elinden çıkmış 5 krokide de
+program sayıların ancak **%45**'ini okuyabildi (bizim 03–07'de %44; `deneyler/internet_krokileri/RAPOR.md`). Yani sorun
+bizim krokilerin el yazısına özgü değil; elle yazılmış ölçüyü okumak genel olarak zor. Bu yüzden A-9'daki çizim
+kuralları (ölçü çizgisi, ikinci renk, sayı duvarın yanında) programı iyileştirmenin en ucuz yolu.
+
 ---
 
-## A. En önemli 9 soru (bütün planları etkiler)
+## A. En önemli 10 soru (bütün planları etkiler)
 
 ### 1. Röleve toleransı ve kapanmayan fark
 - **Neden önemli:** Karşılıklı duvar toplamları tutmadığında program bunu "kapanmıyor" diye işaretliyor. Şu an 1 cm'yi
@@ -73,11 +78,27 @@ Ayrıntılı soru listeleri: `deneyler/faz3_geometri/dogru_planlar/sorular_03.md
 ### 9. Çizim kuralları sahada uygulanabilir mi?
 - **Neden önemli:** Programın en çok zorlandığı yerler bunlar: sayının hangi duvara ait olduğu ve sayının okunması.
 - **Soru A:** Her ölçüde ölçü çizgisi ve iki ucunda işaret (tik ya da ok) çizilebilir mi?
-- **Soru B:** Ölçüler duvarlardan farklı bir renkle yazılabilir mi (ör. duvar mavi, ölçü kırmızı)?
+- **Soru B:** Ölçü çizgileri **ve sayılar** duvarlardan farklı bir renkle yazılabilir mi (ör. duvar mavi; ölçü
+  çizgisi, uç işaretleri ve sayı kırmızı)? Yalnız çizgiyi renkli yapmak yetmiyor: internet krokisi i08'de ölçü
+  çizgileri kırmızı ama sayılar oda adlarıyla aynı renkteydi, renk sayıyı ayıramadı. İnce tükenmez yerine keçeli gibi
+  koyu renkli kalem rengi daha iyi gösterir (ince çizgide renk fotoğrafta soluyor).
 - **Soru C:** Sayıyı duvarın hemen yanına yazmak, uzağa yazıp eğri çizgiyle bağlamamak mümkün mü?
 - **Soru D:** Bunlar sahada zor gelir mi, işi yavaşlatır mı? Hangisi kolay, hangisi zor?
 - **Plana etkisi:** Kurallar uygulanırsa eşleştirme hatalarının büyük kısmı ortadan kalkar (hata analizinde
   ~%80). Ölçü çizgisini takip etmek Faz 3'ün aday yöntemi.
+
+### 10. Birim ve duvar kalınlığının yazılışı
+- **Neden önemli:** İnternet krokilerinde (i01, i02) aynı krokide hem cm hem metre vardı ("529,5" ile "3,86" yan
+  yana); program birimi yanlış anlarsa ölçü 100 kat yanlış olur. Bazı krokilerde zincir ölçünün içinde duvar
+  kalınlıkları da yazılıydı (i03 "0,15", i06 "15").
+- **Soru A:** Aynı krokide cm ve m karışık yazılır mı? Birim yazılmamışsa sayının büyüklüğünden mi anlaşılır
+  (ör. 10'dan küçük ve virgüllüyse metre)?
+  - Hep cm → program birimsiz her sayıyı cm sayar; virgüllü küçük sayıyı "emin değil" diye sorar.
+  - Karışık olabilir → program birimi krokinin genelinden ve büyüklükten çıkarır, karışık krokide sorar.
+- **Soru B:** Zincir ölçüde duvar kalınlığı da yazılır mı? Yazılırsa iç ölçü mü (duvar yüzünden duvar yüzüne), aks
+  mı?
+  - Yazılır → kalınlık ayrıca sorulmaz (A-2'nin cevabı krokinin kendisinde olur).
+  - Yazılmaz → A-2'deki varsayılan kalınlık kullanılır.
 
 ---
 
@@ -141,9 +162,9 @@ Krokide nasıl yazdığından emin olamadığımız sayılar. Her biri için do�
    kapanma ve eşleştirme kuralları buna göre yeniden değerlendirilecek.
 2. **04'ün AutoCAD çizimi (DWG):** Varsa paylaşır mısınız? Programın 04 çıktısını doğru cevapla karşılaştırmak için
    kullanacağız. (03 için de varsa çok yardımcı olur.)
-3. **Kurallara uygun 2–3 yeni kroki:** A-9'daki çizim kurallarıyla (ölçü çizgisi + uç işaretleri, ölçüler ayrı
-   renkte, sayı duvarın yanında). Mümkünse en az birinde birden fazla oda olsun. Programın yeni kurallarla ne kadar
-   iyileştiğini bunlarla ölçeceğiz.
+3. **Kurallara uygun 2–3 yeni kroki:** A-9'daki çizim kurallarıyla (ölçü çizgisi + uç işaretleri, **ölçü
+   çizgileri ve sayılar ikinci renkle**, sayı duvarın yanında). Mümkünse en az birinde birden fazla oda olsun.
+   Programın yeni kurallarla ne kadar iyileştiğini bunlarla ölçeceğiz.
 4. **Yeni krokilerin her biri için sayı listesi ya da AutoCAD karşılığı:** Krokide yazan bütün sayıların listesi
    (hangi duvarın yanında olduğu kısaca, ör. "salon üst duvar 420") ya da krokinin AutoCAD çizimi. Bu yeni
    krokiler düzeltme ekranındaki ikinci ölçümde (v2) kullanılacak. Ekranda düzeltilen listenin ne kadar doğru
