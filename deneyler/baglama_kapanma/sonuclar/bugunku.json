@@ -1,0 +1,128 @@
+{
+ "01": {
+  "bag": {
+   "180": {
+    "parca": "K1.1",
+    "tik": "K1.1",
+    "deger_okunan": 180,
+    "parca_bulunan": "K2.1"
+   },
+   "50": {
+    "parca": "K2.1",
+    "tik": "K2.1",
+    "deger_okunan": 50,
+    "parca_bulunan": "K1.1"
+   },
+   "40": {
+    "parca": "K3.1",
+    "tik": "K3.1",
+    "deger_okunan": 40,
+    "parca_bulunan": "K5.1"
+   },
+   "108": {
+    "parca": "K8.1",
+    "tik": null,
+    "deger_okunan": 108,
+    "parca_bulunan": "K3.1"
+   },
+   "120 sol": {
+    "parca": "K4.1",
+    "tik": null,
+    "deger_okunan": 120,
+    "parca_bulunan": "K4.1"
+   },
+   "140": {
+    "parca": "K5.1",
+    "tik": null,
+    "deger_okunan": 140,
+    "parca_bulunan": "K6.1"
+   }
+  },
+  "y2_kaynagi": "kayit",
+  "sure_s": 1.4
+ },
+ "02": {
+  "bag": {
+   "300": {
+    "parca": "K1.2",
+    "tik": "K1.2",
+    "deger_okunan": 300,
+    "parca_bulunan": "K1.1"
+   },
+   "45 üst sol": {
+    "parca": "K3.1",
+    "tik": null,
+    "deger_okunan": 45,
+    "parca_bulunan": "K3.1"
+   },
+   "45 üst sağ": {
+    "parca": "K2.1",
+    "tik": null,
+    "deger_okunan": 45,
+    "parca_bulunan": "K2.1"
+   },
+   "90": {
+    "parca": null,
+    "tik": null,
+    "deger_okunan": 40,
+    "parca_bulunan": "K14.1"
+   },
+   "40 üst": {
+    "parca": "K12.2",
+    "tik": "K12.3",
+    "deger_okunan": 90,
+    "parca_bulunan": "K12.2"
+   },
+   "45 alt": {
+    "parca": "K11.1",
+    "tik": "K11.1",
+    "deger_okunan": 40,
+    "parca_bulunan": "K11.1"
+   },
+   "240": {
+    "parca": "K4.1",
+    "tik": null,
+    "deger_okunan": 240,
+    "parca_bulunan": "K4.1"
+   },
+   "200 sol": {
+    "parca": "K10.1",
+    "tik": null,
+    "deger_okunan": 200,
+    "parca_bulunan": "K10.1"
+   },
+   "40 orta": {
+    "parca": "K7.1",
+    "tik": null,
+    "deger_okunan": 40,
+    "parca_bulunan": "K7.1"
+   },
+   "40 sağ alt": {
+    "parca": "K6.1",
+    "tik": "K6.1",
+    "deger_okunan": 40,
+    "parca_bulunan": "K6.1"
+   },
+   "40 sol alt": {
+    "parca": "K8.1",
+    "tik": "K8.1",
+    "deger_okunan": 40,
+    "parca_bulunan": "K8.1"
+   },
+   "200 alt": {
+    "parca": "K5.1",
+    "tik": null,
+    "deger_okunan": 200,
+    "parca_bulunan": "K5.1"
+   },
+   "102": {
+    "parca": "K9.1",
+    "tik": null,
+    "deger_okunan": 162,
+    "parca_bulunan": "K9.1"
+   }
+  },
+  "y2_kaynagi": "kayit",
+  "sure_s": 1.7
+ }
+}
