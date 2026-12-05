@@ -1,0 +1,25 @@
+{
+ "butun_murekkep": {
+  "kirmizi": 0.108,
+  "mavi": 0.062,
+  "koyu": 0.83,
+  "murekkep_px": 63511,
+  "kutu": 1
+ },
+ "sayi_kutulari": {
+  "kirmizi": 0.008,
+  "mavi": 0.156,
+  "koyu": 0.835,
+  "murekkep_px": 7974,
+  "kutu": 39
+ },
+ "harf_kutulari (oda adları)": {
+  "kirmizi": 0.0,
+  "mavi": 0.138,
+  "koyu": 0.862,
+  "murekkep_px": 8999,
+  "kutu": 22
+ },
+ "kirmizinin_sayi_kutusundaki_payi": 0.01,
+ "mavinin_sayi_kutusundaki_payi": 0.313
+}
