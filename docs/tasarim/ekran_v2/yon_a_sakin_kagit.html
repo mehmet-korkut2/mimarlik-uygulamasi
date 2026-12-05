@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yön A: sakin kâğıt</title>
+<style>
+/* Ortak: işaretler (anlam = renk + çizgi tipi + ikon; mavi yok; beyaz hale mürekkepten ayırır) */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", Roboto, sans-serif; }
+:root { --okundu: #2f7d32; --yukseklik: #7a3fa0; --soru: #b07800; --eklenen: #a3237d; --vurgu: #ffd400; }
+.sahne { position: relative; width: 100%; aspect-ratio: 800 / 560; }
+.sahne > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.isaret { position: absolute; border-radius: 4px; box-shadow: 0 0 0 2px rgba(255,255,255,.95); }
+.isaret .rozet { position: absolute; top: -11px; right: -11px; width: 20px; height: 20px; border-radius: 50%;
+  font: 700 12px/20px "Segoe UI", sans-serif; text-align: center; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.isaret.okundu { border: 2px solid var(--okundu); }
+.isaret.okundu .rozet { background: var(--okundu); }
+.isaret.yukseklik { border: 2px dashed var(--yukseklik); }
+.isaret.yukseklik .rozet { background: var(--yukseklik); }
+.isaret.soru { border: 3px dotted var(--soru); }
+.isaret.soru .rozet { background: var(--soru); }
+.isaret.etkin { border: 2.5px solid #111; background: rgba(255, 212, 0, .45); }
+.isaret.etkin .rozet { background: #111; color: var(--vurgu); }
+.isaret.eklenen { border: 4px double var(--eklenen); }
+.isaret.eklenen .rozet { background: var(--eklenen); }
+.ornek.isaret { position: relative; display: inline-block; width: 30px; height: 18px; margin-right: 12px;
+  vertical-align: middle; }
+.ornek.isaret .rozet { width: 16px; height: 16px; font-size: 10px; line-height: 16px; top: -8px; right: -9px; }
+.kesit { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; }
+.panel-asama { display: none; }
+body[data-asama="1"] .p1, body[data-asama="2"] .p2, body[data-asama="3"] .p3 { display: block; }
+.ornek-notu { font-size: 12px; opacity: .7; }
+
+header { display: flex; align-items: center; gap: 16px; padding: 0 16px; min-height: 56px; flex-wrap: wrap; }
+h1 { font-size: 20px; margin: 0; font-weight: 600; }
+.bilgi { opacity: .75; }
+.asamalar { display: flex; gap: 4px; }
+.sayac { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: calc(100vh - 56px); }
+.foto-alani { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  padding: 16px; }
+.foto-alani .sahne { max-width: 100%; max-height: 100%; }
+.yakinlik { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.panel { overflow-y: auto; padding: 18px; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+button, input { font: inherit; }
+.genis { display: block; width: 100%; margin-top: 10px; }
+.adaylar { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.yaz { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.yaz input { flex: 1; min-width: 0; }
+.aciklama, .okunanlar { margin-top: 18px; }
+.aciklama ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+.liste { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.onay { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; line-height: 1.4; }
+.onay input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.ornek-notu { margin-top: 18px; }
+@media (max-width: 760px) {
+  header { padding: 8px 12px; gap: 6px 12px; }
+  h1 { font-size: 18px; } .bilgi { font-size: 14px; }
+  .asamalar { order: 5; width: 100%; }
+  .asamalar button { flex: 1; }
+  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; height: auto; }
+  .panel, .foto-alani { min-width: 0; }
+  .foto-alani { padding: 8px; }
+  .panel { overflow: visible; }
+}
+
+:root { --zemin: #f3f2ee; --kart: #fff; --yazi: #22262a; --soluk: #5d646b; --cizgi: #d9d7d0; --ana: #24563a; }
+body { background: var(--zemin); color: var(--yazi); font-size: 17px; }
+header { background: var(--kart); border-bottom: 1px solid var(--cizgi); }
+.asamalar { margin-left: 24px; }
+.asamalar button { display: flex; align-items: center; gap: 8px; background: none; border: 0;
+  border-bottom: 3px solid transparent; padding: 14px 10px 11px; color: var(--soluk); cursor: pointer; }
+.asamalar button b { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid currentColor;
+  display: inline-grid; place-items: center; font-size: 13px; }
+.asamalar button[aria-current] { color: var(--yazi); border-bottom-color: var(--ana); font-weight: 600; }
+.asamalar button[aria-current] b { background: var(--ana); border-color: var(--ana); color: #fff; }
+.foto-alani { background: #e6e4dd; }
+.panel { background: var(--kart); border-left: 1px solid var(--cizgi); }
+button { background: #fff; border: 1px solid #b9bdc2; border-radius: 6px; padding: 8px 14px; color: var(--yazi);
+  min-height: 42px; cursor: pointer; }
+.birincil { background: var(--ana); border-color: var(--ana); color: #fff; font-weight: 600; }
+.adaylar button { min-width: 72px; font-size: 20px; }
+.ilerle { border-color: var(--ana); color: var(--ana); font-weight: 600; }
+.ikincil { color: var(--soluk); }
+.bitti { background: var(--ana); color: #fff; border-color: var(--ana); font-weight: 600; font-size: 18px; min-height: 50px; }
+.bitti:disabled { background: #e3e5e8; color: #8a9097; border-color: #e3e5e8; }
+input { border: 1px solid #b9bdc2; border-radius: 6px; padding: 8px 10px; min-height: 42px; }
+.kesit { border: 1px solid var(--cizgi); }
+.talimat { font-size: 18px; line-height: 1.45; }
+.ipucu, .aciklama summary, .okunanlar summary { color: var(--soluk); }
+.ara { margin-left: 4px; }
+
+</style>
+</head>
+<body data-asama="1">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <pattern id="defter" width="800" height="28" patternUnits="userSpaceOnUse">
+  <line x1="0" y1="27" x2="800" y2="27" stroke="#c9d4e2" stroke-width="1.2"/></pattern>
+ <g id="kroki">
+  <rect width="800" height="560" fill="#fbfaf6"/><rect width="800" height="560" fill="url(#defter)"/>
+  <line x1="70" y1="0" x2="70" y2="560" stroke="#e7b9b9" stroke-width="1.5"/>
+  <g fill="none" stroke="#24409a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M150 122 L558 120 L560 202 L652 200 L650 442 L152 440 Z"/>
+   <path d="M152 300 L250 300" stroke-dasharray="10 8"/>
+   <path d="M330 440 L330 400 M400 440 Q400 400 360 400"/>
+   <path d="M150 100 L558 100 M150 94 L150 106 M558 94 L558 106" stroke-width="1.6"/>
+  </g>
+  <g font-family="'Segoe Print','Bradley Hand','Comic Sans MS',cursive" font-size="26" fill="#24409a">
+   <text x="330" y="94">410</text>
+   <text x="566" y="166">80</text>
+   <text x="598" y="230" font-size="22">90</text>
+   <text x="378" y="474">500</text>
+   <text x="212" y="474" font-size="22">150</text>
+   <text x="288" y="306" font-size="22">H=275</text>
+   <text transform="translate(116 340) rotate(-90)">12,5</text>
+  </g>
+  <text transform="translate(690 290) rotate(90)" font-family="'Segoe Print',cursive" font-size="28" fill="#c23a2b">240</text>
+  <text x="790" y="550" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="13" fill="#8a8f96">Yer tutucu görsel — gerçek kroki değil</text>
+ </g></defs></svg>
+<header>
+  <h1>Kroki düzeltme</h1>
+  <span class="bilgi">mimar · Kroki 2/6</span>
+  <nav class="asamalar" aria-label="Aşamalar">
+    <button data-a="1" aria-current="step"><b>1</b><span>Programın soruları</span></button>
+    <button data-a="2"><b>2</b><span>Eksik sayılar</span></button>
+    <button data-a="3"><b>3</b><span>Son kontrol</span></button>
+  </nav>
+  <span class="sayac">Soru 4 / 9</span>
+  <button class="ara">Ara ver</button>
+</header>
+<main>
+  <section class="foto-alani" aria-label="Kroki fotoğrafı">
+    <div class="sahne">
+      <svg viewBox="0 0 800 560" role="img" aria-label="Yer tutucu kroki"><use href="#kroki"/></svg>
+    <div class="isaret okundu" style="left:40.25%;top:12.14%;width:9.75%;height:6.43%"><span class="rozet">✓</span></div>
+    <div class="isaret etkin" style="left:69.75%;top:24.64%;width:6.75%;height:6.43%"><span class="rozet">▶</span></div>
+    <div class="isaret soru" style="left:74.00%;top:36.79%;width:5.75%;height:5.71%"><span class="rozet">?</span></div>
+    <div class="isaret okundu" style="left:85.00%;top:50.00%;width:4.00%;height:12.50%"><span class="rozet">✓</span></div>
+    <div class="isaret okundu" style="left:46.25%;top:80.00%;width:9.25%;height:6.07%"><span class="rozet">✓</span></div>
+    <div class="isaret soru" style="left:11.50%;top:48.21%;width:4.00%;height:13.21%"><span class="rozet">?</span></div>
+    <div class="isaret yukseklik" style="left:35.25%;top:50.36%;width:11.25%;height:5.36%"><span class="rozet">H</span></div>
+    <div class="isaret eklenen" style="left:25.50%;top:80.36%;width:7.25%;height:5.71%"><span class="rozet">+</span></div>
+    </div>
+    <div class="yakinlik"><button>+</button><button>−</button><button>Sığdır</button></div>
+  </section>
+  <aside class="panel">
+    <div class="panel-asama p1">
+      <h2>Burada hangi sayı yazıyor?</h2>
+      <svg class="kesit" viewBox="536 120 96 64" aria-label="Fotoğraftan kesit"><use href="#kroki"/>
+        <rect x="558" y="138" width="46" height="36" fill="none" stroke="#111" stroke-width="1.2"/></svg>
+      <div class="adaylar"><button class="birincil">80</button><button>60</button><button>30</button></div>
+      <form class="yaz" onsubmit="return false"><label for="yaz">Başka:</label>
+        <input id="yaz" inputmode="decimal" placeholder="ör. 120 ya da 45+2"><button>Kaydet</button></form>
+      <button class="ikincil genis">Burada sayı yok</button>
+      <button class="ilerle genis">Sorular bitti → Eksik sayılar</button>
+    </div>
+    <div class="panel-asama p2">
+      <h2>Eksik sayılar</h2>
+      <p class="talimat">Programın okumadığı sayıları fotoğrafta yerine tıklayıp ekleyin.</p>
+      <button class="birincil genis">＋ Eksik sayı ekle</button>
+      <p class="ipucu">Düğmeye basın, sonra fotoğrafta sayının yazdığı yere tıklayın.</p>
+      <button class="ilerle genis">Eksik sayı kalmadı → Son kontrol</button>
+      <button class="ikincil genis">← Programın soruları</button>
+    </div>
+    <div class="panel-asama p3">
+      <h2>Son kontrol</h2>
+      <p class="talimat">Okunan her sayıyı fotoğrafla karşılaştırın; yanlışsa üzerine tıklayıp düzeltin.</p>
+      <label class="onay"><input type="checkbox"> Eksik sayıları ekledim, yanlışları düzelttim, bu liste
+        AutoCAD'e aktarılmaya hazır.</label>
+      <button class="bitti genis" disabled>Bitti ✓</button>
+      <button class="ikincil genis">← Eksik sayılar</button>
+    </div>
+    <details class="aciklama" open><summary>İşaretler</summary>
+      <ul>
+      <li><span class="ornek isaret okundu"><span class="rozet">✓</span></span>okundu</li>
+      <li><span class="ornek isaret yukseklik"><span class="rozet">H</span></span>yükseklik notu</li>
+      <li><span class="ornek isaret soru"><span class="rozet">?</span></span>soru</li>
+      <li><span class="ornek isaret etkin"><span class="rozet">▶</span></span>şu anki soru</li>
+      <li><span class="ornek isaret eklenen"><span class="rozet">+</span></span>sizin eklediğiniz</li>
+      </ul>
+    </details>
+    <details class="okunanlar"><summary>Okunan sayılar (9)</summary>
+      <div class="liste"><button>410</button><button>240</button><button>500</button><button>H=275</button>
+        <button class="eklenen-s">150</button></div>
+    </details>
+    <p class="ornek-notu">Yön A — sakin kâğıt: açık, sıcak gri zemin, ince çizgiler, tek vurgu rengi koyu yeşil. Örnek: üstteki aşamalara tıklayarak 2. ve 3. aşamanın panelini görün.
+      Düğmeler çalışmaz.</p>
+  </aside>
+</main>
+<script>
+// Yalnız örnek: aşama çubuğuna tıklayınca panel değişir; onay kutusu "Bitti"yi açar
+for (const b of document.querySelectorAll(".asamalar button")) b.onclick = () => {
+  document.body.dataset.asama = b.dataset.a;
+  for (const x of document.querySelectorAll(".asamalar button")) x.removeAttribute("aria-current");
+  b.setAttribute("aria-current", "step");
+  document.querySelector(".sayac").textContent = b.dataset.a === "1" ? "Soru 4 / 9" : "Sorular ✓";
+};
+const k = document.querySelector(".onay input");
+k.onchange = () => { document.querySelector(".bitti").disabled = !k.checked; };
+</script>
+</body>
+</html>
