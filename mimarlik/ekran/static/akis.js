@@ -110,8 +110,39 @@
     return { s, tx: simdi.mx - fx * s, ty: simdi.my - fy * s };
   }
 
+  // Okunan değer etiketleri (pilot sonrası, c): her etiket kutunun dışına, sırayla üst / alt / sağ / sol denenir;
+  // hiçbir işaretin (ve köşesindeki rozetin) ve önce konmuş etiketin üstüne binmez. Yer yoksa null (gizli):
+  // yakınlaştırınca (s büyür, etiket fotoğrafta küçülür) yer açılır. boyut(metin) → {w, h} ekran pikseli;
+  // dönen x, y fotoğraf koordinatı.
+  function etiketYerlestir(isaretler, boyut, s, bosluk = 3, rozet = 16) {
+    const kes = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+    const engel = [];
+    for (const i of isaretler) {
+      const [x0, y0, x1, y1] = i.kutu;
+      engel.push([x0, y0, x1, y1], [x1, y0 - rozet / s, x1 + rozet / s, y0]);
+    }
+    const konan = [];
+    const out = {};
+    const sirali = [...isaretler].sort((a, b) => (a.kutu[1] - b.kutu[1]) || (a.kutu[0] - b.kutu[0]));
+    for (const i of sirali) {
+      const { w, h } = boyut(i.metin);
+      const W = w / s, H = h / s, g = bosluk / s;
+      const [x0, y0, x1, y1] = i.kutu;
+      out[i.id] = null;
+      for (const [x, y] of [[x0, y0 - g - H], [x0, y1 + g], [x1 + g, y0], [x0 - g - W, y0]]) {
+        const r = [x, y, x + W, y + H];
+        if (engel.some((e) => kes(r, e)) || konan.some((k) => kes(r, k))) continue;
+        konan.push(r);
+        out[i.id] = { x, y };
+        break;
+      }
+    }
+    return out;
+  }
+
   const Akis = { siradaki, sayac, Saat, degisti, duzenlenebilir, gecmisiUygula, sonSayilar,
-                 ASAMALAR, asamaGecmisten, gecisGecerli, bitirilebilir, tanitimGerekli, parmakDonusumu };
+                 ASAMALAR, asamaGecmisten, gecisGecerli, bitirilebilir, tanitimGerekli, parmakDonusumu,
+                 etiketYerlestir };
   if (typeof module !== "undefined" && module.exports) module.exports = Akis;
   else kok.Akis = Akis;
 })(typeof window !== "undefined" ? window : globalThis);

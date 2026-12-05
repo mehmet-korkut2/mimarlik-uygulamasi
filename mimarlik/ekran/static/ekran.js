@@ -20,6 +20,11 @@ let kutucuk = null;       // açık düzenleme/ekleme kutusu: {tur, yer?, nokta?
 let ROL = null;           // krokinin rolü (isinma / olcum / pilot): tanıtım için
 let asama = 1;            // 1 programın soruları, 2 eksik sayılar, 3 son kontrol
 let ekleModu = false;     // "Eksik sayı ekle"ye basıldı: bir sonraki fotoğraf tıklaması ekleme kutusunu açar
+let soldur = false;       // (a) okunan yerler soluk (2. aşamada varsayılan açık)
+let etiketGoster = false; // (c) okunan değerler fotoğrafta (3. aşamada varsayılan açık)
+let etiketOlcek = null;   // etiketlerin en son yerleştirildiği ölçek (değişince yeniden yerleşir)
+// (b) Isınma krokisine özel alıştırma ipucu: doğru cevabı bildiğimiz için doğru (02'de program 15'i okumuyor)
+const ISINMA_IPUCU = { "02": "Alıştırma: Bu krokide program en az bir sayıyı okumadı. Bulup ekleyin." };
 const g = { s: 1, tx: 0, ty: 0 };   // sahne dönüşümü: ekran = t + s · fotoğraf
 
 // --- Yardımcılar -------------------------------------------------------------------------------------
@@ -124,6 +129,7 @@ async function krokiAc(onEk) {
     sira = Akis.siradaki(sorular);
     saat = new Akis.Saat(performance.now());
     durum(onEk);
+    gorunumVarsayilani();
     sigdir(false);
     sonrakiSoru();
   };
@@ -146,6 +152,7 @@ function uygula(akici) {
   s.style.transform = `translate(${g.tx}px, ${g.ty}px) scale(${g.s})`;
   s.style.setProperty("--olcek", g.s);
   kutucukYerlestir();
+  if (etiketGoster && g.s !== etiketOlcek) etiketCiz();
 }
 
 function sigdirOlcek() {
@@ -299,8 +306,53 @@ function ciz() {
     liste.appendChild(b);
   }
   $("sayac").textContent = Akis.sayac(sorular);
+  etiketCiz();
   duvarCiz();
 }
+
+// (c) Okunan değer etiketleri: değeri bilinen yerler (okundu, cevaplanmış, eklenen); üst üste binmez, sığmayan
+// gizlenir (yakınlaştırınca görünür). Boyut ekran pikseli: 13 px kalın yazı ≈ 8 px/karakter + 10 px pay.
+function etiketCiz() {
+  const kap = $("etiketler");
+  kap.innerHTML = "";
+  etiketOlcek = g.s;
+  if (!etiketGoster || !veri) return;
+  const yerler = veri.yerler.filter((y) => Akis.duzenlenebilir(y) && y.deger !== null && y.deger !== undefined);
+  const boyut = (m) => ({ w: 8 * String(m).length + 10, h: 20 });
+  const konum = Akis.etiketYerlestir(yerler.map((y) => ({ id: y.id, kutu: y.kutu, metin: y.deger })), boyut, g.s);
+  for (const y of yerler) {
+    const k = konum[y.id];
+    if (!k) continue;
+    const { w, h } = boyut(y.deger);
+    const d = document.createElement("div");
+    d.className = "etiket" + (y.eklenen ? " eklenen" : y.tur === "yukseklik" ? " yukseklik" : "");
+    d.textContent = y.deger;
+    Object.assign(d.style, { left: k.x + "px", top: k.y + "px", width: w / g.s + "px", height: h / g.s + "px" });
+    kap.appendChild(d);
+  }
+}
+
+function anahtarAyarla(dugme, acik) {
+  $(dugme).setAttribute("aria-pressed", acik ? "true" : "false");
+}
+function soldurAyarla(acik) {
+  soldur = acik;
+  $("sahne").classList.toggle("soldur", acik);
+  anahtarAyarla("soldur-dugme", acik);
+}
+function etiketAyarla(acik) {
+  etiketGoster = acik;
+  anahtarAyarla("etiket-dugme", acik);
+  etiketCiz();
+}
+// Aşamaya göre varsayılan: 2'de soldur, 3'te değerler (kullanıcı düğmeyle değiştirebilir)
+function gorunumVarsayilani() {
+  soldurAyarla(asama === 2);
+  etiketAyarla(asama === 3);
+  $("soldur-dugme").hidden = asama !== 2;
+}
+$("soldur-dugme").onclick = () => soldurAyarla(!soldur);
+$("etiket-dugme").onclick = () => etiketAyarla(!etiketGoster);
 
 // Bağlı duvar (01–02): şu anki soru ya da açık düzeltme kutusunun yeri
 function duvarCiz(id) {
@@ -374,6 +426,9 @@ function paneliGoster() {
   $("soru").hidden = bitti || asama !== 1 || sira < 0;
   $("asama1-son").hidden = bitti || asama !== 1 || sira >= 0;
   $("asama2").hidden = bitti || asama !== 2;
+  const ipucu = ROL === "isinma" ? ISINMA_IPUCU[KROKI] : null;
+  $("isinma-ipucu").hidden = !ipucu;
+  $("isinma-ipucu").textContent = ipucu || "";
   $("asama3").hidden = bitti || asama !== 3;
   $("bitir").disabled = !Akis.bitirilebilir(asama, $("hazir-onay").checked);
   if (asama === 3 && !bitti) $("okunan-kutu").open = true;
@@ -392,6 +447,7 @@ async function asamaGec(yeni) {
   if (r.durum !== 200) { sure.geriAl(); durum("Kaydedilemedi: " + (r.hata || r.durum), true); return; }
   asama = yeni;
   $("hazir-onay").checked = false;      // son kontrole her girişte onay yeniden verilir
+  gorunumVarsayilani();
   durum("");
   sigdir();
   sonrakiSoru();

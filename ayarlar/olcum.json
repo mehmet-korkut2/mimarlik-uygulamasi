@@ -7,6 +7,7 @@
   "iç mimar": {"isinma": "02", "sira": ["07", "06", "05", "04", "03"],
                "kaynak": {"03": "B", "05": "B", "07": "B", "04": "A", "06": "A"}},
   "pilot": {"isinma": "02", "sira": ["04"], "kaynak": {"04": "A"}, "olcume_girmez": true},
-  "pilot2": {"isinma": "02", "sira": [], "kaynak": {}, "olcume_girmez": true}
+  "pilot2": {"isinma": "02", "sira": [], "kaynak": {}, "olcume_girmez": true},
+  "pilot3": {"isinma": "02", "sira": [], "kaynak": {}, "olcume_girmez": true}
  }
 }

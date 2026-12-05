@@ -138,3 +138,31 @@ test("iki parmak: parmakların altındaki nokta parmaklarla gider; ölçek sın�
   // sıfır aralık (iki parmak aynı nokta): ölçek değişmez
   assert.equal(Akis.parmakDonusumu(g, { mx: 0, my: 0, d: 0 }, { mx: 0, my: 0, d: 50 }, 0.2, 6).s, 1);
 });
+
+// --- Pilot sonrası (c): okunan değer etiketleri üst üste binmez; sığmayan gizlenir, yakınlaştırınca görünür ------
+const sabitBoyut = () => ({ w: 30, h: 16 });   // ekran pikseli
+
+test("etiket: tek işaret, kutunun üstüne (rozet payı bırakılmış)", () => {
+  const y = Akis.etiketYerlestir([{ id: "a", kutu: [100, 100, 200, 130], metin: "40" }], sabitBoyut, 1);
+  assert.deepEqual(y.a, { x: 100, y: 100 - 3 - 16 });
+});
+
+test("etiket: alttaki işaretin üst yeri doluysa başka yere geçer, hiçbir işaretin ve etiketin üstüne binmez", () => {
+  const isaretler = [{ id: "a", kutu: [100, 100, 140, 120], metin: "90" },
+                     { id: "b", kutu: [100, 125, 140, 145], metin: "40" }];
+  const y = Akis.etiketYerlestir(isaretler, sabitBoyut, 1);
+  const kes = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+  const kutu = (k) => [y[k].x, y[k].y, y[k].x + 30, y[k].y + 16];
+  assert.ok(y.a && y.b);
+  assert.ok(!kes(kutu("a"), kutu("b")));
+  for (const k of ["a", "b"]) for (const i of isaretler) assert.ok(!kes(kutu(k), i.kutu), `${k} işaret ${i.id} üstünde`);
+});
+
+test("etiket: kalabalıkta yer yoksa gizlenir (null); yakınlaştırınca (ölçek büyüyünce) yer bulur", () => {
+  // 3×3 sıkışık işaret: ortadakinin dört yanı dolu
+  const isaretler = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++)
+    isaretler.push({ id: `m${r}${c}`, kutu: [c * 32, r * 20, c * 32 + 30, r * 20 + 18], metin: "45" });
+  assert.equal(Akis.etiketYerlestir(isaretler, sabitBoyut, 1).m11, null);
+  assert.notEqual(Akis.etiketYerlestir(isaretler, sabitBoyut, 20).m11, null);
+});

@@ -34,11 +34,13 @@
       <ol class="tanitim-adimlar">
         <li><b>Programın soruları.</b> Program emin olmadığı sayıları tek tek sorar. Doğru sayıyı seçin ya da
           yazın; orada sayı yoksa "Burada sayı yok" deyin.</li>
-        <li><b>Eksik sayılar.</b> Program bazı sayıları hiç okumamış olabilir. <b>"Eksik sayı ekle"</b>
+        <li><b>Eksik sayılar.</b> <b>Program çoğu krokide bazı sayıları okuyamaz; 2. aşamada bunları bulup
+          ekleyin.</b> Bu aşamada okunan sayılar soluk görünür, okunmayanlar öne çıkar. <b>"Eksik sayı ekle"</b>
           düğmesine basın, sonra fotoğrafta o sayının yazdığı yere tıklayıp sayıyı yazın. Eksik sayı kalmayana
           kadar tekrarlayın.</li>
-        <li><b>Son kontrol.</b> Okunan sayıları fotoğrafla karşılaştırın. Yanlış olan bir sayının üzerine
-          tıklayıp düzeltin. Liste tamamsa onay kutusunu işaretleyip "Bitti"ye basın.</li>
+        <li><b>Son kontrol.</b> Programın okuduğu her değer fotoğrafta sayının yanında yazar. Fotoğraftaki
+          sayıyla karşılaştırın; yeşil işaretli olanlar dahil, yanlış olanın üzerine tıklayıp düzeltin. Liste
+          tamamsa onay kutusunu işaretleyip "Bitti"ye basın.</li>
       </ol>
       <p><b>Bu krokiyi gerçekten AutoCAD'e aktaracakmış gibi eksiksiz tamamlayın; acele yok.</b></p>
       <p class="ipucu">Fotoğrafı tekerlekle (telefonda iki parmakla) yakınlaştırıp sürükleyebilirsiniz.</p>
@@ -57,6 +59,10 @@
         <button id="yakinlas" title="Yakınlaştır">+</button>
         <button id="uzaklas" title="Uzaklaştır">−</button>
         <button id="sigdir" title="Bütün fotoğraf">Sığdır</button>
+        <button id="soldur-dugme" class="anahtar" aria-pressed="false" hidden
+          title="Programın okuduğu yerleri soldurur; okunmayan yazılar öne çıkar">Okunanları soldur</button>
+        <button id="etiket-dugme" class="anahtar" aria-pressed="false"
+          title="Programın okuduğu değeri her işaretin yanında gösterir">Değerleri göster</button>
         <span id="ekle-ipucu" hidden>Eksik sayının yazdığı yere tıklayın <button id="ekle-vazgec"
           class="ikincil kucuk">Vazgeç</button></span>
       </div>
@@ -64,6 +70,7 @@
         <div id="sahne">
           <img id="foto" alt="Kroki fotoğrafı" draggable="false">
           <div id="isaretler"></div>
+          <div id="etiketler"></div>
           <svg id="duvar-katmani" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <form id="kutucuk" class="kutucuk" hidden>
@@ -107,6 +114,9 @@
       <div id="asama2" class="asama-panel" hidden>
         <h2>Eksik sayılar</h2>
         <p class="talimat">Programın okumadığı sayıları fotoğrafta yerine tıklayıp ekleyin.</p>
+        <p id="isinma-ipucu" class="alistirma" hidden></p>
+        <p class="ipucu">Okunan yerler soluk gösteriliyor; geriye kalan yazılara bakın. Orijinal fotoğraf için
+          üstteki "Okunanları soldur" düğmesini kapatın.</p>
         <button id="ekle-dugme" class="birincil genis">＋ Eksik sayı ekle</button>
         <p class="ipucu">Düğmeye basın, sonra fotoğrafta sayının yazdığı yere tıklayıp sayıyı yazın. Eksik sayı
           kalmayana kadar tekrarlayın.</p>

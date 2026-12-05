@@ -17,8 +17,10 @@ Ekranın üstündeki çubuk hangi aşamada olunduğunu gösterir.
 
 1. **Programın soruları:** program emin olmadığı sayıları tek tek sorar (seç, yaz ya da "Burada sayı yok").
    Bütün sorular cevaplanmadan 2. aşamaya geçilemez; "Devam" düğmesi ancak o zaman görünür.
-2. **Eksik sayılar:** "Eksik sayı ekle" → fotoğrafta sayının yazdığı yere tıkla → yaz. Eksik kalmayana kadar.
-3. **Son kontrol:** okunan sayıları fotoğrafla karşılaştır, yanlışın üzerine tıklayıp düzelt; onay kutusu
+2. **Eksik sayılar:** okunan yerler soluk gösterilir (düğmeyle kapatılır); "Eksik sayı ekle" → fotoğrafta sayının
+   yazdığı yere tıkla → yaz. Eksik kalmayana kadar.
+3. **Son kontrol:** programın okuduğu değerler fotoğrafta işaretlerin yanında yazar (düğmeyle kapatılır); yeşiller
+   dahil fotoğrafla karşılaştır, yanlışın üzerine tıklayıp düzelt; onay kutusu
    ("Eksik sayıları ekledim, yanlışları düzelttim, bu liste AutoCAD'e aktarılmaya hazır.") işaretlenmeden "Bitti"
    açılmaz. 03–07'de kapanma şartı yok.
 
@@ -34,7 +36,11 @@ anlatan kısa bir tanıtım çıkar (süreye girmez).
    2. aşamada eksik sayı ekliyor mu, nerede takılıyor. Sonra:
    `PYTHONIOENCODING=utf-8 .venv/Scripts/python deneyler/duzeltme_olcumu/analiz.py kayitlar --isinma`
    → pilot2 satırında doğruluk (02'nin 14 sayısından kaçı doğru, eksik, fazla) ve aşama süreleri.
-3. İkisi de sorunsuzsa kod `olcum-v2` olarak etiketlenir. Pilot kayıtları ölçüme girmez (`olcume_girmez`).
+3. **Pilot 3 — projeyi bilmeyen yeni biri** (`pilot3`: yalnız 02, açıklamasız; pilot2 gibi). Pilot 2'de ② ve
+   ③ çalışmadı (kimse 15'i eklemedi, o5'teki "emin" 90'ı düzeltmedi; `deneyler/duzeltme_olcumu/PILOT_v2.md`);
+   ekrana soldurma, değer etiketleri ve ipucu eklendi. Başarı: 02'de ②'de 15 eklenir **ve** ③'te o5 düzeltilir
+   (14/14). Tarayıcıda önce bir kez Ctrl+Shift+R (eski önbellek).
+4. Sorunsuzsa kod `olcum-v2` olarak etiketlenir. Pilot kayıtları ölçüme girmez (`olcume_girmez`).
 
 ## Ölçümden önce (bir kez)
 

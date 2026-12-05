@@ -108,6 +108,8 @@ main {
 #yakinlik { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #fff;
             border-bottom: 1px solid var(--cizgi); flex-wrap: wrap; }
 #yakinlik > button { min-height: 44px; min-width: 48px; font-size: 20px; padding: 4px 12px; }
+.anahtar { font-size: 16px !important; }
+.anahtar[aria-pressed="true"] { background: var(--yazi); border-color: var(--yazi); color: #fff; }
 #ekle-ipucu { margin-left: 8px; font-weight: 600; color: var(--eklenen); display: flex; align-items: center; gap: 10px; }
 
 #foto-alani {
@@ -166,6 +168,20 @@ main {
   background: rgba(255, 212, 0, .18);
 }
 .isaret.etkin::after { content: "▶"; background: #111; color: var(--vurgu); }
+/* (a) 2. aşama: okunan yerler soldurulur, okunmayan yazı öne çıkar (düğmeyle kapatılır) */
+#sahne.soldur .isaret:not(.kapi) { background: rgba(255, 255, 255, .88); }   /* kapı dairesi duvarı örtmesin */
+/* (c) okunan değer etiketleri: kutunun dışında, üst üste binmez (yerleşim: akis.js etiketYerlestir) */
+#etiketler { position: absolute; inset: 0; pointer-events: none; }
+.etiket {
+  position: absolute;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; color: #111; white-space: nowrap;
+  border: calc(1px / var(--olcek)) solid #111;
+  border-radius: calc(3px / var(--olcek));
+  font: 700 calc(13px / var(--olcek)) / 1 "Segoe UI", sans-serif;
+}
+.etiket.yukseklik { border-style: dashed; }
+.etiket.eklenen { border-color: var(--eklenen); }
 .isaret.parla { outline: calc(3px / var(--olcek)) solid #111; outline-offset: calc(3px / var(--olcek)); }
 
 /* Canlı kroki (01–02): bağlı duvar (mavi değil: koyu, kesikli) */
@@ -197,6 +213,7 @@ main {
 #durum { margin-bottom: 12px; }
 #durum:empty { display: none; }
 #durum.hata { color: var(--hata); font-weight: 600; }
+.alistirma { background: #fff6cc; border-left: 4px solid var(--soru); padding: 8px 12px; font-weight: 600; }
 .talimat { font-size: 21px; line-height: 1.45; margin: 0 0 14px; }
 .ipucu { color: var(--soluk); font-size: 16px; line-height: 1.4; }
 .uyari { color: var(--hata); font-size: 16px; min-height: 1.2em; margin: 4px 0; }
