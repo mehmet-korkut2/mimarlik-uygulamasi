@@ -21,8 +21,11 @@ doğru cevap listesinden değil (fotoğrafla birebir uyuşuyor), ekranın iki a�
 | eksik **40** + fazla **90** | Program o4 ile o5'i karıştırmış: o4'teki 90'ı 40 (soru), o5'teki 40'ı **90 ve "emin"** okumuş. Herkes o4'ü doğru düzeltti (40 → 90); **kimse o5'teki yeşil "90"un altında 40 yazdığını fark etmedi** | ③ son kontrol |
 | 162 → 102 | Herkes doğru düzeltti | — |
 
-pilot2: sayfa iki kez açıldı (`acilislar: 2`); ilk açılışla ilk cevap arasında 6,5 dk "boşta" (ne olduğu kullanıcıdan
-bekleniyor). Asıl iş 36 s: 9 soru 19 s'de, **② 2,4 s, ③ 1,8 s**; hiç ekleme yok, onay kutusu iki saniyede.
+pilot2: sayfa iki kez açıldı (`acilislar: 2`); ilk açılışla ilk cevap arasında 6,5 dk "boşta". Kullanıcı ne olduğunu
+bilmiyor; **kayıttan çıkarım:** pilot2'nin 02'si 00:33:52'de açılmış, kullanıcının kendi pilotu (`pilot`) 02'yi
+00:35'te, 04'ü 00:38'de bitirmiş, pilot2'nin sayfası 00:40:17 civarı yeniden açılıp 00:40:23'te ilk cevap gelmiş. Yani
+pilot2'nin ekranı kullanıcının pilotu sürerken açık bekledi; 6,5 dk pilot2'nin iş süresi değil (etkin süreye zaten
+girmiyor). Asıl iş 36 s: 9 soru 19 s'de, **② 2,4 s, ③ 1,8 s**; hiç ekleme yok, onay kutusu iki saniyede.
 Pilot 1'de de ② 0,0–0,1 dk, ekleme yok.
 
 ## 3. Bulgu: kullanıcılar onayı hızlı veriyor ve "emin" etikete güveniyor
@@ -53,6 +56,13 @@ Pilot 1'de de ② 0,0–0,1 dk, ekleme yok.
 
 ## 5. Pilot3 (projeyi bilmeyen yeni biri, yalnız 02, açıklamasız)
 
-pilot2 15'in yerini artık biliyor; tekrar kullanılamaz. Başarı ölçütü (önceden konmuş): ②'de en az bir ekleme
-(15) **ve** ③'te o5 düzeltmesi (90 → 40), yani 02'de 14/14. Biri olmazsa o aşama için ek önlem tartışılır
-(ör. d). Olursa `olcum-v2` etiketi ve main birleştirmesi.
+pilot2 15'in yerini artık biliyor; tekrar kullanılamaz. **Başarı ölçütü (pilottan önce konmuş, kullanıcı onaylı,
+2026-12-06):** 02'de 14/14, yani ②'de "15" eklenir **ve** ③'te o5 düzeltilir (90 → 40). Biri olmazsa o aşama için ek
+önlem tartışılır (ör. d). Olursa `olcum-v2` etiketi ve main birleştirmesi.
+
+**Sonuç yön gösterendir, kanıt değil:** tek kişi, tek kroki (02) ve ısınma krokisinde 02'ye özel bir ipucu var
+("en az bir sayıyı okumadı"). Ölçüm krokilerinde bu ipucu yok; ② ve ③'ün gerçekten çalışıp çalışmadığını ölçüm v2'nin
+doğruluk sütunu gösterecek.
+
+Kullanıcının kendi denemesi için `pilot`'un 02 kayıtları `kayitlar/_arsiv_pilot1/pilot/` (ve yedekte
+`~/MimarlikYedek/_arsiv_pilot1/pilot/`) altına taşındı (silinmedi).
