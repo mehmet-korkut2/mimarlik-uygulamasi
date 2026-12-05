@@ -181,7 +181,7 @@ def test_acilis_gecmis_ara_bitti(kurulum, tmp_path):
     assert "kaynak" not in g.text and "rol" not in g.json()[0]
     assert istemci.post("/api/ara", json={"kisi": "mimar", "kroki": "04", "ms": 5000}).status_code == 200
     assert istemci.post("/api/ara", json={"kisi": "mimar", "kroki": "04", "ms": -1}).status_code == 422
-    b = istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": []})
+    b = istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [], "hazir_onayi": True})
     assert b.status_code == 200
     assert b.json()["plan_mesaji"] == "Bu kroki için plan henüz kurulamıyor (çok oda / eğik duvar, Faz 3)"
     assert "kaynak" not in b.text and '"B"' not in b.text
@@ -192,7 +192,7 @@ def test_acilis_gecmis_ara_bitti(kurulum, tmp_path):
 
 def test_bitti_acilissiz_ve_yabanci_kisi(kurulum):
     istemci, _, _ = kurulum
-    assert istemci.post("/api/bitti", json={"kisi": "misafir", "kroki": "04", "son_sayilar": []}).status_code == 422
+    assert istemci.post("/api/bitti", json={"kisi": "misafir", "kroki": "04", "son_sayilar": [], "hazir_onayi": True}).status_code == 422
     assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": "x"}).status_code == 422
 
 
@@ -203,10 +203,10 @@ def test_bittiden_sonra_olay_ara_ve_ikinci_bitti_reddedilir(kurulum):
     istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
     istemci.post("/api/olay", json=olay(kroki="04"))
     assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [],
-                                            "kalan_ms": 4000}).status_code == 200
+                                            "kalan_ms": 4000, "hazir_onayi": True}).status_code == 200
     assert istemci.post("/api/olay", json=olay(kroki="04", yer="y02", tur="sayi_yok", yeni=None)).status_code == 409
     assert istemci.post("/api/ara", json={"kisi": "mimar", "kroki": "04", "ms": 10}).status_code == 409
-    assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": []}).status_code == 409
+    assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [], "hazir_onayi": True}).status_code == 409
     ozet = json.loads((kayit / "mimar" / "04_ozet.json").read_text(encoding="utf-8"))
     assert ozet["son_ms"] == 4000 and ozet["etkin_ms"] == 1200 + 4000
     assert len(satirlar(kayit, "mimar", "04")) == 1
@@ -215,7 +215,7 @@ def test_bittiden_sonra_olay_ara_ve_ikinci_bitti_reddedilir(kurulum):
 def test_kalan_ms_dogrulanir(kurulum):
     istemci, _, _ = kurulum
     istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
-    r = istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [], "kalan_ms": -5})
+    r = istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [], "kalan_ms": -5, "hazir_onayi": True})
     assert r.status_code == 422
 
 
@@ -225,3 +225,37 @@ def test_yanlis_duvar_ikinci_kez_sayilmaz(kurulum):
     assert istemci.post("/api/olay", json=bd).status_code == 200
     assert istemci.post("/api/olay", json=bd).status_code == 409
     assert len(satirlar(kayit, "mimar", "99")) == 1
+
+
+# --- Ölçüm v2: onaysız "Bitti" yok; aşama olayı ------------------------------------------------------------
+
+@pytest.mark.parametrize("onay", [None, False, "evet", 1])
+def test_bitti_hazir_onayi_olmadan_reddedilir(kurulum, onay):
+    istemci, kayit, _ = kurulum
+    istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
+    govde = {"kisi": "mimar", "kroki": "04", "son_sayilar": []}
+    if onay is not None:
+        govde["hazir_onayi"] = onay
+    r = istemci.post("/api/bitti", json=govde)
+    assert r.status_code == 422 and "AutoCAD" in r.json()["hata"]
+    assert istemci.get("/api/oturum/mimar").json()[1]["bitti"] is False
+
+
+def test_bitti_hazir_onayi_ozete_yazilir(kurulum):
+    istemci, kayit, _ = kurulum
+    istemci.post("/api/acilis", json={"kisi": "mimar", "kroki": "04"})
+    assert istemci.post("/api/bitti", json={"kisi": "mimar", "kroki": "04", "son_sayilar": [],
+                                            "hazir_onayi": True}).status_code == 200
+    assert json.loads((kayit / "mimar" / "04_ozet.json").read_text(encoding="utf-8"))["hazir_onayi"] is True
+
+
+def test_asama_olayi_ve_alani(kurulum):
+    istemci, kayit, _ = kurulum
+    assert istemci.post("/api/olay", json=olay(asama=1)).status_code == 200
+    assert istemci.post("/api/olay", json=olay(yer="asama", tur="asama", eski=1, yeni=2, asama=1)).status_code == 200
+    assert istemci.post("/api/olay", json=olay(yer="asama", tur="asama", eski=2, yeni=2, asama=2)).status_code == 422
+    assert istemci.post("/api/olay", json=olay(yer="y02", asama=5)).status_code == 422
+    s = satirlar(kayit, "mimar", "99")
+    assert [(o["tur"], o.get("asama")) for o in s] == [("aday_secimi", 1), ("asama", 1)]
+    g = istemci.get("/api/gecmis/99", params={"kisi": "mimar"}).json()
+    assert g[1]["tur"] == "asama" and g[1]["yeni"] == 2      # kaldığın yerden devam: aşama geri kurulur

@@ -23,11 +23,14 @@ def iki_kisi():
 
 def test_depodaki_ayar_gecerli():
     kisiler, yedek = ayar_yukle(REPO / "ayarlar" / "olcum.json")
-    assert set(kisiler) == {"mimar", "iç mimar", "pilot"}
+    assert set(kisiler) == {"mimar", "iç mimar", "pilot", "pilot2"}
     assert kisiler["mimar"].kaynak == {"03": "A", "05": "A", "07": "A", "04": "B", "06": "B"}
     assert kisiler["iç mimar"].sira == ["07", "06", "05", "04", "03"]
     assert all(k.isinma == "02" for k in kisiler.values())
     assert kisiler["pilot"].olcume_girmez and kisiler["pilot"].sira == ["04"]
+    # pilot2: projeyi bilmeyen biri, yalnız 02 (ısınma) açıklamasız; ölçüme girmez
+    p2 = kisiler["pilot2"]
+    assert p2.olcume_girmez and p2.krokiler() == ["02"] and rol(p2, "02") == "isinma"
     assert yedek == Path.home() / "MimarlikYedek"
 
 

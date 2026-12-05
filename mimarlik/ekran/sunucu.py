@@ -24,6 +24,8 @@ from mimarlik.ekran.veri import KAYNAKLAR, sozluk, yukle
 STATIK = Path(__file__).parent / "static"
 PLAN_YOK = "Bu kroki için plan henüz kurulamıyor (çok oda / eğik duvar, Faz 3)"
 GIZLI = ("kaynak", "rol")   # ekrana hiçbir yanıtta gitmez
+HAZIR_ONAYI_GEREK = ("Bitirmek için onay gerekli: \"Eksik sayıları ekledim, yanlışları düzelttim, bu liste AutoCAD'e "
+                     "aktarılmaya hazır.\"")
 
 
 def _hata(kod: int, mesaj: str) -> JSONResponse:
@@ -165,9 +167,11 @@ def uygulama(veri_kok: Path, kayit_kok: Path, foto_kok: Path, ayar_yolu: Path, c
         k, kod, kaynak = s
         if bitti_mi(k.ad, kod):
             return _hata(409, "Bu kroki zaten bitirildi")
+        if govde.get("hazir_onayi") is not True:   # ölçüm v2: onaysız "Bitti" yok (ekran da göstermez)
+            return _hata(422, HAZIR_ONAYI_GEREK)
         try:
             o = kayit_mod.bitir(kayit_kok, k.ad, kod, govde.get("son_sayilar"), yedek,
-                                kalan_ms=govde.get("kalan_ms", 0))
+                                kalan_ms=govde.get("kalan_ms", 0), hazir_onayi=True)
         except ValueError as e:
             return _hata(422, str(e))
         ek = {"toplam_ms": o["toplam_ms"], "yedek_hatasi": o.get("yedek_hatasi")}

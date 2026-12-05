@@ -112,7 +112,7 @@ def test_bitti_canli_plan_ve_indirme(canli_kurulum):
                                     "sure_ms": 900, "eski": "180", "yeni": "240"})
     istemci.post("/api/olay", json={"kisi": "pilot", "kroki": "02", "yer": "e1", "tur": "ekleme", "sure_ms": 500,
                                     "eski": None, "yeni": "77", "kutu": [930.0, 860.0, 960.0, 890.0]})
-    r = istemci.post("/api/bitti", json={"kisi": "pilot", "kroki": "02", "son_sayilar": []})
+    r = istemci.post("/api/bitti", json={"kisi": "pilot", "kroki": "02", "son_sayilar": [], "hazir_onayi": True})
     assert r.status_code == 200
     j = r.json()
     assert j["plan_mesaji"] is None and j["baglanamayan"] == ["e1"]
@@ -148,6 +148,6 @@ def test_plan_kurulamazsa_bitti_yine_200(tmp_path):
     istemci = TestClient(uygulama(tmp_path / "veri", tmp_path / "kayit", tmp_path / "foto", ayar,
                                   cikti_kok=tmp_path / "cikti", sor=sor, dwg_yazici=bozuk))
     istemci.post("/api/acilis", json={"kisi": "pilot", "kroki": "02"})
-    r = istemci.post("/api/bitti", json={"kisi": "pilot", "kroki": "02", "son_sayilar": []})
+    r = istemci.post("/api/bitti", json={"kisi": "pilot", "kroki": "02", "son_sayilar": [], "hazir_onayi": True})
     assert r.status_code == 200 and r.json()["plan_mesaji"].startswith("Plan kurulamadı")
     assert "ODA çöktü" in r.json()["plan_mesaji"]
