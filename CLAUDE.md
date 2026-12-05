@@ -156,6 +156,20 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 - Kütüphane veya yaklaşım seçerken alternatifleri kısaca karşılaştır.
 - Mimari bir varsayım yapman gerektiğinde (duvar kalınlığı, sembol vb.) bunu belirt; mimara/iç mimara danışmam gereken soruları listele.
 
+### Florence ürüne alınırken yapılacaklar (2026-12-06, internet krokileri bulguları)
+
+> **Şimdi uygulanmayacak; ölçüm sürümü (`olcum-v1`, `olcum-v2`) değişmez.** Florence (A) okuma katmanı ürüne alınırken
+> yapılacaklar; kaynak `deneyler/internet_krokileri/RAPOR.md` bölüm 3.
+
+- [ ] **Akla yatkınlık kontrolü:** birimi m olan değer > 30 ya da cm değeri krokinin geri kalanından ~10 kat büyükse
+  "emin değil" (virgül kaybı: "3,5m" → "35m", "529,5" → "5295"; birim çevrimiyle 10 kat yanlış ölçü olur).
+- [ ] **Eğik çizgi → virgül:** "0/15", "9/15" gibi okumalar kalemle yazılmış virgül ("0,15"); düzeltilmeli. **0,xx
+  değerler ayrıştırılmalı** (03–07 ayrıştırıcısı `puanla_03_07.sayilar` tam kısmı 0 olanı atıyor; metrik zincirde
+  duvar kalınlıkları kaybolur). Örnek: `deneyler/internet_krokileri/puanla.ayristir`.
+- [ ] **~700 px altı fotoğraf:** "fotoğraf çok küçük" uyarısı (i06 344 px: 8/42, "350" uydurması).
+- [ ] **Birimsiz değerlerde birim:** sayıya bitişik "m"/"M" iyi okunuyor; birimsiz değerin birimi krokinin genelinden
+  (baskın birim, değerin büyüklüğü) çıkarılmalı; karışık krokide (i01, i02) sorulmalı. Mimarın cevabı: görüşme 2, A-10.
+
 ## 7. İlerleme günlüğü
 
 | Tarih | Faz | Ne yapıldı | Sonraki adım |
@@ -198,3 +212,4 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 | 2026-12-02 | 3–4 | **Mimar görüşmesi 2 belgesi:** `docs/mimar_gorusmesi_2.md` (ölçümden SONRA, ayrı günde). En önemli 9 soru (röleve toleransı ve farkın dağıtımı, yazılmamış duvar kalınlığı, kutu içi sayılar/köşegen, eğik duvar ölçümü, kapı kuralı, odaların birbirine göre yeri, kesikli çizgi ve h notları, girinti/kolon, çizim kuralları sahada uygulanabilir mi), sonra 03/04 krokiye özel sorular ve 03–07 şüpheli sayılar; rica: 01–02 düzeltilmiş ölçüleri, 04'ün AutoCAD çizimi, kurallara uygun 2–3 yeni kroki. Görüşmeden önce `deneyler/duzeltme_olcumu/belirsiz_sayilar.py` (ölçümden sonra) ile ölçümde çözülmüş şüpheli sayılar B listesinden çıkarılacak. KONTROL'de kalınlık notları oda başına tek | Ölçüm; sonra görüşme 2 |
 | 2026-12-05 | 4 | **Ölçüm v1 tamam** (`olcum-v1`, mimar ve iç mimar ayrı ayrı; `deneyler/duzeltme_olcumu/RAPOR_v1.md`). **Tamamlanmış plan ölçmedi:** ekran eksik sayı ekleme ve son kontrol görevini açıkça göstermiyordu, katılımcılar işin yalnız programın sorularını cevaplamak olduğunu sandı (ekran tasarımı sorunu). Ölçülen: **programın sorularını cevaplama süresi**, A 92 düzeltme / 8,4 dk, B 89 / 7,0 dk; son listelerde doğru değer A %64, B %66 (doğru cevap listesi mimar onaylı değil). **Kararlar:** okuma **A (Florence-2)**, B için "fark görülmedi"; şüpheli yerlerde **"sor" varsayılan**, "gizle" ölçülmedi. Görüşme 2'nin 30 şüpheli sayısının 8'i ölçümde çözüldü | Ölçüm v2 ekranı: üç aşama (sorular / eksik sayılar / son kontrol), onaysız "Bitti" yok, 02'de tanıtım, `analiz.py`'ye doğruluk ve aşama süresi; pilot (kullanıcı + projeyi bilmeyen biri, `pilot2`), sonra `olcum-v2` etiketi. v2 mimarın yeni krokileriyle |
 | 2026-12-06 | 2 | **İnternet krokileri i01–i09** (dal `internet-krokileri`, `deneyler/internet_krokileri/RAPOR.md`; görseller git'e girmez, ürün kodu ve ayarlar değişmedi): kroki notları (birim karışık i01, i02; dönük i04; düşük çözünürlük i06, i09), toplamı tutan 5 kroki için doğru cevap taslağı (121 sayı, birimli biçim). Florence karolu okuma **55/121 (%45)**; dönük i04 20/23 (4 açı çözüyor), i06 (344 px) 8/42 ("350" uydurması). Hatalar: **virgül kaybı → 10 kat** ("3,5m" → "35m"), kalem virgülü eğik çizgi ("0,15" → "0/15"), 03–07 ayrıştırıcısı "0,xx"i atıyor. i08: renk sayıları ayırmıyor (kırmızının %1'i sayıda), ölçü çizgisini ayırıyor. i05: 10 cm gerçek çizim hatası (kapanma/tolerans testi). Mimarın evi için `ornekler/mimar_evi/` (yerel) | Mimarın krokileri ve listeleri; pilot3 ve `olcum-v2` |
+| 2026-12-06 | 2–4 | CLAUDE.md'ye "Florence ürüne alınırken yapılacaklar" (akla yatkınlık, eğik çizgi → virgül ve 0,xx, ~700 px uyarısı, birimsiz değerde birim; uygulanmadı, ölçüm sürümü değişmez). Görüşme 2: renk kuralı "ölçü çizgileri VE sayılar ikinci renkle", A-10 (cm/m karışık mı, zincirde duvar kalınlığı yazılır mı), arka plan: internet krokilerinde de okuma %45. `internet-krokileri` main'e birleştirildi | Mimarın krokileri ve listeleri; pilot3 ve `olcum-v2` |
