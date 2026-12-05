@@ -142,5 +142,10 @@ Krokide nasıl yazdığından emin olamadığımız sayılar. Her biri için do�
 2. **04'ün AutoCAD çizimi (DWG):** Varsa paylaşır mısınız? Programın 04 çıktısını doğru cevapla karşılaştırmak için
    kullanacağız. (03 için de varsa çok yardımcı olur.)
 3. **Kurallara uygun 2–3 yeni kroki:** A-9'daki çizim kurallarıyla (ölçü çizgisi + uç işaretleri, ölçüler ayrı
-   renkte, sayı duvarın yanında). Mümkünse en az birinde birden fazla oda olsun. Mümkünse AutoCAD karşılıklarıyla
-   birlikte. Programın yeni kurallarla ne kadar iyileştiğini bunlarla ölçeceğiz.
+   renkte, sayı duvarın yanında). Mümkünse en az birinde birden fazla oda olsun. Programın yeni kurallarla ne kadar
+   iyileştiğini bunlarla ölçeceğiz.
+4. **Yeni krokilerin her biri için sayı listesi ya da AutoCAD karşılığı:** Krokide yazan bütün sayıların listesi
+   (hangi duvarın yanında olduğu kısaca, ör. "salon üst duvar 420") ya da krokinin AutoCAD çizimi. Bu yeni
+   krokiler düzeltme ekranındaki ikinci ölçümde (v2) kullanılacak. Ekranda düzeltilen listenin ne kadar doğru
+   olduğunu ancak bununla ölçebiliriz; bu olmadan ölçüm yalnız süreyi ölçer. İlk ölçümde bu eksik kaldı: kimin
+   ne kadar sürede bitirdiğini bildik ama bitirdiği listenin doğru olup olmadığını kesin bilemedik.
