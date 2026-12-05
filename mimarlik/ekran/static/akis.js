@@ -76,7 +76,42 @@
       .map((t) => ({ yer: t.id, kutu: t.kutu, deger: t.deger, tur: t.tur || "olcu" }));
   }
 
-  const Akis = { siradaki, sayac, Saat, degisti, duzenlenebilir, gecmisiUygula, sonSayilar };
+  // --- Ölçüm v2: iş üç aşama (1 programın soruları, 2 eksik sayılar, 3 son kontrol) ------------------------
+  const ASAMALAR = ["Programın soruları", "Eksik sayılar", "Son kontrol"];
+
+  // Kaldığın yerden devam: son aşama geçişi (v1 kayıtlarında geçiş yok: 1. aşama)
+  function asamaGecmisten(olaylar) {
+    let a = 1;
+    for (const o of olaylar) if (o.tur === "asama") a = o.yeni;
+    return a;
+  }
+
+  // 1→2 yalnız bütün sorular cevaplıyken (v1'de erken geçiş tamamlanmamış plan bıraktı); 2→3 ve 3→2 serbest
+  function gecisGecerli(eski, yeni, cevapsiz) {
+    if (eski === 1 && yeni === 2) return cevapsiz === 0;
+    return (eski === 2 && yeni === 3) || (eski === 3 && yeni === 2);
+  }
+
+  function bitirilebilir(asama, onay) {
+    return asama === 3 && onay === true;
+  }
+
+  // Tanıtım: ısınma krokisinin ilk açılışında (henüz hiç olay yokken); süreye girmez
+  function tanitimGerekli(rol, gecmis) {
+    return rol === "isinma" && gecmis.length === 0;
+  }
+
+  // İki parmakla yakınlaştırma: önceki → şimdiki (orta nokta mx,my; parmak aralığı d). Önceki orta noktanın
+  // altındaki fotoğraf noktası şimdiki orta noktaya gider; ölçek [enAz, enCok] aralığında.
+  function parmakDonusumu(g, onceki, simdi, enAz, enCok) {
+    const kat = onceki.d > 0 ? simdi.d / onceki.d : 1;
+    const s = Math.min(Math.max(g.s * kat, enAz), enCok);
+    const fx = (onceki.mx - g.tx) / g.s, fy = (onceki.my - g.ty) / g.s;
+    return { s, tx: simdi.mx - fx * s, ty: simdi.my - fy * s };
+  }
+
+  const Akis = { siradaki, sayac, Saat, degisti, duzenlenebilir, gecmisiUygula, sonSayilar,
+                 ASAMALAR, asamaGecmisten, gecisGecerli, bitirilebilir, tanitimGerekli, parmakDonusumu };
   if (typeof module !== "undefined" && module.exports) module.exports = Akis;
   else kok.Akis = Akis;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -91,3 +91,50 @@ test("kapı soruları: cevap kaydı uygulanır, düzeltme kutusu açılmaz, son 
   assert.equal(duzenlenebilir(yerler[1]), false);
   assert.deepEqual(sonSayilar(yerler).map((s) => s.yer), ["o0"]);
 });
+
+// --- Ölçüm v2: aşamalar (1 programın soruları, 2 eksik sayılar, 3 son kontrol), tanıtım, iki parmakla yakınlaştırma
+const Akis = require("../../mimarlik/ekran/static/akis.js");
+
+test("aşama geçmişten geri kurulur (kaldığın yerden devam); v1 kaydı = 1. aşama", () => {
+  assert.equal(Akis.asamaGecmisten([]), 1);
+  assert.equal(Akis.asamaGecmisten([{ tur: "onay", yer: "y1" }]), 1);
+  const g = [{ tur: "asama", eski: 1, yeni: 2 }, { tur: "ekleme" }, { tur: "asama", eski: 2, yeni: 3 },
+             { tur: "asama", eski: 3, yeni: 2 }];
+  assert.equal(Akis.asamaGecmisten(g), 2);
+});
+
+test("geçişler: 1→2 yalnız bütün sorular cevaplıyken; 2→3, 3→2; başkası yok", () => {
+  assert.equal(Akis.gecisGecerli(1, 2, 0), true);
+  assert.equal(Akis.gecisGecerli(1, 2, 3), false);     // soru varken erken geçiş yok (v1'in sorunu)
+  assert.equal(Akis.gecisGecerli(2, 3, 0), true);
+  assert.equal(Akis.gecisGecerli(3, 2, 0), true);
+  for (const [a, b] of [[1, 3], [2, 1], [3, 1], [2, 2], [3, 4], [0, 1]]) assert.equal(Akis.gecisGecerli(a, b, 0), false);
+});
+
+test("Bitti yalnız 3. aşamada ve onay kutusu işaretliyken", () => {
+  assert.equal(Akis.bitirilebilir(3, true), true);
+  assert.equal(Akis.bitirilebilir(3, false), false);
+  assert.equal(Akis.bitirilebilir(2, true), false);
+  assert.equal(Akis.bitirilebilir(3, "true"), false);
+});
+
+test("tanıtım yalnız ısınmanın ilk açılışında (henüz olay yokken)", () => {
+  assert.equal(Akis.tanitimGerekli("isinma", []), true);
+  assert.equal(Akis.tanitimGerekli("isinma", [{ tur: "onay" }]), false);
+  assert.equal(Akis.tanitimGerekli("olcum", []), false);
+  assert.equal(Akis.tanitimGerekli("pilot", []), false);
+});
+
+test("iki parmak: parmakların altındaki nokta parmaklarla gider; ölçek sınırlanır", () => {
+  const g = { s: 1, tx: 0, ty: 0 };
+  // 100 px aralık 200 px'e açıldı, orta nokta (50,50)'de kaldı: ölçek 2, (50,50) noktası yerinde
+  const y = Akis.parmakDonusumu(g, { mx: 50, my: 50, d: 100 }, { mx: 50, my: 50, d: 200 }, 0.2, 6);
+  assert.deepEqual(y, { s: 2, tx: -50, ty: -50 });
+  // yalnız kaydırma: aralık aynı, orta nokta 30 px sağa
+  assert.deepEqual(Akis.parmakDonusumu(g, { mx: 50, my: 50, d: 100 }, { mx: 80, my: 50, d: 100 }, 0.2, 6),
+                   { s: 1, tx: 30, ty: 0 });
+  // üst sınır
+  assert.equal(Akis.parmakDonusumu(g, { mx: 0, my: 0, d: 10 }, { mx: 0, my: 0, d: 1000 }, 0.2, 6).s, 6);
+  // sıfır aralık (iki parmak aynı nokta): ölçek değişmez
+  assert.equal(Akis.parmakDonusumu(g, { mx: 0, my: 0, d: 0 }, { mx: 0, my: 0, d: 50 }, 0.2, 6).s, 1);
+});

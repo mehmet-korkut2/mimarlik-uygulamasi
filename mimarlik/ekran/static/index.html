@@ -12,14 +12,37 @@
     <span id="baslik-bilgi"></span>
     <span id="sayac"></span>
     <button id="ara-ver" class="ust-dugme" hidden>Ara ver</button>
-    <button id="bitir" class="ust-dugme bitir" hidden>Bitti ✓</button>
+    <ol id="asamalar" aria-label="Aşamalar" hidden>
+      <li data-a="1"><b>1</b><span>Programın soruları</span></li>
+      <li data-a="2"><b>2</b><span>Eksik sayılar</span></li>
+      <li data-a="3"><b>3</b><span>Son kontrol</span></li>
+    </ol>
   </header>
 
-  <div id="ara-ekrani" hidden>
+  <div id="ara-ekrani" class="kaplama" hidden>
     <div>
       <h2>Ara verildi</h2>
       <p>Bu süre düzeltme süresine sayılmaz.</p>
-      <button id="devam" class="genis">Devam</button>
+      <button id="devam" class="birincil genis">Devam</button>
+    </div>
+  </div>
+
+  <div id="tanitim" class="kaplama" hidden>
+    <div role="dialog" aria-labelledby="tanitim-baslik">
+      <h2 id="tanitim-baslik">Nasıl çalışılır?</h2>
+      <p>Her kroki üç adımda biter. Ekranın üstündeki çubuk hangi adımda olduğunuzu gösterir.</p>
+      <ol class="tanitim-adimlar">
+        <li><b>Programın soruları.</b> Program emin olmadığı sayıları tek tek sorar. Doğru sayıyı seçin ya da
+          yazın; orada sayı yoksa "Burada sayı yok" deyin.</li>
+        <li><b>Eksik sayılar.</b> Program bazı sayıları hiç okumamış olabilir. <b>"Eksik sayı ekle"</b>
+          düğmesine basın, sonra fotoğrafta o sayının yazdığı yere tıklayıp sayıyı yazın. Eksik sayı kalmayana
+          kadar tekrarlayın.</li>
+        <li><b>Son kontrol.</b> Okunan sayıları fotoğrafla karşılaştırın. Yanlış olan bir sayının üzerine
+          tıklayıp düzeltin. Liste tamamsa onay kutusunu işaretleyip "Bitti"ye basın.</li>
+      </ol>
+      <p><b>Bu krokiyi gerçekten AutoCAD'e aktaracakmış gibi eksiksiz tamamlayın; acele yok.</b></p>
+      <p class="ipucu">Fotoğrafı tekerlekle (telefonda iki parmakla) yakınlaştırıp sürükleyebilirsiniz.</p>
+      <button id="tanitim-basla" class="birincil genis">Başla</button>
     </div>
   </div>
 
@@ -29,38 +52,35 @@
   </section>
 
   <main id="calisma" hidden>
-    <section id="foto-alani" aria-label="Kroki fotoğrafı">
-      <div id="sahne">
-        <img id="foto" alt="Kroki fotoğrafı" draggable="false">
-        <div id="isaretler"></div>
-        <svg id="duvar-katmani" xmlns="http://www.w3.org/2000/svg"></svg>
-      </div>
-      <div id="yakinlik">
+    <div id="foto-sutun">
+      <div id="yakinlik" aria-label="Yakınlaştırma">
         <button id="yakinlas" title="Yakınlaştır">+</button>
         <button id="uzaklas" title="Uzaklaştır">−</button>
         <button id="sigdir" title="Bütün fotoğraf">Sığdır</button>
+        <span id="ekle-ipucu" hidden>Eksik sayının yazdığı yere tıklayın <button id="ekle-vazgec"
+          class="ikincil kucuk">Vazgeç</button></span>
       </div>
-      <form id="kutucuk" class="kutucuk" hidden>
-        <div id="kutucuk-baslik"></div>
-        <input id="kutucuk-deger" inputmode="decimal" autocomplete="off">
-        <div class="kutucuk-dugmeler">
-          <button type="submit" id="kutucuk-kaydet">Kaydet</button>
-          <button type="button" id="kutucuk-yok" class="ikincil">Sayı yok</button>
-          <button type="button" id="kutucuk-duvar" class="ikincil" hidden>Yanlış duvar</button>
-          <button type="button" id="kutucuk-vazgec" class="ikincil">Vazgeç</button>
+      <section id="foto-alani" aria-label="Kroki fotoğrafı">
+        <div id="sahne">
+          <img id="foto" alt="Kroki fotoğrafı" draggable="false">
+          <div id="isaretler"></div>
+          <svg id="duvar-katmani" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
-        <div id="kutucuk-uyari" class="uyari"></div>
-      </form>
-    </section>
+        <form id="kutucuk" class="kutucuk" hidden>
+          <div id="kutucuk-baslik"></div>
+          <input id="kutucuk-deger" inputmode="decimal" autocomplete="off">
+          <div class="kutucuk-dugmeler">
+            <button type="submit" id="kutucuk-kaydet" class="birincil">Kaydet</button>
+            <button type="button" id="kutucuk-yok" class="ikincil">Sayı yok</button>
+            <button type="button" id="kutucuk-duvar" class="ikincil" hidden>Yanlış duvar</button>
+            <button type="button" id="kutucuk-vazgec" class="ikincil">Vazgeç</button>
+          </div>
+          <div id="kutucuk-uyari" class="uyari"></div>
+        </form>
+      </section>
+    </div>
 
     <aside id="panel">
-      <ul id="renkler">
-        <li><span class="ornek emin"></span>okundu</li>
-        <li><span class="ornek yukseklik"></span>yükseklik notu</li>
-        <li><span class="ornek soru"></span>soru</li>
-        <li><span class="ornek etkin"></span>şu anki soru</li>
-        <li><span class="ornek eklenen"></span>sizin eklediğiniz</li>
-      </ul>
       <div id="durum">Yükleniyor…</div>
 
       <div id="soru" hidden>
@@ -71,17 +91,35 @@
         <form id="yaz-form">
           <label for="yaz">Başka:</label>
           <input id="yaz" inputmode="decimal" autocomplete="off" placeholder="ör. 120 ya da 45+2">
-          <button type="submit">✓</button>
+          <button type="submit">Kaydet</button>
         </form>
         <div id="yaz-uyari" class="uyari"></div>
         <button id="sayi-yok" class="ikincil genis">Burada sayı yok</button>
         <button id="yanlis-duvar" class="ikincil genis" hidden>Bu sayı yanlış duvara bağlanmış</button>
       </div>
 
-      <div id="bitti-notu" hidden>
-        <h2>Sorular bitti</h2>
-        <p>Eksik bir sayı varsa fotoğrafta yerine tıklayıp yazın. Okunan bir sayı yanlışsa üzerine tıklayıp
-          düzeltin.</p>
+      <div id="asama1-son" class="asama-panel" hidden>
+        <h2>Programın soruları bitti</h2>
+        <p class="talimat">Şimdi programın hiç okumadığı sayıları ekleyeceksiniz.</p>
+        <button id="ilerle-2" class="birincil genis">Devam: Eksik sayılar →</button>
+      </div>
+
+      <div id="asama2" class="asama-panel" hidden>
+        <h2>Eksik sayılar</h2>
+        <p class="talimat">Programın okumadığı sayıları fotoğrafta yerine tıklayıp ekleyin.</p>
+        <button id="ekle-dugme" class="birincil genis">＋ Eksik sayı ekle</button>
+        <p class="ipucu">Düğmeye basın, sonra fotoğrafta sayının yazdığı yere tıklayıp sayıyı yazın. Eksik sayı
+          kalmayana kadar tekrarlayın.</p>
+        <button id="ilerle-3" class="ilerle genis">Eksik sayı kalmadı → Son kontrol</button>
+      </div>
+
+      <div id="asama3" class="asama-panel" hidden>
+        <h2>Son kontrol</h2>
+        <p class="talimat">Okunan her sayıyı fotoğrafla karşılaştırın; yanlışsa üzerine tıklayıp düzeltin.</p>
+        <label class="onay"><input type="checkbox" id="hazir-onay"> Eksik sayıları ekledim, yanlışları
+          düzelttim, bu liste AutoCAD'e aktarılmaya hazır.</label>
+        <button id="bitir" class="bitti genis" disabled>Bitti ✓</button>
+        <button id="geri-2" class="ikincil genis">← Eksik sayılar</button>
       </div>
 
       <div id="bitti-sonuc" hidden>
@@ -91,10 +129,21 @@
         <p id="baglanamayan" class="uyari"></p>
         <img id="plan-onizleme" alt="Plan önizlemesi" hidden>
         <div id="indirme"></div>
-        <button id="sonraki-kroki" class="genis">Sonraki kroki</button>
+        <button id="sonraki-kroki" class="birincil genis">Sonraki kroki</button>
       </div>
 
-      <details id="okunan-kutu" open>
+      <details id="aciklama" open>
+        <summary>İşaretler</summary>
+        <ul id="renkler">
+          <li><span class="ornek isaret okundu"></span>okundu</li>
+          <li><span class="ornek isaret yukseklik"></span>yükseklik notu</li>
+          <li><span class="ornek isaret soru"></span>soru</li>
+          <li><span class="ornek isaret etkin"></span>şu anki soru</li>
+          <li><span class="ornek isaret eklenen"></span>sizin eklediğiniz</li>
+        </ul>
+      </details>
+
+      <details id="okunan-kutu">
         <summary>Okunan sayılar <span class="ipucu">(tıklayınca düzeltilir)</span></summary>
         <div id="okunanlar"></div>
       </details>

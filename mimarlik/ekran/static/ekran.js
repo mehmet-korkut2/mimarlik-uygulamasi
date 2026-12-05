@@ -1,5 +1,6 @@
-// Düzeltme ekranı (Görev 4): kişi seçimi → sıradaki kroki → bütün sorular sırayla (kesitli), emin yer düzeltme,
-// eksik sayı ekleme. Fotoğraf ekrana sığar, tekerlekle yakınlaşır, sürüklenir, etkin soruya odaklanır.
+// Düzeltme ekranı: kişi seçimi → sıradaki kroki → üç aşama (ölçüm v2): (1) programın soruları sırayla (kesitli),
+// (2) eksik sayılar ("Eksik sayı ekle" → fotoğrafa tıkla), (3) son kontrol (onaysız "Bitti" yok). Okunan bir sayı
+// her aşamada üzerine tıklanıp düzeltilebilir. Fotoğraf ekrana sığar; tekerlekle ya da iki parmakla yakınlaşır.
 // Okuma kaynağı (A/B) ekrana gelmez; sunucu kayda kendisi ekler.
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +17,9 @@ let saat = null;          // süre kuralı: akis.js (her olay = önceki olaydan 
 let mesgul = false;       // istek sürerken ikinci tıklama yok sayılır
 let bitti = false;        // "Bitti"den sonra kroki salt okunur (sunucu da reddeder)
 let kutucuk = null;       // açık düzenleme/ekleme kutusu: {tur, yer?, nokta?}
+let ROL = null;           // krokinin rolü (isinma / olcum / pilot): tanıtım için
+let asama = 1;            // 1 programın soruları, 2 eksik sayılar, 3 son kontrol
+let ekleModu = false;     // "Eksik sayı ekle"ye basıldı: bir sonraki fotoğraf tıklaması ekleme kutusunu açar
 const g = { s: 1, tx: 0, ty: 0 };   // sahne dönüşümü: ekran = t + s · fotoğraf
 
 // --- Yardımcılar -------------------------------------------------------------------------------------
@@ -36,7 +40,7 @@ async function olayGonder(olay) {
   // Ağ hatası da bir sonuç döner (durum 0): ekran kilitlenmez, kullanıcı kaydın olmadığını görür
   try {
     const r = await fetch("/api/olay", { method: "POST", headers: { "Content-Type": "application/json" },
-                                         body: JSON.stringify({ kisi: KISI, kroki: KROKI, ...olay }) });
+                                         body: JSON.stringify({ kisi: KISI, kroki: KROKI, asama, ...olay }) });
     const j = await r.json().catch(() => ({}));
     return { durum: r.status, hata: j.hata };
   } catch (e) {
@@ -77,6 +81,7 @@ async function oturumBaslat() {
   const atlamaNotu = atlanan.length ? `Kroki ${atlanan.join(", ")} henüz hazır değil, atlandı. ` : "";
   if (i < 0) { durum(atlamaNotu + "Açılacak kroki kalmadı. Teşekkürler!"); return; }
   KROKI = liste[i].kod;
+  ROL = liste[i].rol;
   $("baslik-bilgi").textContent = `${KISI} · Kroki ${i + 1}/${liste.length}`;
   await krokiAc(atlamaNotu);
 }
@@ -95,6 +100,8 @@ async function krokiAc(onEk) {
   try {
     veri = await json(`/api/kroki/${q}`);
     gecmis = await json(`/api/gecmis/${q}`);
+    asama = Akis.asamaGecmisten(gecmis);
+    if (Akis.tanitimGerekli(ROL, gecmis)) await tanitimGoster();   // açılıştan önce: süreye girmez
     const a = await post("/api/acilis", {});
     if (a.acilislar > 1 && gecmis.length) onEk += "Kaldığınız yerden devam ediliyor. ";
   } catch (e) { durum(e.message, true); return; }
@@ -106,7 +113,7 @@ async function krokiAc(onEk) {
   }
   Akis.gecmisiUygula(veri.yerler, gecmis);
   $("ara-ver").hidden = false;
-  $("bitir").hidden = false;
+  $("asamalar").hidden = false;
   img().onerror = async () => {
     const h = await fetch(`/foto/${encodeURIComponent(KROKI)}`).then((x) => x.json()).catch(() => ({}));
     durum(h.hata || "Fotoğraf açılamadı.", true);
@@ -121,6 +128,14 @@ async function krokiAc(onEk) {
     sonrakiSoru();
   };
   img().src = `/foto/${encodeURIComponent(KROKI)}`;
+}
+
+function tanitimGoster() {
+  return new Promise((bitince) => {
+    $("tanitim").hidden = false;
+    $("tanitim-basla").focus();
+    $("tanitim-basla").onclick = () => { $("tanitim").hidden = true; bitince(); };
+  });
 }
 
 // --- Yakınlaştırma ve kaydırma -----------------------------------------------------------------------
@@ -180,17 +195,39 @@ function yerBul(x, y) {
 
 (function surukleKur() {
   let bas = null;
+  const parmaklar = new Map();     // pointerId → {x, y} (dokunmatik: iki parmakla yakınlaştırma)
+  let iki = null;                  // iki parmağın önceki orta noktası ve aralığı
+  let parmakOldu = false;          // iki parmak kullanıldıysa parmaklar kalkınca "tıklama" sayılmaz
+  const ikiParmak = () => {
+    const [a, b] = [...parmaklar.values()];
+    const r = alan().getBoundingClientRect();
+    return { mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, d: Math.hypot(a.x - b.x, a.y - b.y) };
+  };
   alan().addEventListener("wheel", (e) => {
     e.preventDefault();
     const a = alan().getBoundingClientRect();
     yakinlas(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - a.left, e.clientY - a.top);
   }, { passive: false });
   alan().addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest("#yakinlik, .kutucuk")) return;
-    bas = { x: e.clientX, y: e.clientY, tx: g.tx, ty: g.ty, kaydi: false };
+    if (e.button !== 0 || e.target.closest(".kutucuk")) return;
+    parmaklar.set(e.pointerId, { x: e.clientX, y: e.clientY });
     alan().setPointerCapture(e.pointerId);
+    if (parmaklar.size === 2) {      // ikinci parmak: sürükleme biter, yakınlaştırma başlar
+      bas = null; parmakOldu = true; iki = ikiParmak();
+      return;
+    }
+    if (parmaklar.size === 1) parmakOldu = false;
+    bas = { x: e.clientX, y: e.clientY, tx: g.tx, ty: g.ty, kaydi: false };
   });
   alan().addEventListener("pointermove", (e) => {
+    if (parmaklar.has(e.pointerId)) parmaklar.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (parmaklar.size === 2 && iki) {
+      const simdi = ikiParmak();
+      Object.assign(g, Akis.parmakDonusumu(g, iki, simdi, sigdirOlcek() * 0.5, 6));
+      iki = simdi;
+      uygula(false);
+      return;
+    }
     if (bas) {
       const dx = e.clientX - bas.x, dy = e.clientY - bas.y;
       if (Math.hypot(dx, dy) > 4) bas.kaydi = true;
@@ -201,18 +238,22 @@ function yerBul(x, y) {
       }
       return;
     }
-    if (!veri || e.target.closest("#yakinlik, .kutucuk")) return;
+    if (!veri || e.target.closest(".kutucuk")) return;
     const y = yerBul(...fotoNoktasi(e));
     alan().classList.toggle("uzerinde", !!y);
     parlat(y ? y.id : null);
   });
-  alan().addEventListener("pointerup", (e) => {
+  const birak = (e) => {
+    parmaklar.delete(e.pointerId);
+    if (parmaklar.size < 2) iki = null;
     if (!bas) return;
-    const tik = !bas.kaydi;
+    const tik = !bas.kaydi && !parmakOldu && e.type === "pointerup";
     bas = null;
     alan().classList.remove("surukle");
     if (tik && veri) fotoTiklandi(e);
-  });
+  };
+  alan().addEventListener("pointerup", birak);
+  alan().addEventListener("pointercancel", birak);
   $("yakinlas").onclick = () => yakinlas(1.4);
   $("uzaklas").onclick = () => yakinlas(1 / 1.4);
   $("sigdir").onclick = () => sigdir();
@@ -228,7 +269,8 @@ function sinif(y) {
   else if (y.deger === null) c.push("silindi");
   else if (!y.emin) c.push("soru", ...(y.cevap ? ["cevaplandi"] : []));
   else if (y.tur === "yukseklik") c.push("yukseklik");
-  if (sira >= 0 && sorular[sira] && sorular[sira].id === y.id) c.push("etkin");
+  else c.push("okundu");
+  if (asama === 1 && sira >= 0 && sorular[sira] && sorular[sira].id === y.id) c.push("etkin");
   return c.join(" ");
 }
 
@@ -298,14 +340,9 @@ function sonrakiSoru() {
   // Seçili soru cevaplıysa ilk cevapsız soruya geç (sırasız atlamada önceki sorular unutulmaz)
   if (sira < 0 || !sorular[sira] || sorular[sira].cevap) sira = Akis.siradaki(sorular);
   ciz();
-  if (sira < 0) {
-    $("soru").hidden = true;
-    $("bitti-notu").hidden = false;
-    return;
-  }
+  paneliGoster();
+  if (asama !== 1 || sira < 0 || bitti) return;
   const y = sorular[sira];
-  $("bitti-notu").hidden = true;
-  $("soru").hidden = false;
   $("adaylar").innerHTML = "";
   $("soru-baslik").textContent = y.kapi ? "Burada kapı var mı?" : "Burada hangi sayı yazıyor?";
   $("yaz-form").hidden = !!y.kapi;
@@ -326,8 +363,63 @@ function sonrakiSoru() {
   odaklan(y);
 }
 
+// Aşama çubuğu ve panel: 1. aşamada soru (sorular bitince "Devam" düğmesi; ortada görünmez), 2. eksik sayılar,
+// 3. son kontrol. "Bitti"den sonra hepsi gizli.
+function paneliGoster() {
+  for (const li of document.querySelectorAll("#asamalar li")) {
+    const a = Number(li.dataset.a);
+    li.classList.toggle("gecti", bitti || a < asama);
+    if (!bitti && a === asama) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  }
+  $("soru").hidden = bitti || asama !== 1 || sira < 0;
+  $("asama1-son").hidden = bitti || asama !== 1 || sira >= 0;
+  $("asama2").hidden = bitti || asama !== 2;
+  $("asama3").hidden = bitti || asama !== 3;
+  $("bitir").disabled = !Akis.bitirilebilir(asama, $("hazir-onay").checked);
+  if (asama === 3 && !bitti) $("okunan-kutu").open = true;
+}
+
+async function asamaGec(yeni) {
+  const cevapsiz = sorular.filter((q) => !q.cevap).length;
+  if (mesgul || bitti || !Akis.gecisGecerli(asama, yeni, cevapsiz)) return;
+  kutucukKapat();
+  ekleModuKapat();
+  const sure = sureAl();   // bırakılan aşamanın son süresi bu olaya (süre toplamı korunur)
+  mesgul = true;
+  let r;
+  try { r = await olayGonder({ yer: "asama", tur: "asama", sure_ms: sure.ms, eski: asama, yeni }); }
+  finally { mesgul = false; }
+  if (r.durum !== 200) { sure.geriAl(); durum("Kaydedilemedi: " + (r.hata || r.durum), true); return; }
+  asama = yeni;
+  $("hazir-onay").checked = false;      // son kontrole her girişte onay yeniden verilir
+  durum("");
+  sigdir();
+  sonrakiSoru();
+  window.scrollTo({ top: 0 });
+}
+
+$("ilerle-2").onclick = () => asamaGec(2);
+$("ilerle-3").onclick = () => asamaGec(3);
+$("geri-2").onclick = () => asamaGec(2);
+$("hazir-onay").onchange = () => paneliGoster();
+
+function ekleModuAc() {
+  if (bitti) return;
+  kutucukKapat();
+  ekleModu = true;
+  alan().classList.add("ekle-modu");
+  $("ekle-ipucu").hidden = false;
+}
+function ekleModuKapat() {
+  ekleModu = false;
+  alan().classList.remove("ekle-modu");
+  $("ekle-ipucu").hidden = true;
+}
+$("ekle-dugme").onclick = () => { ekleModuAc(); if (matchMedia("(max-width: 900px)").matches) alan().scrollIntoView({ behavior: "smooth" }); };
+$("ekle-vazgec").onclick = () => ekleModuKapat();
+
 function kesitCiz(y) {
-  // Kutunun 3 katı (en az 192 px) kesit, yazı yönüne döndürülmüş; hedef kutu mavi çerçeveli
+  // Kutunun 3 katı (en az 192 px) kesit, yazı yönüne döndürülmüş; hedef kutu siyah çerçeveli
   const [x0, y0, x1, y1] = y.kutu;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const sw = Math.max(3 * (x1 - x0), 192), sh = Math.max(3 * (y1 - y0), 192);
@@ -342,7 +434,7 @@ function kesitCiz(y) {
   ctx.rotate(y.yon * Math.PI / 180);
   ctx.scale(k, k);
   ctx.drawImage(img(), cx - sw / 2, cy - sh / 2, sw, sh, -sw / 2, -sh / 2, sw, sh);
-  ctx.strokeStyle = "#0b5cad";
+  ctx.strokeStyle = "#111";   // siyah: mavi mürekkeple karışmaz
   ctx.lineWidth = 3 / k;
   ctx.strokeRect(x0 - cx - 3, y0 - cy - 3, x1 - x0 + 6, y1 - y0 + 6);
   ctx.restore();
@@ -387,11 +479,12 @@ $("sayi-yok").onclick = () => cevapla("sayi_yok", null);
 function fotoTiklandi(e) {
   if (mesgul || bitti) return;               // cevap kaydedilirken başka soruya geçilmez
   const [x, y] = fotoNoktasi(e);
+  if (ekleModu) { ekleModuKapat(); return eklemeAc(x, y); }
   const yer = yerBul(x, y);
   if (!yer) return eklemeAc(x, y);
   if (Akis.duzenlenebilir(yer)) return duzenleAc(yer);   // emin, eklenen ya da cevaplanmış: düzelt
-  const i = sorular.indexOf(yer);   // cevapsız turuncu bir soruya tıklandı: o soruya geç
-  if (i >= 0) { sira = i; sonrakiSoru(); }
+  const i = sorular.indexOf(yer);   // cevapsız bir soruya tıklandı: o soruya geç (yalnız 1. aşamada var)
+  if (i >= 0 && asama === 1) { sira = i; sonrakiSoru(); }
 }
 
 function karakterBoyu() {
@@ -476,7 +569,11 @@ $("kutucuk-yok").onclick = () => kutucukKaydet(null);
 $("kutucuk-duvar").onclick = () => kutucuk && yanlisDuvar(kutucuk.yer);
 $("yanlis-duvar").onclick = () => sira >= 0 && yanlisDuvar(sorular[sira]);
 $("kutucuk-vazgec").onclick = () => { kutucukKapat(); parlat(null); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && kutucuk) kutucukKapat(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (kutucuk) kutucukKapat();
+  if (ekleModu) ekleModuKapat();
+});
 
 // --- Ara ver ve Bitti ------------------------------------------------------------------------------
 
@@ -502,22 +599,21 @@ $("devam").onclick = async () => {
 };
 
 $("bitir").onclick = async () => {
-  if (mesgul || !veri) return;
-  const cevapsiz = sorular.filter((q) => !q.cevap).length;
-  if (cevapsiz && !confirm(`${cevapsiz} soru cevapsız kaldı. Yine de bitirilsin mi?`)) return;
+  if (mesgul || !veri || !Akis.bitirilebilir(asama, $("hazir-onay").checked)) return;
   kutucukKapat();
+  ekleModuKapat();
   mesgul = true;
   try {
     durum(veri.plan_kurulabilir ? "Plan kuruluyor…" : "");
     const kalan = sureAl();   // son olaydan "Bitti"ye: son kontrol de etkin süredir
     let r;
-    try { r = await post("/api/bitti", { son_sayilar: Akis.sonSayilar(veri.yerler), kalan_ms: kalan.ms }); }
+    try { r = await post("/api/bitti", { son_sayilar: Akis.sonSayilar(veri.yerler), kalan_ms: kalan.ms,
+                                         hazir_onayi: true }); }
     catch (e) { kalan.geriAl(); throw e; }
     bitti = true;
     ciz();
+    paneliGoster();
     durum("");
-    $("soru").hidden = true;
-    $("bitti-notu").hidden = true;
     $("bitti-sonuc").hidden = false;
     $("plan-mesaji").textContent = r.plan_mesaji || "Plan düzeltmelerinizle yeniden kuruldu.";
     $("kapanma-listesi").innerHTML = "";
@@ -541,7 +637,6 @@ $("bitir").onclick = async () => {
       }
     }
     $("ara-ver").hidden = true;
-    $("bitir").hidden = true;
     $("sonraki-kroki").focus();
   } catch (e) {
     durum("Bitirilemedi: " + e.message, true);
