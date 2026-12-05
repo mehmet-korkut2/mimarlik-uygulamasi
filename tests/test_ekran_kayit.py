@@ -16,7 +16,7 @@ def olay(**ek):
 
 def test_turler():
     assert TURLER == ("onay", "aday_secimi", "yazma", "sayi_yok", "emin_duzeltme", "ekleme", "kapi_cevabi",
-                      "baglama_yanlis")
+                      "baglama_yanlis", "asama")
 
 
 def test_olay_satiri_yazilir(tmp_path):
@@ -156,3 +156,37 @@ def test_yedek_yazilamazsa_bitis_yine_kaydedilir(tmp_path):
     o = bitir(tmp_path, "pilot", "04", [], engel, simdi=T0 + timedelta(seconds=30))
     assert o["bitis"] and o["yedek_hatasi"]
     assert json.loads(ozet_yolu(tmp_path, "pilot", "04").read_text(encoding="utf-8"))["bitis"]
+
+
+# --- Ölçüm v2: aşamalar (1 programın soruları, 2 eksik sayılar, 3 son kontrol) ve hazır onayı ----------------
+
+def test_asama_alani_yazilir(tmp_path):
+    yol = olay_yaz(tmp_path, olay(asama=2))
+    assert json.loads(yol.read_text(encoding="utf-8"))["asama"] == 2
+
+
+@pytest.mark.parametrize("asama", [0, 4, "2", None, 1.5])
+def test_asama_alani_1_2_3_olmali(tmp_path, asama):
+    with pytest.raises(ValueError):
+        olay_yaz(tmp_path, olay(asama=asama))
+
+
+def test_asama_gecisi_olay_olarak_yazilir(tmp_path):
+    yol = olay_yaz(tmp_path, olay(yer="asama", tur="asama", eski=1, yeni=2, asama=1))
+    k = json.loads(yol.read_text(encoding="utf-8"))
+    assert (k["tur"], k["eski"], k["yeni"], k["yeni_deger"], k["asama"]) == ("asama", 1, 2, 2, 1)
+    olay_yaz(tmp_path, olay(yer="asama", tur="asama", eski=2, yeni=1, asama=2))   # geri dönüş: tekrar yazılır
+
+
+@pytest.mark.parametrize("eski,yeni", [(1, 1), (0, 1), (3, 4), ("1", 2), (1, None)])
+def test_gecersiz_asama_gecisi(tmp_path, eski, yeni):
+    with pytest.raises(ValueError):
+        olay_yaz(tmp_path, olay(yer="asama", tur="asama", eski=eski, yeni=yeni))
+
+
+def test_hazir_onayi_ozete_yazilir(tmp_path):
+    acilis(tmp_path, "pilot", "04", "A", "pilot", simdi=T0)
+    o = bitir(tmp_path, "pilot", "04", [], tmp_path / "yedek", simdi=T0 + timedelta(seconds=30), hazir_onayi=True)
+    assert o["hazir_onayi"] is True
+    acilis(tmp_path, "pilot", "05", "A", "pilot", simdi=T0)
+    assert bitir(tmp_path, "pilot", "05", [], tmp_path / "yedek", simdi=T0)["hazir_onayi"] is False

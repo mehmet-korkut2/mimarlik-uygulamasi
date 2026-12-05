@@ -10,7 +10,12 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
-TURLER = ("onay", "aday_secimi", "yazma", "sayi_yok", "emin_duzeltme", "ekleme", "kapi_cevabi", "baglama_yanlis")
+TURLER = ("onay", "aday_secimi", "yazma", "sayi_yok", "emin_duzeltme", "ekleme", "kapi_cevabi", "baglama_yanlis",
+          "asama")
+# Ölçüm v2: iş üç aşama (1 programın soruları, 2 eksik sayılar, 3 son kontrol). Her olay o anki aşamayı taşır
+# (`asama`, isteğe bağlı: v1 kayıtlarında yok); aşama geçişi ayrı bir olay (tur "asama", eski → yeni). Geçiş olayı
+# düzeltme değildir, ama süresi (bırakılan aşamada geçen) olaylara dağıtılır: süre toplamı korunur.
+ASAMALAR = (1, 2, 3)
 ROLLER = ("olcum", "isinma", "pilot")
 ALANLAR = ("kisi", "kroki", "kaynak", "rol", "yer", "tur", "sure_ms", "eski", "yeni")
 _AD = re.compile(r"^[\w ]+$")   # harf (Türkçe dahil), rakam, _ ve boşluk: yol kaçışı yok
@@ -54,6 +59,10 @@ def _onceki(yol: Path) -> list[dict]:
     return out
 
 
+def _asama_mi(v) -> bool:
+    return type(v) is int and v in ASAMALAR
+
+
 def guvenli_ad(ad: str, ne: str) -> str:
     if not isinstance(ad, str) or not _AD.match(ad) or ad.strip() != ad:
         raise ValueError(f"geçersiz {ne}: {ad!r}")
@@ -70,10 +79,14 @@ def olay_yaz(kok: Path, olay: dict) -> Path:
         raise ValueError(f"bilinmeyen rol: {olay['rol']}")
     yol = kok / guvenli_ad(olay["kisi"], "kişi") / f"{guvenli_ad(olay['kroki'], 'kroki')}.jsonl"
     # Yalnız bilinen alanlar; zaman her zaman sunucunun (istemcinin gönderdiği yok sayılır)
-    olay = {a: olay[a] for a in (*ALANLAR, "kutu") if a in olay}
+    olay = {a: olay[a] for a in (*ALANLAR, "kutu", "asama") if a in olay}
+    if "asama" in olay and not _asama_mi(olay["asama"]):
+        raise ValueError(f"aşama 1, 2 ya da 3 olmalı: {olay['asama']!r}")
     if type(olay["sure_ms"]) is not int or olay["sure_ms"] < 0:
         raise ValueError(f"sure_ms negatif olmayan tamsayı olmalı: {olay['sure_ms']!r}")
     tur, yeni = olay["tur"], olay["yeni"]
+    if tur == "asama" and not (_asama_mi(olay["eski"]) and _asama_mi(yeni) and olay["eski"] != yeni):
+        raise ValueError(f"geçersiz aşama geçişi: {olay['eski']!r} → {yeni!r}")
     if tur == "emin_duzeltme" and yeni == olay["eski"]:
         raise ValueError("değişiklik yok: eski ve yeni değer aynı")
     if tur in SAYI_TURLERI and not (tur == "emin_duzeltme" and yeni is None):
@@ -178,10 +191,12 @@ def _bosta(ozet: dict, olaylar: list[dict], bitis: datetime) -> list[dict]:
 
 
 def bitir(kok: Path, kisi: str, kroki: str, son_sayilar: list[dict], yedek: Path,
-          simdi: datetime | None = None, kalan_ms: int = 0) -> dict:
+          simdi: datetime | None = None, kalan_ms: int = 0, hazir_onayi: bool = False) -> dict:
     """Krokiyi bitirir: özeti tamamlar, kişi/kroki dosyalarını yedek klasörüne kopyalar.
 
     kalan_ms: son olaydan "Bitti"ye kadar geçen etkin süre (son kontrol); etkin_ms'e eklenir (`son_ms`).
+    hazir_onayi: ölçüm v2'de kullanıcı "bu liste AutoCAD'e aktarılmaya hazır" onayını verdi mi (şartı sunucu
+    uygular; burada yalnız özete yazılır).
     Yedek yazılamazsa (sürücü yok vb.) bitiş yine kaydedilir, hata `yedek_hatasi`'nda.
     """
     if not isinstance(son_sayilar, list) or not all(isinstance(s, dict) for s in son_sayilar):
@@ -210,6 +225,7 @@ def bitir(kok: Path, kisi: str, kroki: str, son_sayilar: list[dict], yedek: Path
         "olay_sayisi": len(olaylar),
         "bosta": _bosta(ozet, olaylar, bitis),
         "son_sayilar": sayilar,
+        "hazir_onayi": hazir_onayi is True,
     })
     _ozet_yaz(kok, kisi, kroki, ozet)
     try:
