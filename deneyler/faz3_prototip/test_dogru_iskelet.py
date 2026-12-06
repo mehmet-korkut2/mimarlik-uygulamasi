@@ -8,13 +8,15 @@ D = Path(__file__).resolve().parent / "dogru_iskelet"
 KROKILER = ["01", "02", "03", "04", "05", "06", "07", "i03", "i04", "i05"]
 
 
+def _ozet(yol: Path) -> str:
+    """sha256, satır sonu LF'ye çevrilerek (Windows CRLF dönüşümünden etkilenmesin)."""
+    return hashlib.sha256(yol.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def test_ozetler_degismedi():
     don = json.loads((D / "dondurma.json").read_text(encoding="utf-8"))
     for ad, oz in don["dosyalar"].items():
-        assert hashlib.sha256((D / ad).read_bytes().replace(b"
-", b"
-")).hexdigest() == oz, \
-            f"{ad} değişmiş: dondurma.json'a yeni özet + degisiklikler'e tarih/sebep yazılmalı"
+        assert _ozet(D / ad) == oz, f"{ad} değişmiş: dondurma.json'a yeni özet + degisiklikler'e tarih/sebep yazılmalı"
 
 
 def test_butun_krokiler_var_ve_tutarli():
