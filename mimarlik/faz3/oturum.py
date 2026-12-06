@@ -457,7 +457,7 @@ class Oturum:
             return None
         sp = sapmalar(self.isk)
         for w in self.isk.duvarlar:
-            if w.cizgi != "yok" and w.id not in self.dik and YAKALAMA_DERECE < sp.get(w.id, 0) <= SORU_BANDI:
+            if w.id not in self.dik and YAKALAMA_DERECE < sp.get(w.id, 0) <= SORU_BANDI:   # çizgisiz da (i04)
                 return Soru(f"aci-{w.id}", "aci", f"Bu duvar eksenden {sp[w.id]:.0f}° sapıyor. Dik mi, eğik mi?",
                             w.id, [True, False])
         c = self.coz()

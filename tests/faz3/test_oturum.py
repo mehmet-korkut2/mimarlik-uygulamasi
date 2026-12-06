@@ -217,3 +217,15 @@ def test_oda_yoksa_bitirilemez_acik_uc_bilerek_bitirilebilir():
         o.cizim_tamam()
     o.cizim_tamam(acik_uc_kabul=True)
     assert o.asama == "denetim"
+
+
+def test_cizgisiz_egik_duvar_da_aci_sorusu_alir():
+    """i04 sessiz hatası: çizgisiz (açıklık) sınır 9° eğik çizilince sorulmadan eğik kalıyordu."""
+    o = _oturum()
+    for a, b in [((100, 100), (500, 100)), ((500, 100), (500, 500)), ((500, 500), (163, 500))]:
+        o.duvar_ekle(a, b, otur=False)
+    acik = o.duvar_ekle((163, 500), (100, 100), otur=False)            # ~9° eğik çizgisiz sınır
+    o.tur_degistir(acik.id, "yok")
+    o.cizim_tamam()
+    q = o.soru()
+    assert q is not None and q.tur == "aci" and q.hedef == acik.id

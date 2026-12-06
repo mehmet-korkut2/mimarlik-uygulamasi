@@ -312,7 +312,7 @@
   "basari": false
  },
  "i04": {
-  "islem": 101,
+  "islem": 102,
   "islem_tur": {
    "tik": 23,
    "tur": 10,
@@ -325,26 +325,24 @@
    "hedef_sec": 6,
    "mesafe": 8,
    "cizim_tamam": 1,
+   "soru_aci": 1,
    "soru_boy": 5
   },
   "sure_dk": 9.3,
-  "soru": 5,
+  "soru": 6,
   "oda": "6/6",
   "oda_fazla": 0,
-  "boy_le2": "7/10",
-  "boy_oran": 0.7,
+  "boy_le2": "10/10",
+  "boy_oran": 1.0,
   "boy_olculmeyen": 4,
   "coklu": 4,
-  "mae_cm": 6.5,
-  "sessiz_hata": [
-   "YC",
-   "C2"
-  ],
+  "mae_cm": 0.0,
+  "sessiz_hata": [],
   "dxf": {
-   "duvar": "11/21",
-   "fazla": 10,
-   "boy_le2": "6/11",
-   "aciklik": "6/15"
+   "duvar": "14/21",
+   "fazla": 7,
+   "boy_le2": "7/14",
+   "aciklik": "9/15"
   },
   "notlar": [
    "d5: ölçüsü yok, fotoğraftan oranla",
@@ -355,10 +353,10 @@
    "Açıklık / parça yeri fotoğraftan oranla: d1, d13, d16, d18, d4, d6"
   ],
   "kapanma_notu": false,
-  "basari": false
+  "basari": true
  },
  "i05": {
-  "islem": 164,
+  "islem": 166,
   "islem_tur": {
    "tik": 61,
    "tur": 16,
@@ -369,24 +367,25 @@
    "sec": 2,
    "hedef_sec": 4,
    "cizim_tamam": 2,
-   "soru_aci": 1,
-   "soru_boy": 10
+   "soru_aci": 2,
+   "soru_boy": 10,
+   "soru_kapanma": 1
   },
-  "sure_dk": 15.0,
-  "soru": 11,
+  "sure_dk": 15.2,
+  "soru": 13,
   "oda": "8/10",
   "oda_fazla": 3,
-  "boy_le2": "5/24",
-  "boy_oran": 0.21,
+  "boy_le2": "24/24",
+  "boy_oran": 1.0,
   "boy_olculmeyen": 2,
   "coklu": 3,
-  "mae_cm": 4.1,
+  "mae_cm": 0.8,
   "sessiz_hata": [],
   "dxf": {
-   "duvar": "12/22",
-   "fazla": 10,
-   "boy_le2": "6/12",
-   "aciklik": "4/9"
+   "duvar": "17/22",
+   "fazla": 5,
+   "boy_le2": "8/17",
+   "aciklik": "5/9"
   },
   "notlar": [
    "d17: ölçüsü yok, fotoğraftan oranla",
@@ -400,21 +399,15 @@
    "d29: ölçüsü yok, fotoğraftan oranla",
    "d31: ölçüsü yok, fotoğraftan oranla",
    "Açıklık / parça yeri fotoğraftan oranla: d16, d21, d27, d30, d36, d39",
-   "Tutmayan sayı 500 cm (d2): çözümde 497.7 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 150 cm (d3): çözümde 147.7 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 410 cm (d4): çözümde 407.7 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 650 cm (d9): çözümde 652.3 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 300 cm (d8): çözümde 302.3 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 150 cm (d14): çözümde 156.2 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 400 cm (d13): çözümde 406.2 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 350 cm (d12): çözümde 343.8 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 200 cm (d11): çözümde 193.8 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 400 cm (d5): çözümde 393.8 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 150 cm (d25): çözümde 143.8 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 400 cm (d6): çözümde 406.2 cm (kullanıcı: krokide böyle)",
-   "Tutmayan sayı 150 cm (d7): çözümde 156.2 cm (kullanıcı: krokide böyle)"
+   "Tutmayan sayı 250 cm (d1): çözümde 248.6 cm (kullanıcı: krokide böyle)",
+   "Tutmayan sayı 500 cm (d2): çözümde 498.6 cm (kullanıcı: krokide böyle)",
+   "Tutmayan sayı 150 cm (d3): çözümde 148.6 cm (kullanıcı: krokide böyle)",
+   "Tutmayan sayı 410 cm (d4): çözümde 408.6 cm (kullanıcı: krokide böyle)",
+   "Tutmayan sayı 350 cm (d10): çözümde 351.4 cm (kullanıcı: krokide böyle)",
+   "Tutmayan sayı 650 cm (d9): çözümde 651.4 cm (kullanıcı: krokide böyle)",
+   "Tutmayan sayı 300 cm (d8): çözümde 301.4 cm (kullanıcı: krokide böyle)"
   ],
-  "kapanma_notu": true,
+  "kapanma_notu": false,
   "basari": false
  },
  "07": {

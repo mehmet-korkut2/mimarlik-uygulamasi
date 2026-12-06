@@ -55,7 +55,7 @@ Program bunları bilemez ("fotoğraftan oranla" notuyla çizer); orada yüzler k
 ve türetilmiş boylar) başarı ölçütünün tanımına uyan ölçüdür; DXF düzeyi saklı testte mimarın AutoCAD'iyle
 karşılaştırma için hazırlandı.
 
-### i04 sessiz hatası: kök neden ve düzeltme (Görev 8'den önce uygulanacak, kullanıcı Görev 7'yi bitirince)
+### i04 sessiz hatası: kök neden ve düzeltme (UYGULANDI, 2026-12-06, Görev 7 tekrarından önce)
 
 - **Neden:** i04'te YC (mutfak açıklığının çizgisiz sınırı) gürültülü tıklarla 9,3° eğik çizildi. Açı sorusu (8–20°)
   çizgisiz duvarları dışarıda bırakıyor (`Oturum.soru`: `w.cizgi != "yok"`), bu yüzden YC sorulmadan eğik kaldı ve
@@ -66,7 +66,9 @@ karşılaştırma için hazırlandı.
   yok**.
 - **Ek önlem (önerilen):** kullanıcının "eğik" demediği ve eksenden 8°'den fazla sapan her duvar KONTROL'de
   işaretlensin (açı sorusu atlanırsa bile sessiz kalmasın).
-- Ekran kodu Görev 7 sürerken değiştirilmedi: kullanıcı her krokide sunucuyu yeniden başlattığı için ölçümün ortasında
+- **Uygulandı** (`Oturum.soru`, test `test_cizgisiz_egik_duvar_da_aci_sorusu_alir`; düzeltmesiz kırmızı, düzeltmeyle
+  yeşil): benzetimde i04 boy 10/10, sessiz 0, başarılı; i05 24/24 (15,2 dk); **hiçbir krokide sessiz hata yok**.
+  Görev 7'nin ilk denemesi sırasında uygulanmamıştı: kullanıcı her krokide sunucuyu yeniden başlattığı için ölçümün ortasında
   davranış değişirdi. **Not:** Görev 7'de i04 çizilmiyor; 04, 03, i05'te çizgisiz duvar eğik çizilirse aynı hata
   kullanıcı ölçümünde de görülebilir.
 
