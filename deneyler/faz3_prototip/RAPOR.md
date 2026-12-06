@@ -2,7 +2,9 @@
 
 Tarih: 2026-12-06 · Dal `faz3-prototip` · Tasarım `docs/superpowers/specs/2026-12-06-faz3-prototip-design.md` · Plan ve
 ilerleme kaydı (bütün kararlar, "Ruling" satırları) `docs/superpowers/plans/2026-12-06-faz3-prototip.md`.
-**Görev 9 (saklı test) ÇALIŞTIRILMADI** (kullanıcı: raporu birlikte inceledikten sonra).
+**Görev 9 (saklı test) ÇALIŞTIRILMADI ve yöntem v1 için çalıştırılmayacak** (kullanıcı kararı 2026-12-06: saklı test yöntem v2 için saklı kalır).
+
+> **Sonuç (kullanıcı ile birlikte, 2026-12-06): Yöntem v1 başarı ölçütünü tutmadı.** Aşama 2 + çizim doğru iskeletle doğru çalışıyor; Aşama 1 (otomatik duvar bulma) başarısız (duvar F1 0,26). Sonraki adım yöntem v2: iskeleti kullanıcı çizer, Aşama 1 yalnız öneri.
 
 ## Özet
 
