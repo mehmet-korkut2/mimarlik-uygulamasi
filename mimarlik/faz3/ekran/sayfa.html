@@ -1,73 +1,199 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Faz 3 prototip</title>
+<title>Kroki çizim</title>
 <style>
- :root { --metin:#1f2328; --zemin:#fafaf7; --duvar:#0072b2; --yeni:#e69f00; --kenar:#d0d7de; }
+ :root { --metin:#1f2328; --soluk:#57606a; --zemin:#fafaf7; --kart:#fff; --kenar:#d0d7de;
+         --duvar:#0072b2; --secili:#d55e00; --oneri:#009e73; --ac:#cc79a7; --a1:#6e7781; }
+ * { box-sizing:border-box; }
  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--metin); background:var(--zemin); }
- main { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:16px; padding:16px; }
- @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
- #sahne { position:relative; border:1px solid var(--kenar); background:#fff; }
- #sahne img, #sahne svg { width:100%; display:block; }
- #sahne svg { position:absolute; inset:0; height:100%; }
- aside { border:1px solid var(--kenar); background:#fff; padding:12px 14px; }
- button { font:inherit; padding:6px 12px; margin:4px 4px 0 0; border:1px solid #8c959f; background:#f6f8fa; cursor:pointer; }
- input { font:inherit; padding:5px; width:120px; }
- .kucuk { color:#57606a; font-size:13px; }
+ main { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:12px; padding:12px; height:100vh; }
+ @media (max-width:900px) { main { grid-template-columns:1fr; height:auto; } #sahne { height:70vh; } }
+ #sahne { position:relative; border:1px solid var(--kenar); background:#fff; overflow:hidden; touch-action:none; }
+ #sahne svg { width:100%; height:100%; display:block; user-select:none; }
+ aside { border:1px solid var(--kenar); background:var(--kart); padding:10px 12px; overflow:auto; }
+ h2 { font-size:17px; margin:4px 0 8px; } h3 { font-size:14px; margin:12px 0 4px; }
+ button { font:inherit; padding:5px 10px; margin:3px 3px 0 0; border:1px solid #8c959f; background:#f6f8fa;
+          cursor:pointer; border-radius:4px; }
+ button.etkin { background:var(--duvar); color:#fff; border-color:var(--duvar); }
+ button.etkin kbd { color:var(--metin); }
+ button.ana { background:#1a7f37; color:#fff; border-color:#1a7f37; }
+ input { font:inherit; padding:4px 6px; width:110px; }
+ .kucuk { color:var(--soluk); font-size:13px; } .uyari { color:#cf222e; }
+ ul { padding-left:18px; margin:4px 0; }
+ kbd { border:1px solid var(--kenar); border-radius:3px; padding:0 4px; font-size:12px; background:#f6f8fa; }
 </style></head>
 <body><main>
- <div id="sahne"><img id="foto" src="/foto" alt="kroki"><svg id="cizim"></svg></div>
- <aside>
-  <h2 id="baslik">1. İskelet</h2>
-  <div id="panel"></div>
-  <p class="kucuk" id="sayac"></p>
- </aside>
+ <div id="sahne"><svg id="svg"><image id="foto" href="/foto"/><g id="kat"></g></svg></div>
+ <aside><div id="panel"></div><p class="kucuk" id="sayac"></p></aside>
 </main>
 <script>
-let D = null, ilk = null;
-const e = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const svg = document.getElementById('cizim');
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const svg = document.getElementById('svg'), kat = document.getElementById('kat');
+let D = null, kip = 'duvar', zincir = null, ilkTik = null, hedef = null, oneri = [], secili = null, gorus = null;
+const KIPLER = [['duvar','Duvar','D'],['sec','Seç','S'],['kapi','Kapı','K'],['pencere','Pencere','P'],
+                ['bosluk','Boşluk','B'],['mesafe','Zincir ölçü','M']];
+
 async function al(yol, govde) {
   const r = await fetch(yol, govde ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(govde)} : {});
-  const j = await r.json();
-  if (!r.ok) { alert(j.detail || 'Hata'); return; }
-  D = j; ciz();
+  let j = null; try { j = await r.json(); } catch (_) {}
+  if (!r.ok) { alert((j && j.detail) || 'Hata'); return null; }
+  if (j && j.asama) { D = j; if (!gorus) { gorus = [0, 0, D.boyut[0], D.boyut[1]];
+    document.getElementById('foto').setAttribute('width', D.boyut[0]); document.getElementById('foto').setAttribute('height', D.boyut[1]); }
+    ciz(); panel(); }
+  return j;
 }
+const duvarBul = id => D.duvarlar.find(w => w.id === id);
+const yakin = (p, q) => Math.hypot(p[0]-q[0], p[1]-q[1]);
+function dikUzaklik(p, a, b) { const L = yakin(a, b) || 1e-9, ux = (b[0]-a[0])/L, uy = (b[1]-a[1])/L;
+  const t = (p[0]-a[0])*ux + (p[1]-a[1])*uy; const d = Math.abs(-(p[0]-a[0])*uy + (p[1]-a[1])*ux);
+  return t < 0 ? yakin(p, a) : t > L ? yakin(p, b) : d; }
+function enYakinDuvar(p) { let en = 3 * D.h, s = null;
+  for (const w of D.duvarlar) { const d = dikUzaklik(p, w.a, w.b); if (d < en) { en = d; s = w; } } return s; }
+function nokta(ev) { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  const q = pt.matrixTransform(kat.getScreenCTM().inverse()); return [q.x, q.y]; }
+
 function ciz() {
-  svg.setAttribute('viewBox', `0 0 ${D.boyut[0]} ${D.boyut[1]}`);
-  svg.innerHTML = D.duvarlar.map(w => `<line data-id="${e(w.id)}" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"
-     stroke="${w.cizgi==='yok' ? 'var(--yeni)' : 'var(--duvar)'}" stroke-width="${D.boyut[0]/250}" stroke-linecap="round"
-     ${w.cizgi==='yok' ? 'stroke-dasharray="8 6"' : ''} style="cursor:pointer"/>`).join('');
-  const p = document.getElementById('panel'), b = document.getElementById('baslik');
-  document.getElementById('sayac').textContent = `Düzeltme / cevap sayısı: ${D.sayac}`;
-  if (D.asama === 'iskelet') {
-    b.textContent = '1. İskelet';
-    p.innerHTML = `<p>Mavi çizgiler programın bulduğu duvarlar. Yanlış olana <b>tıklayın</b> (silinir). Eksik duvar için
-      fotoğrafta <b>iki noktaya</b> tıklayın.</p><button id="tamam">İskelet tamam</button>`;
-    document.getElementById('tamam').onclick = () => al('/iskelet/tamam', {});
-  } else if (D.asama === 'sorular' && D.soru) {
-    b.textContent = '2. Sorular';
+  svg.setAttribute('viewBox', gorus.join(' '));
+  const k = Math.max(D.boyut[0], D.boyut[1]) / 450, ser = [];
+  for (const w of D.oneri_duvarlar) ser.push(`<line class="a1" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke="var(--a1)" stroke-opacity=".8" stroke-width="${k*1.4}" stroke-dasharray="${k*2} ${k*2}" data-a="${w.a}" data-b="${w.b}"/>`);
+  for (const x of D.atamalar) ser.push(`<line x1="${x.P[0]}" y1="${x.P[1]}" x2="${x.Q[0]}" y2="${x.Q[1]}" stroke="var(--oneri)" stroke-opacity=".35" stroke-width="${k*3}"/>`);
+  for (const w of D.duvarlar) {
+    const s = (secili === w.id) || (D.soru && D.soru.hedef === w.id);
+    ser.push(`<line x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" stroke="${s ? 'var(--secili)' : 'var(--duvar)'}"
+      stroke-width="${k*(w.cizgi==='cift' ? 1.6 : 1)}" ${w.cizgi==='yok' ? `stroke-dasharray="${k*3} ${k*2}"` : ''} stroke-linecap="round"/>`);
+    for (const p of [w.a, w.b]) ser.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${k*1.1}" fill="var(--duvar)"/>`);
+  }
+  for (const o of D.acikliklar) ser.push(`<line x1="${o.a[0]}" y1="${o.a[1]}" x2="${o.b[0]}" y2="${o.b[1]}" stroke="var(--ac)" stroke-width="${k*2.2}"/>`);
+  if (hedef) ser.push(`<line x1="${hedef.P[0]}" y1="${hedef.P[1]}" x2="${hedef.Q[0]}" y2="${hedef.Q[1]}" stroke="var(--secili)" stroke-width="${k*2.5}" stroke-opacity=".8"/>`);
+  oneri.forEach((o, i) => ser.push(`<rect x="${o.kutu[0]-k}" y="${o.kutu[1]-k}" width="${o.kutu[2]-o.kutu[0]+2*k}" height="${o.kutu[3]-o.kutu[1]+2*k}" fill="none" stroke="var(--oneri)" stroke-width="${k*(i ? .6 : 1.2)}"/>`));
+  if (D.soru && D.soru.atamalar) for (const x of Object.values(D.soru.atamalar)) ser.push(`<line x1="${x.P[0]}" y1="${x.P[1]}" x2="${x.Q[0]}" y2="${x.Q[1]}" stroke="var(--secili)" stroke-width="${k*2.5}"/>`);
+  if (zincir) ser.push(`<circle cx="${zincir[0]}" cy="${zincir[1]}" r="${k*2}" fill="none" stroke="var(--secili)" stroke-width="${k*.8}"/>`);
+  if (ilkTik) ser.push(`<circle cx="${ilkTik[0]}" cy="${ilkTik[1]}" r="${k*2}" fill="none" stroke="var(--ac)" stroke-width="${k*.8}"/>`);
+  kat.innerHTML = ser.join('');
+}
+
+function oneriPaneli() {
+  if (!hedef) return '<p class="kucuk">Duvar çizdikçe ölçüsü burada önerilir. Bir duvarın ya da parçasının ölçüsünü girmek için <b>Seç</b> kipinde duvara tıklayın.</p>';
+  const mevcut = D.atamalar.find(x => yakin(x.P, hedef.P) + yakin(x.Q, hedef.Q) < 2 || yakin(x.P, hedef.Q) + yakin(x.Q, hedef.P) < 2);
+  const dugmeler = oneri.map((o, i) => {
+    const v = o.deger != null ? [o.deger] : [];
+    const alt = [...new Set([...v, ...o.alternatifler])].slice(0, 4);
+    return alt.map((a, j) => `<button class="kabul ${i===0 && j===0 && o.deger != null ? 'ana' : ''}" data-v="${a}" data-yer="${e(o.yer)}" data-k="${i===0 && j===0 ? 'kabul' : 'sec'}">${i===0 && j===0 && o.deger != null ? '↵ ' : ''}${e(a)}</button>`).join('')
+      + ` <span class="kucuk">okunan: “${e(o.metin)}”</span><br>`; }).join('');
+  return `<h3>Ölçü: ${e(hedef.ad)}</h3>${mevcut ? `<p>Şu an: <b>${e(mevcut.deger)}</b> cm (${e(mevcut.kaynak)})</p>` : ''}
+    ${dugmeler || '<p class="kucuk">Yakında okunmuş sayı yok.</p>'}
+    <p><input id="deger" inputmode="decimal" placeholder="cm"> <button id="yaz">Tamam</button>
+    <button id="yok">Ölçü yok</button></p>`;
+}
+
+function panel() {
+  const p = document.getElementById('panel');
+  document.getElementById('sayac').textContent = `İşlem: ${D.sayac} · Süre: ${Math.floor(D.toplam_s/60)} dk ${D.toplam_s%60} sn`;
+  if (D.asama === 'cizim') {
+    let sec = '';
+    if (secili && duvarBul(secili)) { const w = duvarBul(secili);
+      sec = `<h3>Seçili duvar ${e(w.id)}</h3>
+        ${['tek','cift','yok'].map(c => `<button class="tur ${w.cizgi===c?'etkin':''}" data-c="${c}">${c==='tek'?'Tek çizgi':c==='cift'?'Çift çizgi':'Çizgisiz'}</button>`).join('')}
+        <p>Kalınlık (yazılıysa): <input id="kal" inputmode="decimal" placeholder="cm" value="${e(w.kalinlik_cm ?? '')}"> <button id="kalok">Kaydet</button></p>
+        <p>Ölçü hedefi: <button class="hd" data-i="-1">Bütün duvar</button>${w.parcalar.length > 1 ? w.parcalar.map((q, i) => `<button class="hd" data-i="${i}">${i+1}. ${q.tur === 'duvar' ? 'parça' : e(q.tur)}</button>`).join('') : ''}</p>
+        <button id="sil">Duvarı sil</button>`; }
+    p.innerHTML = `<h2>1. Çizim</h2>
+      <div>${KIPLER.map(([k, ad, t]) => `<button class="kip ${kip===k?'etkin':''}" data-k="${k}">${ad} <kbd>${t}</kbd></button>`).join('')}</div>
+      <p class="kucuk">${kip==='duvar' ? 'Köşelere sırayla tıklayın; her iki tık bir duvar. <kbd>Esc</kbd> zinciri bitirir. Soluk kesikli çizgiler programın önerisi: tıklayınca eklenir.'
+        : kip==='sec' ? 'Bir duvara tıklayın: türü, kalınlığı, ölçüsü, silme.'
+        : kip==='mesafe' ? 'İki paralel duvara tıklayın, sonra aradaki ölçüyü yazın.'
+        : 'Duvar üstünde açıklığın iki ucuna tıklayın.'} Yakınlaştırma: tekerlek; kaydırma: sağ tuşla sürükleyin.</p>
+      ${oneriPaneli()}${sec}
+      <h3>Bitirince</h3><button id="geri">Geri al <kbd>Ctrl+Z</kbd></button> <button id="tamam" class="ana">Çizim tamam</button>`;
+    p.querySelectorAll('.kip').forEach(b => b.onclick = () => kipSec(b.dataset.k));
+    p.querySelectorAll('.kabul').forEach(b => b.onclick = () => ata(+b.dataset.v, b.dataset.k, b.dataset.yer));
+    const y = document.getElementById('yaz'); if (y) y.onclick = () => yazilan();
+    const yk = document.getElementById('yok'); if (yk) yk.onclick = () => { ata(null, 'yok', null); };
+    document.getElementById('geri').onclick = () => { al('/geri', {}); hedef = null; oneri = []; };
+    document.getElementById('tamam').onclick = () => { zincir = null; hedef = null; oneri = []; al('/cizim/tamam', {}); };
+    p.querySelectorAll('.tur').forEach(b => b.onclick = () => al('/duvar/tur', {id: secili, cizgi: b.dataset.c}));
+    const ko = document.getElementById('kalok'); if (ko) ko.onclick = () => al('/duvar/tur', {id: secili, cizgi: duvarBul(secili).cizgi, kalinlik_cm: document.getElementById('kal').value});
+    const sl = document.getElementById('sil'); if (sl) sl.onclick = () => { al('/duvar/sil', {id: secili}); secili = null; hedef = null; oneri = []; };
+    p.querySelectorAll('.hd').forEach(b => b.onclick = () => { const w = duvarBul(secili), i = +b.dataset.i;
+      hedefSec(i < 0 ? {P: w.a, Q: w.b, ad: `${w.id} (bütün)`} : {P: w.parcalar[i].P, Q: w.parcalar[i].Q, ad: `${w.id} / ${i+1}. parça`}); });
+  } else if (D.asama === 'denetim' && D.soru) {
     const q = D.soru;
-    const giris = (q.tur === 'okuma' || q.tur === 'boy')
-      ? `<input id="deger" inputmode="decimal" placeholder="cm"> <button id="gonder">Tamam</button>
-         ${q.secenekler.map(s => `<button class="sec" data-v="${e(s)}">${e(s)}</button>`).join('')}
-         <button class="sec" data-v="">Ölçü değil / bilmiyorum</button>`
-      : q.secenekler.map(s => `<button class="sec" data-v="${e(s)}">${s === 'None' ? 'Hiçbiri' : s === 'True' ? 'Dik' : s === 'False' ? 'Eğik' : e(s)}</button>`).join('');
-    p.innerHTML = `<p>${e(q.metin)}</p>${giris}`;
-    p.querySelectorAll('.sec').forEach(x => x.onclick = () => al('/cevap', {id:q.id, cevap:x.dataset.v}));
-    const g = document.getElementById('gonder');
-    if (g) g.onclick = () => al('/cevap', {id:q.id, cevap:document.getElementById('deger').value});
+    let g;
+    if (q.tur === 'aci') g = `<button class="c ana" data-v="true">Dik</button><button class="c" data-v="false">Eğik</button>`;
+    else if (q.tur === 'boy') g = `<input id="deger" inputmode="decimal" placeholder="cm" value="${e(q.secenekler[0])}"> <button id="gonder" class="ana">Tamam</button> <button class="c" data-v="">Bilmiyorum (fotoğraftan oranla)</button>`;
+    else g = q.secenekler.map(s => s === 'kroki' ? `<button class="c" data-v="kroki">Hiçbiri: krokide böyle yazılmış</button>`
+      : `<button class="c" data-v="${e(s[0])}">${e(q.atamalar[s[0]].deger)} → ${e(s[1])}</button>`).join('<br>');
+    p.innerHTML = `<h2>2. Denetim</h2><p>${e(q.metin)}</p><p class="kucuk">Turuncu: sorulan duvar ya da sayılar.</p>${g}`;
+    p.querySelectorAll('.c').forEach(b => b.onclick = () => al('/cevap', {id: q.id, cevap: q.tur === 'aci' ? b.dataset.v === 'true' : b.dataset.v}));
+    const gd = document.getElementById('gonder'); if (gd) gd.onclick = () => al('/cevap', {id: q.id, cevap: document.getElementById('deger').value});
   } else if (D.asama === 'bitti') {
-    b.textContent = '3. Plan';
-    const k = Object.entries(D.sonuc.kapanma || {}).map(([o, v]) => `<li>${e(o)}: ${Math.hypot(v[0], v[1]).toFixed(1)} cm</li>`).join('');
-    p.innerHTML = `<p><img src="/dosya/png" style="width:100%"></p><p>Oda kapanma farkı:</p><ul>${k}</ul>
-      <p><a href="/dosya/dxf">DXF indir</a>${D.sonuc.dwg ? ' · <a href="/dosya/dwg">DWG indir</a>' : ''}</p>`;
+    p.innerHTML = `<h2>3. Plan</h2><p><img src="/dosya/png?${Date.now()}" style="width:100%" alt="plan önizlemesi"></p>
+      <p><a href="/dosya/dwg">DWG indir</a> · <a href="/dosya/dxf">DXF indir</a></p>
+      ${D.notlar.length ? `<h3>KONTROL katmanındaki notlar</h3><ul>${D.notlar.map(n => `<li>${e(n)}</li>`).join('')}</ul>` : '<p>Kontrol notu yok.</p>'}`;
   }
 }
-svg.addEventListener('click', e => {
-  if (!D || D.asama !== 'iskelet') return;
-  if (e.target.tagName === 'line') { al('/iskelet/sil', {id:e.target.dataset.id}); ilk = null; return; }
-  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * D.boyut[0], y = (e.clientY - r.top) / r.height * D.boyut[1];
-  if (!ilk) { ilk = [x, y]; } else { al('/iskelet/ekle', {a:ilk, b:[x, y]}); ilk = null; }
+
+function kipSec(k) { kip = k; zincir = null; ilkTik = null; ciz(); panel(); }
+async function hedefSec(h) { hedef = h; const r = await al('/oneri', {P: h.P, Q: h.Q}); oneri = r ? r.oneri : []; ciz(); panel(); }
+async function ata(v, kaynak, yer) { if (!hedef) return;
+  const r = await al('/ata', {P: hedef.P, Q: hedef.Q, deger: v, kaynak, yer}); if (r) { hedef = null; oneri = []; ciz(); panel(); } }
+function yazilan() { const v = document.getElementById('deger').value; if (v) ata(v, 'yaz', null); }
+
+async function tik(p) {
+  if (!D || D.asama !== 'cizim') return;
+  if (kip === 'duvar') {
+    if (!zincir) {
+      const a1 = [...kat.querySelectorAll('line.a1')].find(l => dikUzaklik(p, l.dataset.a.split(',').map(Number), l.dataset.b.split(',').map(Number)) < D.h * 0.6);
+      if (a1) { const r = await al('/duvar', {a: a1.dataset.a.split(',').map(Number), b: a1.dataset.b.split(',').map(Number), oneri1: true});
+        if (r) sonDuvar(r); return; }
+      zincir = p; ciz(); return;
+    }
+    const r = await al('/duvar', {a: zincir, b: p});
+    if (r) { const w = duvarBul(r.son); zincir = w.b;
+      // uç başka bir duvarla paylaşılıyorsa (oda kapandı ya da var olan duvara bağlandı) zincir biter
+      if (D.duvarlar.filter(x => [x.a, x.b].some(q => yakin(q, w.b) < 1e-6)).length > 1) zincir = null;
+      sonDuvar(r); }
+  } else if (kip === 'sec') {
+    const w = enYakinDuvar(p); secili = w ? w.id : null;
+    if (w) hedefSec({P: w.a, Q: w.b, ad: `${w.id} (bütün)`}); else { hedef = null; oneri = []; ciz(); panel(); }
+  } else if (kip === 'mesafe') {
+    const w = enYakinDuvar(p); if (!w) return;
+    if (!ilkTik) { ilkTik = p; ilkTik.w = w.id; ciz(); return; }
+    const v = prompt('İki duvar arasındaki ölçü (cm):'); const w1 = ilkTik.w; ilkTik = null;
+    if (v) await al('/mesafe', {w1, w2: w.id, deger: v}); else ciz();
+  } else {
+    const w = enYakinDuvar(p); if (!w) return;
+    if (!ilkTik) { ilkTik = p; ilkTik.w = w.id; ciz(); return; }
+    const a = ilkTik; ilkTik = null;
+    await al('/aciklik', {duvar: a.w, a: [a[0], a[1]], b: p, tur: kip});
+  }
+}
+function sonDuvar(r) { const w = duvarBul(r.son); hedef = {P: w.a, Q: w.b, ad: `${w.id} (yeni)`}; oneri = r.oneri || []; ciz(); panel(); }
+
+// yakınlaştırma ve kaydırma
+svg.addEventListener('wheel', ev => { ev.preventDefault(); if (!gorus) return;
+  const p = nokta(ev), s = ev.deltaY > 0 ? 1.2 : 1/1.2;
+  gorus = [p[0] - (p[0]-gorus[0])*s, p[1] - (p[1]-gorus[1])*s, gorus[2]*s, gorus[3]*s]; ciz(); }, {passive: false});
+let surukle = null;
+svg.addEventListener('contextmenu', ev => ev.preventDefault());
+svg.addEventListener('pointerdown', ev => { if (ev.button === 2 || ev.button === 1) { surukle = [ev.clientX, ev.clientY, [...gorus]]; svg.setPointerCapture(ev.pointerId); } });
+svg.addEventListener('pointermove', ev => { if (!surukle) return; const r = svg.getBoundingClientRect();
+  const o = Math.max(surukle[2][2] / r.width, surukle[2][3] / r.height);
+  gorus = [surukle[2][0] - (ev.clientX - surukle[0]) * o, surukle[2][1] - (ev.clientY - surukle[1]) * o, surukle[2][2], surukle[2][3]]; ciz(); });
+svg.addEventListener('pointerup', ev => { if (surukle) { surukle = null; return; } if (ev.button === 0) tik(nokta(ev)); });
+
+document.addEventListener('keydown', ev => {
+  if (!D) return;
+  const girdi = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (ev.key === 'Escape') { zincir = null; ilkTik = null; ciz(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); al('/geri', {}); hedef = null; oneri = []; return; }
+  if (ev.key === 'Enter') { ev.preventDefault();
+    if (girdi && D.asama === 'cizim') return yazilan();
+    if (girdi && D.asama === 'denetim') return document.getElementById('gonder')?.click();
+    const ana = document.querySelector('button.kabul.ana'); if (ana) ana.click(); return; }
+  if (girdi) return;
+  if (/^[0-9]$/.test(ev.key) && document.getElementById('deger')) { document.getElementById('deger').focus(); return; }
+  const k = KIPLER.find(x => x[2].toLowerCase() === ev.key.toLowerCase()); if (k && D.asama === 'cizim') kipSec(k[0]);
 });
 al('/durum');
 </script></body></html>

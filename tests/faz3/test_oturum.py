@@ -1,0 +1,128 @@
+import math
+
+import ezdxf
+import pytest
+
+from mimarlik.faz3.asama2.akis import Yer
+from mimarlik.faz3.iskelet import koyuluk
+from mimarlik.faz3.oturum import Oturum
+from tests.faz3.test_asama1 import _resim
+
+H = 16.0
+
+
+def _oturum(yerler=()):
+    return Oturum(koyuluk(_resim()), H, list(yerler), kroki="t")
+
+
+def _iki_oda(o, ustte=800):
+    """Dış dikdörtgen (tıklamalar 2–3 px kayık) + ara duvar (üst ve alt duvarı böler) + kapı."""
+    zincir = [(102, 98), (898, 103), (902, 597), (99, 602), (101, 101)]
+    for a, b in zip(zincir, zincir[1:]):
+        o.duvar_ekle(a, b)
+    if ustte is not None:
+        o.ata((100, 100), (900, 100), ustte, kaynak="yaz")      # ara duvardan ÖNCE: bölünmeden sonra da geçerli
+    o.duvar_ekle((501, 102), (499, 598))
+    ara = next(w for w in o.isk.duvarlar if abs(w.a[0] - 500) < 5 and abs(w.b[0] - 500) < 5)
+    o.aciklik_ekle(ara.id, (500, 300), (500, 380), "kapi")
+    return ara
+
+
+def test_zincir_kapanir_ve_t_birlesimi_boler():
+    o = _oturum()
+    ara = _iki_oda(o)
+    assert len(o.isk.duvarlar) == 7                                    # 4 dış (üst ve alt ikiye bölündü) + ara
+    uclar = [p for w in o.isk.duvarlar for p in (w.a, w.b)]
+    for p in uclar:                                                    # her uç bir başka uçla tam aynı (düğüm)
+        assert sum(math.dist(p, q) < 1e-6 for q in uclar) >= 2, p
+    assert abs(ara.a[1] - 100) < 3 and abs(ara.b[1] - 600) < 3
+    assert len(o.isk.acikliklar) == 1
+    o.cizim_tamam()
+    assert len(o.isk.odalar) == 2
+
+
+def test_sayi_bolunen_duvarda_toplam_kisit_olur():
+    o = _oturum()
+    _iki_oda(o)
+    k = o.kisitlar()
+    assert len(k) == 1 and len(k[0].hedefler) == 2 and k[0].deger_cm == 800
+
+
+def test_boy_sorusu_sonra_dxf(tmp_path):
+    o = _oturum()
+    _iki_oda(o)
+    o.ata((100, 100), (100, 600), 500, kaynak="yaz")
+    o.cizim_tamam()
+    sorular = []
+    q = o.soru()
+    while q is not None and len(sorular) < 10:
+        sorular.append(q)
+        assert q.tur == "boy"                                          # ara duvarın yeri bilinmiyor
+        o.cevapla(q, 400.0)
+        q = o.soru()
+    assert 1 <= len(sorular) <= 2
+    r = o.bitir(tmp_path, "t")
+    c = o.coz()
+    assert all(math.hypot(*f) <= 2 for f in c.kapanma.values())
+    assert ezdxf.readfile(r["dxf"]).audit().has_errors is False
+
+
+def test_kapanmayan_oda_sorusu_kapatan_degeri_onerir():
+    o = _oturum()
+    _iki_oda(o, ustte=None)
+    o.ata((100, 100), (500, 100), 400, kaynak="kabul", yer="y1")
+    o.ata((500, 100), (900, 100), 400, kaynak="kabul", yer="y2")
+    o.ata((100, 600), (900, 600), 790, kaynak="kabul", yer="y3")      # yanlış: 800 olmalı
+    o.ata((100, 100), (100, 600), 500, kaynak="kabul", yer="y4")
+    o.ata((500, 600), (900, 600), 400, kaynak="kabul", yer="y5")
+    o.cizim_tamam()
+    q = o.soru()
+    while q is not None and q.tur != "kapanma":
+        o.cevapla(q, q.secenekler[0])
+        q = o.soru()
+    assert q is not None and q.tur == "kapanma"
+    sec = next(s for s in q.secenekler if s != "kroki")
+    assert any(abs(s[1] - 800) < 1 or abs(s[1] - 390) < 1 for s in q.secenekler if s != "kroki")
+    o.cevapla(q, sec)
+    assert o.soru() is None
+    assert max(abs(e) for _, e in o.coz().artik) <= 1.0
+
+
+def test_kroki_boyle_cevabi_isaretlenir(tmp_path):
+    o = _oturum()
+    _iki_oda(o, ustte=None)
+    for P, Q, v in [((100, 100), (500, 100), 400), ((500, 100), (900, 100), 400), ((100, 600), (900, 600), 790),
+                    ((100, 100), (100, 600), 500), ((500, 600), (900, 600), 400)]:
+        o.ata(P, Q, v, kaynak="kabul")
+    o.cizim_tamam()
+    q = o.soru()
+    while q is not None:
+        o.cevapla(q, "kroki" if q.tur == "kapanma" else q.secenekler[0])
+        q = o.soru()
+    r = o.bitir(tmp_path, "t")
+    yazilar = " ".join(e.plain_text() if hasattr(e, "plain_text") else e.dxf.text
+                       for e in ezdxf.readfile(r["dxf"]).modelspace().query("TEXT MTEXT"))
+    assert "Tutmayan sayı" in yazilar and "krokide böyle" in yazilar
+
+
+def test_geri_al_ve_oneri_kullanilan_yeri_atlar():
+    o = _oturum([Yer("y1", [480, 30, 520, 56], 0, "800"), Yer("y2", [480, 70, 520, 90], 0, "810")])
+    o.duvar_ekle((100, 100), (900, 100))
+    assert [x.yer_id for x in o.oneriler((100, 100), (900, 100))][:1] == ["y2"]
+    o.ata((100, 100), (900, 100), 810, yer="y2", kaynak="kabul")
+    assert [x.yer_id for x in o.oneriler((100, 100), (900, 100))] == ["y1"]
+    o.duvar_ekle((900, 100), (900, 600))
+    o.geri_al()
+    assert len(o.isk.duvarlar) == 1 and len(o.atamalar) == 1
+    o.geri_al()
+    assert o.atamalar == []
+
+
+def test_kisa_duvar_reddedilir_ve_asama_korunur():
+    o = _oturum()
+    with pytest.raises(ValueError):
+        o.duvar_ekle((100, 100), (103, 101))
+    o.duvar_ekle((100, 100), (900, 100))
+    o.cizim_tamam()
+    with pytest.raises(RuntimeError):
+        o.duvar_ekle((100, 100), (100, 600))
