@@ -1,0 +1,576 @@
+{
+ "florence / karo konumsuz": {
+  "03": {
+   "dogru": 11,
+   "liste": 13,
+   "fazla": 244,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 144,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 11
+  },
+  "04": {
+   "dogru": 20,
+   "liste": 26,
+   "fazla": 275,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 46,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 2
+  },
+  "05": {
+   "dogru": 20,
+   "liste": 30,
+   "fazla": 179,
+   "virgul_kaybi": 2,
+   "egik_cizgi": 33,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 4
+  },
+  "06": {
+   "dogru": 28,
+   "liste": 44,
+   "fazla": 314,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 89,
+   "egik_kurtarilir": 2,
+   "uydurma_okuma": 5
+  },
+  "07": {
+   "dogru": 19,
+   "liste": 34,
+   "fazla": 126,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 19,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 5
+  },
+  "i03": {
+   "dogru": 17,
+   "liste": 32,
+   "fazla": 152,
+   "virgul_kaybi": 12,
+   "egik_cizgi": 94,
+   "egik_kurtarilir": 24,
+   "uydurma_okuma": 1
+  },
+  "i04": {
+   "dogru": 22,
+   "liste": 23,
+   "fazla": 40,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 3,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 1
+  },
+  "i05": {
+   "dogru": 12,
+   "liste": 15,
+   "fazla": 38,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i06": {
+   "dogru": 24,
+   "liste": 42,
+   "fazla": 98,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 5,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 2
+  },
+  "i09": {
+   "dogru": 7,
+   "liste": 9,
+   "fazla": 25,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  }
+ },
+ "florence / karo kümeli": {
+  "03": {
+   "dogru": 6,
+   "liste": 13,
+   "fazla": 12,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 144,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 11
+  },
+  "04": {
+   "dogru": 10,
+   "liste": 26,
+   "fazla": 24,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 46,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 2
+  },
+  "05": {
+   "dogru": 12,
+   "liste": 30,
+   "fazla": 29,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 33,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 4
+  },
+  "06": {
+   "dogru": 17,
+   "liste": 44,
+   "fazla": 31,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 89,
+   "egik_kurtarilir": 2,
+   "uydurma_okuma": 5
+  },
+  "07": {
+   "dogru": 16,
+   "liste": 34,
+   "fazla": 22,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 19,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 5
+  },
+  "i03": {
+   "dogru": 10,
+   "liste": 32,
+   "fazla": 39,
+   "virgul_kaybi": 16,
+   "egik_cizgi": 94,
+   "egik_kurtarilir": 24,
+   "uydurma_okuma": 1
+  },
+  "i04": {
+   "dogru": 20,
+   "liste": 23,
+   "fazla": 10,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 3,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 1
+  },
+  "i05": {
+   "dogru": 11,
+   "liste": 15,
+   "fazla": 16,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i06": {
+   "dogru": 8,
+   "liste": 42,
+   "fazla": 29,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 5,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 2
+  },
+  "i09": {
+   "dogru": 6,
+   "liste": 9,
+   "fazla": 6,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  }
+ },
+ "florence / tam": {
+  "03": {
+   "dogru": 9,
+   "liste": 13,
+   "fazla": 9,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "04": {
+   "dogru": 2,
+   "liste": 26,
+   "fazla": 235,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "05": {
+   "dogru": 3,
+   "liste": 30,
+   "fazla": 22,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 4,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "06": {
+   "dogru": 3,
+   "liste": 44,
+   "fazla": 22,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 3,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "07": {
+   "dogru": 1,
+   "liste": 34,
+   "fazla": 1,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i03": {
+   "dogru": 9,
+   "liste": 32,
+   "fazla": 24,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 1,
+   "egik_kurtarilir": 1,
+   "uydurma_okuma": 0
+  },
+  "i04": {
+   "dogru": 19,
+   "liste": 23,
+   "fazla": 4,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 1,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i05": {
+   "dogru": 10,
+   "liste": 15,
+   "fazla": 16,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i06": {
+   "dogru": 19,
+   "liste": 42,
+   "fazla": 17,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i09": {
+   "dogru": 4,
+   "liste": 9,
+   "fazla": 1,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  }
+ },
+ "glm / karo konumsuz": {
+  "03": {
+   "dogru": 13,
+   "liste": 13,
+   "fazla": 39,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 1,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "04": {
+   "dogru": 23,
+   "liste": 26,
+   "fazla": 55,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 1,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "05": {
+   "dogru": 30,
+   "liste": 30,
+   "fazla": 574,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "06": {
+   "dogru": 34,
+   "liste": 44,
+   "fazla": 182,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 1,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "07": {
+   "dogru": 27,
+   "liste": 34,
+   "fazla": 89,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i03": {
+   "dogru": 19,
+   "liste": 32,
+   "fazla": 323,
+   "virgul_kaybi": 5,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 2
+  },
+  "i04": {
+   "dogru": 22,
+   "liste": 23,
+   "fazla": 11,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i05": {
+   "dogru": 13,
+   "liste": 15,
+   "fazla": 11,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 1
+  },
+  "i06": {
+   "dogru": 23,
+   "liste": 42,
+   "fazla": 282,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i09": {
+   "dogru": 8,
+   "liste": 9,
+   "fazla": 6,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  }
+ },
+ "glm / tam": {
+  "03": {
+   "dogru": 7,
+   "liste": 13,
+   "fazla": 2,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "04": {
+   "dogru": 7,
+   "liste": 26,
+   "fazla": 5,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "05": {
+   "dogru": 21,
+   "liste": 30,
+   "fazla": 6,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "06": {
+   "dogru": 18,
+   "liste": 44,
+   "fazla": 229,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "07": {
+   "dogru": 12,
+   "liste": 34,
+   "fazla": 10,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i03": {
+   "dogru": 7,
+   "liste": 32,
+   "fazla": 19,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 1
+  },
+  "i04": {
+   "dogru": 20,
+   "liste": 23,
+   "fazla": 0,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i05": {
+   "dogru": 7,
+   "liste": 15,
+   "fazla": 6,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i06": {
+   "dogru": 14,
+   "liste": 42,
+   "fazla": 16,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i09": {
+   "dogru": 5,
+   "liste": 9,
+   "fazla": 3,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  }
+ },
+ "paddle / karo konumsuz": {
+  "03": {
+   "dogru": 13,
+   "liste": 13,
+   "fazla": 1237,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 5
+  }
+ },
+ "paddle / karo kümeli": {
+  "03": {
+   "dogru": 2,
+   "liste": 13,
+   "fazla": 1,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 5
+  }
+ },
+ "paddle / tam": {
+  "03": {
+   "dogru": 5,
+   "liste": 13,
+   "fazla": 4,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "04": {
+   "dogru": 5,
+   "liste": 26,
+   "fazla": 250,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 1
+  },
+  "05": {
+   "dogru": 3,
+   "liste": 30,
+   "fazla": 3,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "06": {
+   "dogru": 9,
+   "liste": 44,
+   "fazla": 240,
+   "virgul_kaybi": 3,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "07": {
+   "dogru": 10,
+   "liste": 34,
+   "fazla": 17,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i03": {
+   "dogru": 2,
+   "liste": 32,
+   "fazla": 36,
+   "virgul_kaybi": 15,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i04": {
+   "dogru": 15,
+   "liste": 23,
+   "fazla": 2,
+   "virgul_kaybi": 1,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i05": {
+   "dogru": 14,
+   "liste": 15,
+   "fazla": 7,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i06": {
+   "dogru": 15,
+   "liste": 42,
+   "fazla": 22,
+   "virgul_kaybi": 0,
+   "egik_cizgi": 3,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  },
+  "i09": {
+   "dogru": 1,
+   "liste": 9,
+   "fazla": 2,
+   "virgul_kaybi": 2,
+   "egik_cizgi": 0,
+   "egik_kurtarilir": 0,
+   "uydurma_okuma": 0
+  }
+ }
+}

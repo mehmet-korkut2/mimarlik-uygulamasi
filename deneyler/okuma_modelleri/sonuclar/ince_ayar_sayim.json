@@ -1,0 +1,75 @@
+{
+ "kayit_etiket": 384,
+ "fiziksel_yer": 163,
+ "kroki": {
+  "02": {
+   "güçlü": 5,
+   "zayıf": 7,
+   "çelişkili": 1
+  },
+  "04": {
+   "güçlü": 14,
+   "çelişkili": 7,
+   "orta": 3,
+   "zayıf": 4
+  },
+  "03": {
+   "güçlü": 2,
+   "çelişkili": 6,
+   "zayıf": 4
+  },
+  "05": {
+   "güçlü": 12,
+   "çelişkili": 7,
+   "orta": 5,
+   "zayıf": 8
+  },
+  "06": {
+   "güçlü": 9,
+   "çelişkili": 14,
+   "orta": 17,
+   "zayıf": 4
+  },
+  "07": {
+   "güçlü": 10,
+   "çelişkili": 8,
+   "orta": 4,
+   "zayıf": 12
+  }
+ },
+ "kutusuz": {
+  "02": 2,
+  "03": 10,
+  "04": 5,
+  "05": 10,
+  "06": 24,
+  "07": 18
+ },
+ "internet": {
+  "i03": {
+   "zayıf (Florence ∩ liste)": 6,
+   "kutusuz": 26,
+   "liste": 32
+  },
+  "i04": {
+   "zayıf (Florence ∩ liste)": 20,
+   "kutusuz": 3,
+   "liste": 23
+  },
+  "i05": {
+   "zayıf (Florence ∩ liste)": 11,
+   "kutusuz": 4,
+   "liste": 15
+  },
+  "i06": {
+   "zayıf (Florence ∩ liste)": 4,
+   "kutusuz": 38,
+   "liste": 42
+  },
+  "i09": {
+   "zayıf (Florence ∩ liste)": 6,
+   "kutusuz": 3,
+   "liste": 9
+  }
+ }
+}
