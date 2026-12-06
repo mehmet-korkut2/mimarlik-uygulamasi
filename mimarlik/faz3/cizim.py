@@ -40,12 +40,95 @@ def _ic_normal(isk, c, w_id):
     return n
 
 
+def _kesisim(p, d, q, e):
+    """p + s·d ile q + u·e doğrularının kesişimi; paralelse None."""
+    cr = d[0] * e[1] - d[1] * e[0]
+    if abs(cr) < math.sin(math.radians(5)):
+        return None
+    s = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / cr
+    return (p[0] + s * d[0], p[1] + s * d[1])
+
+
+def _koseler(isk, c, kalinlik, normaller) -> dict:
+    """Kalın duvar yüzlerinin düğümlerdeki uç noktaları (köşe birleştirme).
+
+    Her düğümde, oradan çıkan duvar ışınları açıya göre sıralanır; ardışık iki ışının arasındaki bölgeyi sınırlayan
+    yüzler (ışın i'nin solu, ışın i+1'in sağı) kesiştirilir: L, T ve X köşeleri boşluksuz ve taşmasız birleşir.
+    Tek ışınlı düğüm (açık uç) ya da paralel yüzler: düz uç (düğümden yarım kalınlık). Çizgisiz (yok) duvar ışın
+    değildir. → {(düğüm, duvar, yüz işareti σ, ışın yönü ±1): nokta}
+    """
+    isinlar = {}
+    for w in isk.duvarlar:
+        if w.cizgi == "yok" or w.id not in c.dugum:
+            continue
+        s = c.dugum[w.id]
+        a, b = _p(c, s[0]), _p(c, s[-1])
+        L = math.dist(a, b)
+        if L < 0.01:
+            continue
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+        for i, j in enumerate(s):
+            for yon in ((1,) if i == 0 else (-1,) if i == len(s) - 1 else (1, -1)):
+                isinlar.setdefault(j, []).append((w.id, yon, (u[0] * yon, u[1] * yon)))
+    out = {}
+    for j, rs in isinlar.items():
+        if len({r[0] for r in rs}) < 2:
+            continue
+        N = _p(c, j)
+        rs = sorted(rs, key=lambda r: math.atan2(r[2][1], r[2][0]))
+        for k in range(len(rs)):
+            (w1, y1, d1), (w2, y2, d2) = rs[k], rs[(k + 1) % len(rs)]
+            h1, h2 = kalinlik.get(w1, 0.0) / 2, kalinlik.get(w2, 0.0) / 2
+            sol1 = (-d1[1], d1[0])                      # ışın 1'in solu (saat yönü tersi)
+            sag2 = (d2[1], -d2[0])                      # ışın 2'nin sağı
+            p1 = (N[0] + sol1[0] * h1, N[1] + sol1[1] * h1)
+            p2 = (N[0] + sag2[0] * h2, N[1] + sag2[1] * h2)
+            x = _kesisim(p1, d1, p2, d2)
+            if x is not None and math.dist(x, N) > 5 * max(h1, h2, 1.0):
+                x = None                                # çok dar açı: düz uç
+            n1, n2 = normaller[w1], normaller[w2]
+            s1 = 1 if sol1[0] * n1[0] + sol1[1] * n1[1] > 0 else -1
+            s2 = 1 if sag2[0] * n2[0] + sag2[1] * n2[1] > 0 else -1
+            out[(j, w1, s1, y1)] = x if x is not None else p1
+            out[(j, w2, s2, y2)] = x if x is not None else p2
+    return out
+
+
+def _duvar_yuzleri(isk, c, kalinlik, par, normaller) -> list[tuple]:
+    """Kalın duvarların iki yüzü (köşeler birleşik) + açık uçta ve açıklık kenarında kapak (söve) çizgisi."""
+    kose = _koseler(isk, c, kalinlik, normaller)
+    out = []
+    for w in isk.duvarlar:
+        t = kalinlik.get(w.id, 0.0)
+        if w.cizgi == "yok" or t <= 0:
+            continue
+        n = normaller[w.id]
+        for j0, j1, tur in par[w.id]:
+            if tur != "duvar":
+                continue
+            a, b = _p(c, j0), _p(c, j1)
+            if math.dist(a, b) < 0.01:
+                continue
+            uc = {}
+            for j, p, yon in ((j0, a, 1), (j1, b, -1)):
+                for s in (1, -1):
+                    uc[(j, s)] = kose.get((j, w.id, s, yon), (p[0] + s * t / 2 * n[0], p[1] + s * t / 2 * n[1]))
+            for s in (1, -1):
+                out.append((*uc[(j0, s)], *uc[(j1, s)]))
+            for j in (j0, j1):                          # köşe yoksa (açık uç / açıklık kenarı) kapak
+                if (j, w.id, 1, 1) not in kose and (j, w.id, 1, -1) not in kose:
+                    out.append((*uc[(j, 1)], *uc[(j, -1)]))
+    return out
+
+
 def ciz(isk: Iskelet, c: Cozum, kalinlik: dict[str, float], klasor: Path, ad: str,
         notlar: list[str] = ()) -> dict:
     klasor = Path(klasor)
     doc = dx.yeni_cizim("cm")
     par = parcalar(isk)
     cizgiler = {st.KATMAN_DUVAR: [], st.KATMAN_PENCERE: [], st.KATMAN_KAPI: []}
+    normaller = {w.id: _ic_normal(isk, c, w.id) for w in isk.duvarlar if w.cizgi != "yok" and w.id in c.dugum}
+    cizgiler[st.KATMAN_DUVAR] += _duvar_yuzleri(isk, c, kalinlik, par, normaller)
     for w in isk.duvarlar:
         if w.cizgi == "yok":
             continue
@@ -56,11 +139,7 @@ def ciz(isk: Iskelet, c: Cozum, kalinlik: dict[str, float], klasor: Path, ad: st
             if math.dist(a, b) < 0.01:
                 continue
             if tur == "duvar":
-                if t > 0:
-                    for s in (t / 2, -t / 2):
-                        cizgiler[st.KATMAN_DUVAR].append((a[0] + s * n[0], a[1] + s * n[1],
-                                                          b[0] + s * n[0], b[1] + s * n[1]))
-                else:
+                if t <= 0:                              # kalın duvarlar _duvar_yuzleri'nde
                     cizgiler[st.KATMAN_DUVAR].append((*a, *b))
             elif tur == "pencere":
                 for s in (t / 4 or 2.0, -(t / 4 or 2.0)):
