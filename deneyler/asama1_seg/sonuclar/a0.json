@@ -1,0 +1,407 @@
+{
+ "01": {
+  "dogru_duvar": 8,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 6,
+    "ince_ele": 4,
+    "cift": 3,
+    "grafik": 3
+   },
+   "cizgi": {
+    "birlestirme": 66,
+    "ince_ele": 12,
+    "cift": 11
+   },
+   "f1": 0.444,
+   "kesinlik": 0.4,
+   "duyarlilik": 0.5,
+   "oda": "0/1",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 6,
+    "cift": 5,
+    "ince_ele": 0,
+    "grafik": 0
+   },
+   "cizgi": {
+    "birlestirme": 66,
+    "cift": 61,
+    "ince_ele": 2
+   },
+   "f1": 0.2,
+   "kesinlik": 0.5,
+   "duyarlilik": 0.125,
+   "oda": "0/1",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "02": {
+  "dogru_duvar": 12,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 9,
+    "ince_ele": 6,
+    "cift": 6,
+    "grafik": 6
+   },
+   "cizgi": {
+    "birlestirme": 55,
+    "ince_ele": 16,
+    "cift": 15
+   },
+   "f1": 0.357,
+   "kesinlik": 0.312,
+   "duyarlilik": 0.417,
+   "oda": "0/1",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 9,
+    "cift": 9,
+    "ince_ele": 6,
+    "grafik": 6
+   },
+   "cizgi": {
+    "birlestirme": 55,
+    "cift": 54,
+    "ince_ele": 15
+   },
+   "f1": 0.357,
+   "kesinlik": 0.312,
+   "duyarlilik": 0.417,
+   "oda": "0/1",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "03": {
+  "dogru_duvar": 14,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 11,
+    "ince_ele": 8,
+    "cift": 8,
+    "grafik": 8
+   },
+   "cizgi": {
+    "birlestirme": 202,
+    "ince_ele": 46,
+    "cift": 40
+   },
+   "f1": 0.25,
+   "kesinlik": 0.167,
+   "duyarlilik": 0.5,
+   "oda": "0/1",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 11,
+    "cift": 8,
+    "ince_ele": 6,
+    "grafik": 6
+   },
+   "cizgi": {
+    "birlestirme": 202,
+    "cift": 178,
+    "ince_ele": 35
+   },
+   "f1": 0.197,
+   "kesinlik": 0.128,
+   "duyarlilik": 0.429,
+   "oda": "0/1",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "04": {
+  "dogru_duvar": 10,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 9,
+    "ince_ele": 0,
+    "cift": 0,
+    "grafik": 0
+   },
+   "cizgi": {
+    "birlestirme": 92,
+    "ince_ele": 17,
+    "cift": 14
+   },
+   "f1": 0.148,
+   "kesinlik": 0.118,
+   "duyarlilik": 0.2,
+   "oda": "0/3",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 9,
+    "cift": 9,
+    "ince_ele": 1,
+    "grafik": 1
+   },
+   "cizgi": {
+    "birlestirme": 92,
+    "cift": 65,
+    "ince_ele": 8
+   },
+   "f1": 0.0,
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "oda": "0/3",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "05": {
+  "dogru_duvar": 17,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 16,
+    "ince_ele": 6,
+    "cift": 4,
+    "grafik": 5
+   },
+   "cizgi": {
+    "birlestirme": 116,
+    "ince_ele": 27,
+    "cift": 22
+   },
+   "f1": 0.286,
+   "kesinlik": 0.24,
+   "duyarlilik": 0.353,
+   "oda": "0/3",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 16,
+    "cift": 11,
+    "ince_ele": 2,
+    "grafik": 2
+   },
+   "cizgi": {
+    "birlestirme": 116,
+    "cift": 90,
+    "ince_ele": 13
+   },
+   "f1": 0.25,
+   "kesinlik": 0.267,
+   "duyarlilik": 0.235,
+   "oda": "0/3",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "06": {
+  "dogru_duvar": 17,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 10,
+    "ince_ele": 5,
+    "cift": 4,
+    "grafik": 5
+   },
+   "cizgi": {
+    "birlestirme": 169,
+    "ince_ele": 44,
+    "cift": 37
+   },
+   "f1": 0.185,
+   "kesinlik": 0.135,
+   "duyarlilik": 0.294,
+   "oda": "0/4",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 10,
+    "cift": 9,
+    "ince_ele": 2,
+    "grafik": 2
+   },
+   "cizgi": {
+    "birlestirme": 169,
+    "cift": 129,
+    "ince_ele": 25
+   },
+   "f1": 0.167,
+   "kesinlik": 0.129,
+   "duyarlilik": 0.235,
+   "oda": "0/4",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "i03": {
+  "dogru_duvar": 10,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 10,
+    "ince_ele": 1,
+    "cift": 1,
+    "grafik": 1
+   },
+   "cizgi": {
+    "birlestirme": 70,
+    "ince_ele": 10,
+    "cift": 8
+   },
+   "f1": 0.111,
+   "kesinlik": 0.125,
+   "duyarlilik": 0.1,
+   "oda": "0/5",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 10,
+    "cift": 10,
+    "ince_ele": 4,
+    "grafik": 4
+   },
+   "cizgi": {
+    "birlestirme": 70,
+    "cift": 51,
+    "ince_ele": 10
+   },
+   "f1": 0.381,
+   "kesinlik": 0.364,
+   "duyarlilik": 0.4,
+   "oda": "0/5",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "i04": {
+  "dogru_duvar": 13,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 13,
+    "ince_ele": 13,
+    "cift": 11,
+    "grafik": 12
+   },
+   "cizgi": {
+    "birlestirme": 98,
+    "ince_ele": 36,
+    "cift": 29
+   },
+   "f1": 0.296,
+   "kesinlik": 0.195,
+   "duyarlilik": 0.615,
+   "oda": "2/6",
+   "oda_duyarlilik": 0.333
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 13,
+    "cift": 9,
+    "ince_ele": 0,
+    "grafik": 0
+   },
+   "cizgi": {
+    "birlestirme": 98,
+    "cift": 72,
+    "ince_ele": 16
+   },
+   "f1": 0.069,
+   "kesinlik": 0.062,
+   "duyarlilik": 0.077,
+   "oda": "0/6",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "i05": {
+  "dogru_duvar": 34,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 25,
+    "ince_ele": 13,
+    "cift": 14,
+    "grafik": 14
+   },
+   "cizgi": {
+    "birlestirme": 136,
+    "ince_ele": 48,
+    "cift": 42
+   },
+   "f1": 0.225,
+   "kesinlik": 0.196,
+   "duyarlilik": 0.265,
+   "oda": "0/12",
+   "oda_duyarlilik": 0.0
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 25,
+    "cift": 25,
+    "ince_ele": 3,
+    "grafik": 3
+   },
+   "cizgi": {
+    "birlestirme": 136,
+    "cift": 98,
+    "ince_ele": 21
+   },
+   "f1": 0.214,
+   "kesinlik": 0.273,
+   "duyarlilik": 0.176,
+   "oda": "0/12",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "07": {
+  "dogru_duvar": 35,
+  "v1": {
+   "kapsanan": {
+    "birlestirme": 24,
+    "ince_ele": 14,
+    "cift": 14,
+    "grafik": 14
+   },
+   "cizgi": {
+    "birlestirme": 113,
+    "ince_ele": 52,
+    "cift": 46
+   },
+   "f1": 0.297,
+   "kesinlik": 0.227,
+   "duyarlilik": 0.429,
+   "oda": "1/3",
+   "oda_duyarlilik": 0.333
+  },
+  "a0": {
+   "kapsanan": {
+    "birlestirme": 24,
+    "cift": 20,
+    "ince_ele": 2,
+    "grafik": 2
+   },
+   "cizgi": {
+    "birlestirme": 113,
+    "cift": 94,
+    "ince_ele": 10
+   },
+   "f1": 0.178,
+   "kesinlik": 0.4,
+   "duyarlilik": 0.114,
+   "oda": "0/3",
+   "oda_duyarlilik": 0.0
+  }
+ },
+ "_ozet": {
+  "ortalama_f1": {
+   "v1": 0.256,
+   "a0": 0.204
+  },
+  "kapsanan_grafik_toplam": {
+   "v1": 54,
+   "a0": 24
+  },
+  "dogru_toplam": 135,
+  "oda_duyarlilik": {
+   "v1": 0.037,
+   "a0": 0.0
+  }
+ }
+}
