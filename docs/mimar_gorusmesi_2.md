@@ -222,3 +222,16 @@ alışkanlığı ne anlama gelir" diye yorumunuzu soruyoruz. Cevap iskeleti değ
 23. **i05, kapılar (K2, K4, K5, K8, K9, K10, CH3T):** Douche 1–3 ve Chambre 3 kapılarının yeri, salondan terasa çıkış
     (kıvrık çizgi), ön terastan mutfağa geçiş.
 24. **07, A1 / A2 (D1-1 ile birlikte):** Saunanın ve WC'nin kapısı yayların gösterdiği yerde mi?
+
+### D4. Varsayılan duvar kalınlıkları (Faz 3)
+25. **Kalınlık yazılmamışsa:** Program şu an dış duvarı **25 cm**, iç duvarı (odalar arası dahil) **10 cm** varsayıyor
+    ve planda "varsayım" diye işaretliyor (A-2 ile aynı konu, Faz 3 çizimi için). Bu değerler sizin rölevelerinizde
+    uygun mu? Taralı / çift çizgili çizilen duvar ile tek çizgili duvar arasında kalınlık farkı varsaymalı mıyız?
+
+### D5. 05 ve 06: hangi sayı hangi duvarın? (Faz 3 doğru ölçü taslağı)
+26. **05 ve 06'nın ölçü bağlamaları:** Programın sonucunu ölçmek için her sayının hangi duvara ait olduğunu yorumla
+    yazdık (`deneyler/faz3_prototip/dogru_olcu/sorular_olcu.md`: yazılmamış ya da şüpheli değerler ve notlu
+    bağlamalar). Görüşmede 05 ve 06'nın fotoğrafı üzerinde birlikte bakmak: özellikle 05'te 216 / 200 / 226,5 /
+    303 / 363 (iki duvar arası mesafe mi?) ve 235 ≠ 41,5 + 105,5 + 83; 06'da 435 ile 422 (aynı duvarın iki yüzü
+    mü?), 483 ve 167.
+

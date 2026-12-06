@@ -320,3 +320,18 @@ her aşamanın ayrı ölçümü.
   - Yöntemde dondurmadan sonra değişiklik yok: varsa sebebiyle.
 - [ ] **Step 5:** commit; main'e birleştirme kullanıcı kararı.
 - **Kullanıcının deneyeceği:** raporu okumak; mimarla saklı testin DWG'sine bakmak.
+
+---
+
+## İlerleme (ledger; yeni oturum buradan devam eder)
+
+Kullanıcı (2026-12-06): Görev 1–8 durmadan; **Görev 9'dan önce DUR**. Onay gereken yerde en makul seçim + "kullanıcı
+onayı bekliyor". Görev 4 ve 8'den sonra taze alt ajanla inceleme. Takılırsa (2 deneme) not al, sonrakine geç.
+mimar_evi: fotoğraf yok (2026-12-06); gelince okuma v3 verisi çıktısına bakmadan hazırlanır.
+
+- Hazırlık: tasarıma B planı + "zayıf" eşiği; görüşme D4 (kalınlık) eklendi.
+- Görev 1: complete. `dogru_olcu/o<kod>.py` (10), `sorular_olcu.md`, görüşme D5, dondurma.json `olcu_dosyalari`,
+  testler 24/24. Ruling: geometri orta çizgide, iç ölçü = orta − uç komşu yarım kalınlıklar; kalınlık yazılı → o,
+  çift → varsayım, tek → 0 — oran yorumu sade — yanlışsa çözücüde kalınlık düzeltmesi değişir. Ruling: B değerleri
+  boy hatası ölçümüne girmez (ölçeksiz oran tahmini) — yanlışsa ölçülen duvar azalır. Ruling: açıklık parçası yalnız
+  genişlik yazılıysa — test gevşetildi.

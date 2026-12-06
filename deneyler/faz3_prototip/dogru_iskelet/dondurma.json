@@ -24,5 +24,18 @@
   "i05_taslak.json": "29cdc99bb47944637885518c30d8789b4fddb5aab5a4e8a72c3b3f1f78b7261a"
  },
  "degisiklikler": [],
- "ozet": "sha256, satır sonu \n'e çevrilerek (Windows CRLF dönüşümünden etkilenmesin)"
+ "ozet": "sha256, satır sonu \n'e çevrilerek (Windows CRLF dönüşümünden etkilenmesin)",
+ "olcu_dosyalari": {
+  "o01.py": "1dee1416790fee86a8dd2525dd2151173570fee347eb08689d4d3328fda806ae",
+  "o02.py": "6b47e45dcdecc2d0afded5612ca874a3e24f92c8479a5a857d939b9aeda3d779",
+  "o03.py": "76442889755ec6d82685d28d3df67756026cc45decd2249b03585e2839d5c5ba",
+  "o04.py": "372e93458efbe3109300f57cfe256baf54b899b33f239d4387cddc1cd7c54719",
+  "o05.py": "712b4281dbdc2da0aff0c9cb2b4ac6a93c73729aaa55b993a444a6a284786a50",
+  "o06.py": "f797cfbe42dbff5f6909a1a64be732a3d1bc05a3424384cf745c115c3676845c",
+  "o07.py": "fbfb7853985eaa7bf79ba0b0c536a31c2531dab3145499ef0079e192d2e3a70d",
+  "oi03.py": "af5056259e7a087cad211a4363e381142dd19aec435b0bb99346181a86312514",
+  "oi04.py": "dae088d8b44c1ac297a53ea623607e149ff0bdacc339bc741355f791c08e4576",
+  "oi05.py": "b86d66f840807882161945183b4e5e84645138d08df366ec2c10fb93b6967c57"
+ },
+ "olcu_durum": "kullanıcı onayı bekliyor (2026-12-06; kullanıcı durmadan devam etmeyi istedi, en makul seçimle donduruldu)"
 }

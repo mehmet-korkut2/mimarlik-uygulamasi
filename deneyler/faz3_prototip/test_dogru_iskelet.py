@@ -29,3 +29,10 @@ def test_butun_krokiler_var_ve_tutarli():
         for r in d["odalar"]:
             assert set(r["duvarlar"]) <= ids and len(r["duvarlar"]) >= 3, f"{kod}: {r['ad']}"
     assert json.loads((D / "07.json").read_text(encoding="utf-8")).get("basari_olcutune_girmez") is True
+
+
+def test_dogru_olculer_degismedi():
+    don = json.loads((D / "dondurma.json").read_text(encoding="utf-8"))
+    o = D.parent / "dogru_olcu"
+    for ad, oz in don["olcu_dosyalari"].items():
+        assert _ozet(o / ad) == oz, f"dogru_olcu/{ad} değişmiş: dondurma.json + sebep"

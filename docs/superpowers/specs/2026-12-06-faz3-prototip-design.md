@@ -1,6 +1,6 @@
 # Faz 3 prototip: fotoğraftan çok odalı DWG (iki aşama): tasarım
 
-Tarih: 2026-12-06 · Dal: `faz3-prototip` (main'den; `olcum-v2` ve ölçüm ekranı değişmez) · Durum: **onay bekliyor**
+Tarih: 2026-12-06 · Dal: `faz3-prototip` (main'den; `olcum-v2` ve ölçüm ekranı değişmez) · Durum: **onaylandı (2026-12-06)**
 
 ## 1. Amaç ve neden (kullanıcı)
 
@@ -161,6 +161,15 @@ Diğer bulgular (plana girdi):
 - **Oda eşleşmesi:** IoU ≥ 0,5.
 - **Boy "aynı":** ≤ 2 cm.
 - **Mimar onayı:** ayrıca, DWG ile.
+
+**Aşama 1 B planı (kullanıcı, 2026-12-06).** Aşama 1 "zayıf" çıkarsa iskelet soru ekranında gösterilir: kullanıcı
+duvar ekler / siler, kapıyı düzeltir, odaları onaylar; her ekleme / silme / onay bir düzeltme sayılır (ölçümde
+kâhin yapar). **"Zayıf" eşiği (Görev 6'dan önce yazıldı, değişmez):** başarı kümesinde (01–06, i03–i05; 07 hariç)
+- ortalama duvar F1 < 0,80, **ya da**
+- ortalama oda duyarlılığı (IoU ≥ 0,5) < 0,70, **ya da**
+- en az üç krokide oda duyarlılığı < 0,50.
+Görev 7'den sonra Claude bu eşiğe göre karar verir ve gerekçesini rapora yazar; B planı seçilirse Görev 8 iskelet
+düzeltme adımını içerir.
 
 ## 8. Kod yerleşimi (benim kararım)
 
