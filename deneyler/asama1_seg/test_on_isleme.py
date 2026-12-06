@@ -60,3 +60,33 @@ def test_duzensiz_uzun_cizgiler_kagit_sayilmaz():
     from deneyler.asama1_seg.on_isleme import adaptif
     m = adaptif(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), H_KAR)
     assert kagit_aileleri(m, H_KAR) == []
+
+
+def test_sayi_kutusu_yalniz_icindeki_bilesenleri_siler():
+    """Kutunun içine tamamen düşen rakam silinir; kutu sınırını kesen duvar kalır (alternatif a)."""
+    img = np.full((600, 600, 3), 245, np.uint8)
+    cv2.line(img, (100, 300), (500, 300), (150, 60, 20), 4)                 # duvar, kutuyu kesiyor
+    cv2.putText(img, "45", (260, 285), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (150, 60, 20), 2)   # duvarın üstünde rakam
+    kutu = [250, 255, 310, 310]                                             # rakamı ve duvarın bir parçasını kapsar
+    r = on_isle(img, H_KAR, [kutu])
+    m = r["maske"]
+    assert m[296:305, 255:305].mean() > 0.3                                 # duvar parçası korundu
+    assert m[262:285, 262:300].mean() < 0.05                                # rakam silindi
+
+
+def test_kagit_disi_masa_dokusu_silinir_kagittaki_duvar_kalir():
+    rng = np.random.default_rng(0)
+    img = np.full((900, 900, 3), (40, 70, 110), np.uint8)                   # koyu masa
+    for x in range(0, 900, 14):                                             # düzenli ahşap damarı (kenardan kenara)
+        cv2.line(img, (x, 0), (x + 40, 899), (25, 45, 80), 3)
+    img = np.clip(img.astype(int) + rng.integers(-15, 15, img.shape), 0, 255).astype(np.uint8)
+    cv2.rectangle(img, (150, 150), (750, 750), (235, 240, 245), -1)         # kâğıt
+    duvarlar = [((250, 250), (650, 250)), ((650, 250), (650, 650)), ((650, 650), (250, 650)), ((250, 650), (250, 250))]
+    for a, b in duvarlar:
+        cv2.line(img, a, b, (30, 30, 30), 4)
+    r = on_isle(img, H_KAR)
+    m = r["maske"]
+    assert _korunan(m, duvarlar) >= 0.95
+    assert m[:120, :].mean() < 0.01 and m[:, 780:].mean() < 0.01           # masa dokusu silindi
+    assert r["bilgi"]["kagit_bolgesi"].startswith("uygulandı")
+    assert r["bilgi"]["kagit_aileleri"] == []                               # ahşap damarı kâğıt çizgisi sayılmadı

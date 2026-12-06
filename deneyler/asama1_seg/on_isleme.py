@@ -14,6 +14,12 @@ Adımlar ve eşikler:
    %98'inden küçükse VE bütün köşeler kenardan ≥ %1 içerideyse uygulanır (kâğıt kadrajı doldurmuyorsa ya da iki
    sayfa / masa kenarı varsa güvenilmez → uygulanmaz). Gerekçe: yanlış dörtgen bütün planı bozar; kaçırılan düzeltme
    yalnız eğimi bırakır.
+2b. kâğıt bölgesi (A1 düzeltmesi, 2026-12-07): gri görüntü büyük Gauss ile bulanıklaştırılır (σ = 0,01 · büyük kenar:
+    mürekkep çizgileri ve yazı kaybolur, kâğıt / masa kalır), Otsu ile parlak bölge, en büyük bağlantılı bileşen, dışbükey
+    kabuk; kenar çizgisi için 0,5 h içe aşındırma. Yalnız kabuk alanı görüntünün %20–%98'iyse uygulanır (daha küçükse
+    kâğıt bulunamadı, daha büyükse kâğıt kadrajı dolduruyor → maske yok). Mürekkep maskesi (6) bu bölgeyle kesilir;
+    kâğıt çizgisi ailesi (8) ve eğim (3) yalnız bu bölgede aranır. Gerekçe: ilk A1'de adaptif eşik masa / kumaş dokusunu mürekkep
+    yaptı ve bir krokide ahşap damarı "kâğıt çizgisi ailesi" sanıldı.
 3. eğim: uzun mürekkep çizgilerinin (Hough, uzunluk ≥ 0,1 · büyük kenar) açılarının 90°'lik moda (0,5° kova) göre
    baskın ekseni; |sapma| 0,5°–10° ise döndürülür (< 0,5° gereksiz, > 10° çizim gerçekten eğik ya da yanlış tespit).
 4. gri + aydınlık düzeltme: gri / kapanış(gri, k) · 255, k = tek(max(15, 0,015 · büyük kenar)) (mevcut `koyuluk` ile
@@ -33,8 +39,11 @@ Adımlar ve eşikler:
 9. noktalı kâğıt: en büyük kenarı ≤ 0,2 h olan bileşenler ≥ 200 tane VE en yakın komşu uzaklıklarının değişim
    katsayısı ≤ 0,3 ise (düzenli ızgara) bu bileşenler silinir. Ayrıca her krokide en büyük kenarı ≤ 0,1 h olan
    bileşenler (leke) silinir.
-10. sayı kutuları: okuma v3 kutuları (± 0,3 h, v1'deki gibi) maskeden silinir. Kutuların yanındaki ölçü çizgileri
-    SİLİNMEZ (duvar yüzüne yapışık olabilir; birinci öncelik); modele bırakılır.
+10. sayı kutuları (A1 düzeltmesi, 2026-12-07, alternatif a): okuma v3 kutusu (± 0,3 h) içine TAMAMEN düşen
+    bağlantılı bileşenler (8 komşuluk) silinir; kutu sınırını kesen her bileşen (duvar, ölçü çizgisi, duvara yapışık
+    rakam) kalır. Gerekçe: ilk A1 ölçümünde kutunun tamamını silmek 5/9 krokide gerçek duvarı sildi (korunma 0,05–0,09
+    düştü); birinci öncelik duvar. Bedel: duvara değen rakamlar maskede kalır (modele bırakılır). Kutuların yanındaki
+    ölçü çizgileri SİLİNMEZ.
 11. kopuk çizgi birleştirme: kapanış, elips çekirdek tek(max(3, 0,15 h)) (çift duvarın yüzleri ≥ 0,4 h ayrık:
     birleşmez; kalem kopukluğu birleşir).
 """
@@ -98,6 +107,28 @@ def perspektif(bgr):
     kaynak = np.array([en[np.argmin(s)], en[np.argmin(d)], en[np.argmax(s)], en[np.argmax(d)]], np.float32)
     hedef = np.array([[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]], np.float32)
     return cv2.getPerspectiveTransform(kaynak, hedef), f"uygulandı (alan %{alan * 100:.0f})"
+
+
+def kagit_bolgesi(bgr, h):
+    """→ (bölge maskesi | None, açıklama)."""
+    H, W = bgr.shape[:2]
+    g = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    b = cv2.GaussianBlur(g, (0, 0), 0.01 * max(H, W))
+    _, parlak = cv2.threshold(b, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    n, et, st, _ = cv2.connectedComponentsWithStats(parlak, 8)
+    if n < 2:
+        return None, "kâğıt bulunamadı"
+    i = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    cs, _ = cv2.findContours((et == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    kabuk = cv2.convexHull(np.vstack(cs))
+    m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [kabuk], 1)
+    oran = m.mean()
+    if not (0.2 <= oran <= 0.98):
+        return None, f"uygulanmadı (alan %{oran * 100:.0f})"
+    e = _tek(max(3, h))
+    m = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (e, e)))
+    return m > 0, f"uygulandı (alan %{oran * 100:.0f})"
 
 
 def egim(maske_kaba, h):
@@ -235,7 +266,9 @@ def on_isle(bgr_orijinal, h, kutular=(), kaydet: Path | None = None) -> dict:
     g0 = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
     duz0 = cv2.divide(g0, cv2.morphologyEx(g0, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk, kk))),
                       scale=255)
-    aci = egim(adaptif(duz0, h), h)
+    bolge0, _ = kagit_bolgesi(bgr, h)                       # eğim yalnız kâğıt içinden (masa damarı sayılmasın)
+    kaba = adaptif(duz0, h)
+    aci = egim(kaba & bolge0 if bolge0 is not None else kaba, h)
     bilgi["egim_derece"] = round(aci, 2)
     if 0.5 <= abs(aci) <= 10:
         R = cv2.getRotationMatrix2D((W / 2, H / 2), aci, 1.0)
@@ -255,6 +288,17 @@ def on_isle(bgr_orijinal, h, kutular=(), kaydet: Path | None = None) -> dict:
     m = adaptif(cl, h)
     kay.adim("adaptif_esik", cl, m)
     ara["adaptif"] = m
+    # 2b. kâğıt bölgesi (dönüştürülmüş görüntüde)
+    bolge, neden = kagit_bolgesi(bgr, h)
+    bilgi["kagit_bolgesi"] = neden
+    if bolge is not None:
+        isaret = bgr.copy()
+        isaret[~bolge] = (isaret[~bolge] * 0.35).astype(np.uint8)
+        kay.adim("kagit_bolgesi_disi_karartildi", bgr, isaret)
+        m2_ = m & bolge
+        kay.adim("kagit_bolgesi", m, m2_)
+        m = m2_
+    ara["kagit_bolgesi"] = m
     # 7. renkler
     bilgi["murekkep_renkleri"] = renkler(bgr, m)
     # 8. kâğıt çizgisi
@@ -273,13 +317,20 @@ def on_isle(bgr_orijinal, h, kutular=(), kaydet: Path | None = None) -> dict:
     kay.adim("nokta_leke", m2, m3)
     ara["nokta"] = m3
     # 10. sayı kutuları (orijinal koordinatlar → dönüştürülmüş)
-    m4 = m3.copy().astype(np.uint8)
+    kutu_m = np.zeros(m3.shape, np.uint8)
     pay = 0.3 * h
     for x0, y0, x1, y1 in kutular:
         kose = np.array([[x0 - pay, y0 - pay], [x1 + pay, y0 - pay], [x1 + pay, y1 + pay], [x0 - pay, y1 + pay]],
                         np.float32).reshape(-1, 1, 2)
-        cv2.fillPoly(m4, [cv2.perspectiveTransform(kose, M).reshape(-1, 2).astype(np.int32)], 0)
-    m4 = m4 > 0
+        cv2.fillPoly(kutu_m, [cv2.perspectiveTransform(kose, M).reshape(-1, 2).astype(np.int32)], 1)
+    m4 = m3.copy()
+    if kutu_m.any():
+        n, et = cv2.connectedComponents(m3.astype(np.uint8), connectivity=8)
+        toplam = np.bincount(et.ravel(), minlength=n)
+        icerde = np.bincount(et[kutu_m > 0].ravel(), minlength=n)
+        sil = np.where((icerde == toplam) & (toplam > 0))[0]
+        sil = sil[sil > 0]
+        m4 = m3 & ~np.isin(et, sil)
     kay.adim("sayi_kutulari", m3, m4)
     ara["kutu"] = m4
     # 11. kapanış
