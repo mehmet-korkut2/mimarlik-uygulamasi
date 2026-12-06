@@ -170,3 +170,55 @@ Krokide nasıl yazdığından emin olamadığımız sayılar. Her biri için do�
    krokiler düzeltme ekranındaki ikinci ölçümde (v2) kullanılacak. Ekranda düzeltilen listenin ne kadar doğru
    olduğunu ancak bununla ölçebiliriz; bu olmadan ölçüm yalnız süreyi ölçer. İlk ölçümde bu eksik kaldı: kimin
    ne kadar sürede bitirdiğini bildik ama bitirdiği listenin doğru olup olmadığını kesin bilemedik.
+
+---
+
+## D. Faz 3: krokilerdeki duvar, oda ve kapı soruları (önem sırasıyla)
+
+Programın yeni yöntemi önce krokiden **sayılara bakmadan** duvarları, kapıları ve odaları buluyor. Bunu ölçmek
+için her krokinin "doğru iskeleti" elle işaretlendi (`deneyler/faz3_prototip/dogru_iskelet/`, kontrol görselleri
+`gorseller/`, depoya girmez). Aşağıdakiler işaretlerken emin olamadığımız yerler; kodlar görseldeki etiketler.
+**Sıra: plana en çok etki edenler başta** (1: oda sayısı ve sınırları değişir; 2: duvar var mı / şekil; 3: kapı ve
+pencerenin yeri ya da türü). i03–i05 internetten bulunan krokiler: sizin çiziminiz değil, yalnız "bu çizim
+alışkanlığı ne anlama gelir" diye yorumunuzu soruyoruz. Cevap iskeleti değiştirirse sebebi rapora yazılır.
+
+### D1. Oda sayısı ve sınırları (en önemli)
+1. **07, bütün kroki:** Sauna ve WC dışında kaç oda var, sınırları nerede? Soldaki büyük alan, ortadaki kesikli
+   çizgili alan (h2: 224) ve sağ üstteki büyük alan (h1: 260) ayrı odalar mı? (07 bu cevap gelene kadar başarı
+   ölçütüne girmiyor; aşağıdaki D2 ve D3'teki 07 soruları da bu cevapla birlikte.)
+2. **05, "6. Dolap":** Üstteki kapalı alan bir oda mı, gömme dolap mı?
+3. **05, X1:** WC'nin sağı ile büyük odanın solu arasındaki iki paralel çizgi tek bir kalın duvar mı, iki ayrı duvar mı?
+4. **06, Hol / Koridor:** Ortadaki "Koridor" ile sağdaki hol (149, kutu içi 99) aynı alan mı?
+5. **06, P1:** Salonun içindeki uzun taralı dikey eleman (433 ile 518 arasında) ara duvar mı, tezgâh mı?
+6. **06, küçük oda (sağ alt):** Adı ne (Banyo?), kapısı nerede (A4: üst duvarda mı, sağ alttaki yayın yanında mı)?
+7. **04, K_UST:** Koridorun üst ucu nerede bitiyor: WC kapısının hizasında mı, Oda 2'nin üst duvarı hizasında mı?
+   (Şu an WC kapısı hizası varsayılıyor.)
+8. **04, W8:** Koridorun sağ alt duvarında (24 + 100) 1,00'lik kısımda duvar var mı? Çizgi çok soluk.
+9. **06, Y1 ve Y2:** Salon ile koridor arası tamamen açık mı? Koridorun alt ucu açık mı, nerede bitiyor?
+10. **i03, sağ taraf:** Sağ dış duvar 1,70 / 3,10 / 3,75 diye bölünmüş. Sağ üstteki lavabolu 1,70'lik kısım ayrı bir
+    bölüm (mutfak?) mü, salonun parçası mı?
+11. **i03, alt şerit:** Alt odanın altındaki 0,80'lik şerit ayrı bir alan mı (balkon, servis), alt odanın parçası mı?
+
+### D2. Duvar var mı, şekil ne?
+12. **05, F5 / F2 / H3:** Dolabın sağ altındaki basamak (40? 60 mı 160 mı?); dolabın sol üstündeki eğik köşe gerçek
+    mi; sağdaki eğik kenar (balkon tarafı, 175?) duvar mı?
+13. **06, K2 / K3:** Salonun ve Oda 1'in sol duvarındaki taralı bloklar kolon mu, pencere mi?
+14. **06, S6 ve N4 / N5:** Salonun sağ altındaki kısa taralı duvar (11?) ve küçük odanın sağ altındaki kademe gerçek mi?
+15. **i03, I4 / I5:** Banyonun sağında duvar çizgisi yok, yalnız kapı yayı var: kapı mı, açıklık mı? Alt odanın sağ
+    duvarının alt kısmı çizilmemiş: açık mı?
+16. **i05, TB ve Y_SAM:** Terasın alt kenarındaki üç ince çizgi basamak mı? Yemek odası koridora açık mı?
+17. **07 (D1-1 ile birlikte):** Üst dış duvardaki basamaklar (T2–T10) pencere girintisi mi, duvar kalınlığı mı? Soldaki
+    duvar çıkıntısı (S1–S3, 106), alttaki kalın blok (Bk, 45), ortadaki dikdörtgen bloklar (K1, K2: kolon mu, şaft
+    mı?), WC'nin girişi (Wt, Wl2, Wlt) ve sol alanla orta alan arasındaki dikey çizgi (P1, 265) duvar mı?
+
+### D3. Kapı ve pencerenin yeri ya da türü
+18. **03, A1:** Alt sağdaki kapı yalnız yayla çizilmiş; kapının iki ucu nerede (yayın ayakları mı)?
+19. **05, A1 / A2 / A3:** Dolap ile büyük oda arasındaki taralı iki parçanın arası kapı mı, açıklık mı (105,5?); WC kapısı
+    84,5 mi; büyük odanın giriş kapısının genişliği (karalanmış, 88?)?
+20. **06, A1 / A2:** Salonun üstündeki yay balkon kapısı mı (15)? Sol duvardaki V işareti (145) pencere mi?
+21. **i04, D1–D3 ve P3:** İç duvarlardaki çift tik işaretleri kapı mı? Sağ duvardaki küçük dikdörtgen pencere mi?
+22. **i03, A1 / A2 / A4–A6:** Üst odanın kapısı nerede (sağ duvarda mı, alt sağ köşede mi)? Alt oda ile alt şerit
+    arasındaki pencere, alt dış duvardaki ve üst odanın solundaki pencereler doğru mu?
+23. **i05, kapılar (K2, K4, K5, K8, K9, K10, CH3T):** Douche 1–3 ve Chambre 3 kapılarının yeri, salondan terasa çıkış
+    (kıvrık çizgi), ön terastan mutfağa geçiş.
+24. **07, A1 / A2 (D1-1 ile birlikte):** Saunanın ve WC'nin kapısı yayların gösterdiği yerde mi?

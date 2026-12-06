@@ -1,0 +1,629 @@
+{
+ "kroki": "07",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt. GÜVEN DÜŞÜK: fotoğraf yan, oda sınırları belirsiz.",
+ "notlar": [
+  "KARAR (kullanıcı, 2026-12-06, yöntem çalıştırılmadan ÖNCE): 07'nin iskeleti doğru cevap olarak güvenilir değil. Başarı ölçütüne girmez; 'zor kroki' olarak ayrıca çalıştırılıp raporlanır. Mimar odaları açıklayınca iskelet güncellenir.",
+  "Fotoğraf yan çekilmiş (koordinatlar fotoğrafa göre). Duvarlar mavi, ölçüler ve ölçü çizgileri kırmızı: kırmızı hiçbir çizgi duvar sayılmadı.",
+  "Adı yazılı alanlar: 'Sauna' ve 'wc'. Geri kalan bütün iç alan tek alan alındı ('Diğer alan'): soldaki büyük alan, ortadaki kesikli çizgili alan ve sağ üstteki büyük alan aralarında duvar çizilmemiş (kesikli çizgi duvar değil).",
+  "Üst dış duvardaki basamaklar (pencere girintisi mi, duvar kalınlığı mı?) çizildiği gibi ayrı duvar parçaları alındı.",
+  "Ortadaki dikdörtgen bloklar kolon/şaft sayıldı (K1–K3); emin değil."
+ ],
+ "duvarlar": [
+  {
+   "id": "T1",
+   "a": [
+    60,
+    62
+   ],
+   "b": [
+    372,
+    60
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar (505)"
+  },
+  {
+   "id": "T2",
+   "a": [
+    372,
+    60
+   ],
+   "b": [
+    372,
+    40
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak"
+  },
+  {
+   "id": "T3",
+   "a": [
+    372,
+    40
+   ],
+   "b": [
+    720,
+    33
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar"
+  },
+  {
+   "id": "T4",
+   "a": [
+    720,
+    33
+   ],
+   "b": [
+    724,
+    58
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak (22)"
+  },
+  {
+   "id": "T5",
+   "a": [
+    724,
+    58
+   ],
+   "b": [
+    902,
+    58
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar (141)"
+  },
+  {
+   "id": "T6",
+   "a": [
+    902,
+    58
+   ],
+   "b": [
+    905,
+    32
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak (24)"
+  },
+  {
+   "id": "T7",
+   "a": [
+    905,
+    32
+   ],
+   "b": [
+    1150,
+    30
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar (525)"
+  },
+  {
+   "id": "T8",
+   "a": [
+    1150,
+    30
+   ],
+   "b": [
+    1152,
+    48
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak"
+  },
+  {
+   "id": "T9",
+   "a": [
+    1152,
+    48
+   ],
+   "b": [
+    1222,
+    48
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst girinti"
+  },
+  {
+   "id": "T10",
+   "a": [
+    1222,
+    48
+   ],
+   "b": [
+    1222,
+    30
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak"
+  },
+  {
+   "id": "T11",
+   "a": [
+    1222,
+    30
+   ],
+   "b": [
+    1500,
+    43
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar"
+  },
+  {
+   "id": "T12",
+   "a": [
+    1500,
+    43
+   ],
+   "b": [
+    1572,
+    65
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst sağ köşe"
+  },
+  {
+   "id": "R1",
+   "a": [
+    1572,
+    65
+   ],
+   "b": [
+    1495,
+    408
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ eğik dış duvar (418)"
+  },
+  {
+   "id": "R2",
+   "a": [
+    1495,
+    408
+   ],
+   "b": [
+    1492,
+    460
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "sağ kısa parça"
+  },
+  {
+   "id": "SA2",
+   "a": [
+    1492,
+    460
+   ],
+   "b": [
+    1205,
+    500
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna üst sağ (333)"
+  },
+  {
+   "id": "SA1",
+   "a": [
+    1205,
+    500
+   ],
+   "b": [
+    995,
+    505
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna üst sol (18)"
+  },
+  {
+   "id": "Wr1",
+   "a": [
+    990,
+    503
+   ],
+   "b": [
+    988,
+    400
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc sağ üst"
+  },
+  {
+   "id": "Wt",
+   "a": [
+    988,
+    395
+   ],
+   "b": [
+    835,
+    395
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 20,
+   "emin": false,
+   "not": "wc üst (iki çizgi)"
+  },
+  {
+   "id": "Wl2",
+   "a": [
+    835,
+    395
+   ],
+   "b": [
+    835,
+    540
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "wc giriş sol (50?)"
+  },
+  {
+   "id": "Wlt",
+   "a": [
+    835,
+    540
+   ],
+   "b": [
+    870,
+    540
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "wc giriş"
+  },
+  {
+   "id": "Wl",
+   "a": [
+    870,
+    540
+   ],
+   "b": [
+    870,
+    858
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc sol (211)"
+  },
+  {
+   "id": "B1",
+   "a": [
+    870,
+    858
+   ],
+   "b": [
+    760,
+    866
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt dış duvar (106)"
+  },
+  {
+   "id": "Bk",
+   "a": [
+    760,
+    862
+   ],
+   "b": [
+    640,
+    862
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 38,
+   "emin": false,
+   "not": "alt dış duvarda kalın blok (45): kolon mu?"
+  },
+  {
+   "id": "B2",
+   "a": [
+    640,
+    878
+   ],
+   "b": [
+    178,
+    906
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt dış duvar (246)"
+  },
+  {
+   "id": "L1",
+   "a": [
+    178,
+    906
+   ],
+   "b": [
+    50,
+    912
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt sol (106 / 12)"
+  },
+  {
+   "id": "L2",
+   "a": [
+    50,
+    912
+   ],
+   "b": [
+    38,
+    580
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol alt (306)"
+  },
+  {
+   "id": "S1",
+   "a": [
+    38,
+    580
+   ],
+   "b": [
+    160,
+    580
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "soldaki duvar çıkıntısı (106)"
+  },
+  {
+   "id": "S2",
+   "a": [
+    160,
+    580
+   ],
+   "b": [
+    160,
+    505
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "soldaki duvar çıkıntısı ucu"
+  },
+  {
+   "id": "S3",
+   "a": [
+    160,
+    505
+   ],
+   "b": [
+    55,
+    505
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "soldaki duvar çıkıntısı"
+  },
+  {
+   "id": "L3",
+   "a": [
+    55,
+    505
+   ],
+   "b": [
+    60,
+    62
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol üst (267 / 107)"
+  },
+  {
+   "id": "Wr2",
+   "a": [
+    990,
+    503
+   ],
+   "b": [
+    992,
+    852
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc sağ = sauna sol"
+  },
+  {
+   "id": "B0",
+   "a": [
+    992,
+    852
+   ],
+   "b": [
+    870,
+    858
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc alt"
+  },
+  {
+   "id": "SAr",
+   "a": [
+    1492,
+    460
+   ],
+   "b": [
+    1385,
+    830
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna sağ, eğik (iki çizgi gibi)"
+  },
+  {
+   "id": "SAb",
+   "a": [
+    1385,
+    830
+   ],
+   "b": [
+    992,
+    852
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna alt"
+  },
+  {
+   "id": "P1",
+   "a": [
+    660,
+    33
+   ],
+   "b": [
+    662,
+    320
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "sol alan ile orta alan arası dikey çizgi (265, taralı kısa parça): duvar mı?"
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "SA1",
+   "a": [
+    1110,
+    503
+   ],
+   "b": [
+    1015,
+    505
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "sauna kapısı (yay)"
+  },
+  {
+   "id": "A2",
+   "duvar": "Wl",
+   "a": [
+    870,
+    545
+   ],
+   "b": [
+    870,
+    610
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "wc kapısı (yay, 24)"
+  }
+ ],
+ "kolonlar": [
+  {
+   "id": "K1",
+   "a": [
+    645,
+    320
+   ],
+   "b": [
+    700,
+    425
+   ],
+   "emin": false,
+   "not": "P1'in altındaki dikdörtgen blok (65)"
+  },
+  {
+   "id": "K2",
+   "a": [
+    795,
+    320
+   ],
+   "b": [
+    850,
+    395
+   ],
+   "emin": false,
+   "not": "wc üstündeki kutu (şaft?)"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "Sauna",
+   "duvarlar": [
+    "SA1",
+    "SA2",
+    "SAr",
+    "SAb",
+    "Wr2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "WC",
+   "duvarlar": [
+    "Wt",
+    "Wr1",
+    "Wr2",
+    "B0",
+    "Wl",
+    "Wlt",
+    "Wl2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Diğer alan",
+   "duvarlar": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "R1",
+    "R2",
+    "SA2",
+    "SA1",
+    "Wr1",
+    "Wt",
+    "Wl2",
+    "Wlt",
+    "Wl",
+    "B1",
+    "Bk",
+    "B2",
+    "L1",
+    "L2",
+    "S1",
+    "S2",
+    "S3",
+    "L3"
+   ],
+   "emin": false,
+   "not": "kaç oda var? (sol büyük alan, orta kesikli alan, sağ üst büyük alan)"
+  }
+ ],
+ "basari_olcutune_girmez": true
+}

@@ -1,0 +1,192 @@
+{
+ "kroki": "01",
+ "hazirlayan": "Claude, ızgaralı görünümden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Tek oda, tek çizgi, dik açılı. ÇİZİM HATALI (mimar 2026-11-24): toplamlar tutmuyor; iskelet çizileni gösterir.",
+  "Mimar 01'in programın çıkardığı şeklini yanlış buldu (2026-11-24); bu iskelet çizimin kendisidir, doğru plan değildir.",
+  "Kapı: sol alttaki dikey duvarda iki 'I' işareti arası (90); duvar çizgisi orada yok."
+ ],
+ "odalar": [
+  {
+   "ad": "Oda",
+   "duvarlar": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8"
+   ],
+   "emin": true
+  }
+ ],
+ "oturtma": {
+  "R_px": 14,
+  "yontem": "iskelet_araci.oturt (koyuluk, uçlar ayrı ±R, çift: iki dış kenar, çizgi − 4 px dışı, kalınlık ±%35)"
+ },
+ "duvarlar": [
+  {
+   "id": "D1",
+   "a": [
+    87.5,
+    607.9
+   ],
+   "b": [
+    523.9,
+    594.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst 180",
+   "kalinlik_px": null,
+   "kayma_px": 20.0,
+   "koyuluk": 82.7,
+   "oturmadi": false
+  },
+  {
+   "id": "D2",
+   "a": [
+    523.9,
+    594.9
+   ],
+   "b": [
+    531.9,
+    719.8
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ üst 50",
+   "kalinlik_px": null,
+   "kayma_px": 7.0,
+   "koyuluk": 125.8,
+   "oturmadi": false
+  },
+  {
+   "id": "D3",
+   "a": [
+    531.9,
+    719.8
+   ],
+   "b": [
+    704.1,
+    716.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "basamak 40",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 106.9,
+   "oturmadi": false
+  },
+  {
+   "id": "D4",
+   "a": [
+    704.1,
+    716.0
+   ],
+   "b": [
+    719.8,
+    1022.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ 120",
+   "kalinlik_px": null,
+   "kayma_px": 1.0,
+   "koyuluk": 120.3,
+   "oturmadi": false
+  },
+  {
+   "id": "D5",
+   "a": [
+    719.8,
+    1022.0
+   ],
+   "b": [
+    281.3,
+    1065.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt 140",
+   "kalinlik_px": null,
+   "kayma_px": 9.0,
+   "koyuluk": 120.9,
+   "oturmadi": false
+  },
+  {
+   "id": "D6",
+   "a": [
+    281.3,
+    1065.1
+   ],
+   "b": [
+    274.1,
+    866.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol alt: 10 + 90 kapı + 15",
+   "kalinlik_px": null,
+   "kayma_px": 16.0,
+   "koyuluk": 74.8,
+   "oturmadi": false
+  },
+  {
+   "id": "D7",
+   "a": [
+    274.1,
+    866.7
+   ],
+   "b": [
+    105.9,
+    848.8
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "120",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 115.1,
+   "oturmadi": false
+  },
+  {
+   "id": "D8",
+   "a": [
+    105.9,
+    848.8
+   ],
+   "b": [
+    87.5,
+    607.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol 108",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 116.2,
+   "oturmadi": false
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "D6",
+   "a": [
+    279.8,
+    1024.6
+   ],
+   "b": [
+    275.6,
+    909.5
+   ],
+   "tur": "kapi",
+   "emin": true,
+   "not": "90, iki 'I' işareti arası"
+  }
+ ]
+}

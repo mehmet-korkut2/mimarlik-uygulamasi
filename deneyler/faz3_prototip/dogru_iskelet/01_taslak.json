@@ -1,0 +1,23 @@
+{
+ "kroki": "01",
+ "hazirlayan": "Claude, ızgaralı görünümden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Tek oda, tek çizgi, dik açılı. ÇİZİM HATALI (mimar 2026-11-24): toplamlar tutmuyor; iskelet çizileni gösterir.",
+  "Mimar 01'in programın çıkardığı şeklini yanlış buldu (2026-11-24); bu iskelet çizimin kendisidir, doğru plan değildir.",
+  "Kapı: sol alttaki dikey duvarda iki 'I' işareti arası (90); duvar çizgisi orada yok."
+ ],
+ "duvarlar": [
+  {"id": "D1", "a": [85, 628], "b": [522, 597], "cizgi": "tek", "emin": true, "not": "üst 180"},
+  {"id": "D2", "a": [522, 597], "b": [525, 722], "cizgi": "tek", "emin": true, "not": "sağ üst 50"},
+  {"id": "D3", "a": [525, 722], "b": [705, 715], "cizgi": "tek", "emin": true, "not": "basamak 40"},
+  {"id": "D4", "a": [705, 715], "b": [720, 1025], "cizgi": "tek", "emin": true, "not": "sağ 120"},
+  {"id": "D5", "a": [720, 1025], "b": [272, 1057], "cizgi": "tek", "emin": true, "not": "alt 140"},
+  {"id": "D6", "a": [272, 1057], "b": [258, 865], "cizgi": "tek", "emin": true, "not": "sol alt: 10 + 90 kapı + 15"},
+  {"id": "D7", "a": [258, 865], "b": [98, 850], "cizgi": "tek", "emin": true, "not": "120"},
+  {"id": "D8", "a": [98, 850], "b": [85, 628], "cizgi": "tek", "emin": true, "not": "sol 108"}
+ ],
+ "acikliklar": [
+  {"id": "A1", "duvar": "D6", "a": [270, 1025], "b": [261, 910], "tur": "kapi", "emin": true, "not": "90, iki 'I' işareti arası"}
+ ],
+ "odalar": [{"ad": "Oda", "duvarlar": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"], "emin": true}]
+}

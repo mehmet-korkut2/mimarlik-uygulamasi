@@ -1,0 +1,268 @@
+{
+ "kroki": "02",
+ "hazirlayan": "Claude, ızgaralı görünümden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Tek oda, tek çizgi, dik açılı, 12 kenar (mimarın 2026-11-24'te doğru bulduğu şekil). ÇİZİM HATALI: toplamlar tutmuyor.",
+  "Sol üstteki iki çizgi X ile işaretli (mimar S5: çarpı = orada duvar yok): iskelete alınmadı.",
+  "Kapı: sol üst dikey duvarda 90; kanat (yatay çizgi) ve yay çizili, duvar değil."
+ ],
+ "odalar": [
+  {
+   "ad": "Oda",
+   "duvarlar": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12"
+   ],
+   "emin": true
+  }
+ ],
+ "oturtma": {
+  "R_px": 14,
+  "yontem": "iskelet_araci.oturt (koyuluk, uçlar ayrı ±R, çift: iki dış kenar, çizgi − 4 px dışı, kalınlık ±%35)"
+ },
+ "duvarlar": [
+  {
+   "id": "D1",
+   "a": [
+    345.7,
+    504.9
+   ],
+   "b": [
+    808.5,
+    460.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst 300",
+   "kalinlik_px": null,
+   "kayma_px": 4.0,
+   "koyuluk": 123.7,
+   "oturmadi": false
+  },
+  {
+   "id": "D2",
+   "a": [
+    808.5,
+    460.7
+   ],
+   "b": [
+    820.0,
+    547.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "45 (basamak, dikey)",
+   "kalinlik_px": null,
+   "kayma_px": 4.0,
+   "koyuluk": 134.1,
+   "oturmadi": false
+  },
+  {
+   "id": "D3",
+   "a": [
+    820.0,
+    547.7
+   ],
+   "b": [
+    906.6,
+    536.8
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "45 (basamak, yatay)",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 133.6,
+   "oturmadi": false
+  },
+  {
+   "id": "D4",
+   "a": [
+    906.6,
+    536.8
+   ],
+   "b": [
+    961.3,
+    1003.2
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ 240",
+   "kalinlik_px": null,
+   "kayma_px": 9.0,
+   "koyuluk": 103.2,
+   "oturmadi": false
+  },
+  {
+   "id": "D5",
+   "a": [
+    961.3,
+    1003.2
+   ],
+   "b": [
+    604.0,
+    1011.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt sağ 200",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 115.8,
+   "oturmadi": false
+  },
+  {
+   "id": "D6",
+   "a": [
+    604.0,
+    1011.9
+   ],
+   "b": [
+    593.2,
+    916.8
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "girinti sağ yan 40",
+   "kalinlik_px": null,
+   "kayma_px": 4.0,
+   "koyuluk": 130.0,
+   "oturmadi": false
+  },
+  {
+   "id": "D7",
+   "a": [
+    593.2,
+    916.8
+   ],
+   "b": [
+    415.0,
+    928.2
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "girinti 40",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 149.7,
+   "oturmadi": false
+  },
+  {
+   "id": "D8",
+   "a": [
+    415.0,
+    928.2
+   ],
+   "b": [
+    431.7,
+    1043.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "girinti sol yan 40",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 129.6,
+   "oturmadi": false
+  },
+  {
+   "id": "D9",
+   "a": [
+    431.7,
+    1043.1
+   ],
+   "b": [
+    238.1,
+    1049.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt sol 102",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 129.4,
+   "oturmadi": false
+  },
+  {
+   "id": "D10",
+   "a": [
+    238.1,
+    1049.1
+   ],
+   "b": [
+    222.1,
+    712.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol 200",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 123.5,
+   "oturmadi": false
+  },
+  {
+   "id": "D11",
+   "a": [
+    222.1,
+    712.0
+   ],
+   "b": [
+    367.6,
+    694.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol üst girinti 45",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 120.6,
+   "oturmadi": false
+  },
+  {
+   "id": "D12",
+   "a": [
+    367.6,
+    694.7
+   ],
+   "b": [
+    345.7,
+    504.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "15 + 90 kapı + 40",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 60.4,
+   "oturmadi": false
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "D12",
+   "a": [
+    348.6,
+    530.1
+   ],
+   "b": [
+    359.8,
+    627.1
+   ],
+   "tur": "kapi",
+   "emin": true,
+   "not": "90, kanat ve yay çizili"
+  }
+ ]
+}

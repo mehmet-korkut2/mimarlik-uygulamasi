@@ -1,0 +1,771 @@
+{
+ "kroki": "07",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt. GÜVEN DÜŞÜK: fotoğraf yan, oda sınırları belirsiz.",
+ "notlar": [
+  "KARAR (kullanıcı, 2026-12-06, yöntem çalıştırılmadan ÖNCE): 07'nin iskeleti doğru cevap olarak güvenilir değil. Başarı ölçütüne girmez; 'zor kroki' olarak ayrıca çalıştırılıp raporlanır. Mimar odaları açıklayınca iskelet güncellenir.",
+  "Fotoğraf yan çekilmiş (koordinatlar fotoğrafa göre). Duvarlar mavi, ölçüler ve ölçü çizgileri kırmızı: kırmızı hiçbir çizgi duvar sayılmadı.",
+  "Adı yazılı alanlar: 'Sauna' ve 'wc'. Geri kalan bütün iç alan tek alan alındı ('Diğer alan'): soldaki büyük alan, ortadaki kesikli çizgili alan ve sağ üstteki büyük alan aralarında duvar çizilmemiş (kesikli çizgi duvar değil).",
+  "Üst dış duvardaki basamaklar (pencere girintisi mi, duvar kalınlığı mı?) çizildiği gibi ayrı duvar parçaları alındı.",
+  "Ortadaki dikdörtgen bloklar kolon/şaft sayıldı (K1–K3); emin değil."
+ ],
+ "kolonlar": [
+  {
+   "id": "K1",
+   "a": [
+    645,
+    320
+   ],
+   "b": [
+    700,
+    425
+   ],
+   "emin": false,
+   "not": "P1'in altındaki dikdörtgen blok (65)"
+  },
+  {
+   "id": "K2",
+   "a": [
+    795,
+    320
+   ],
+   "b": [
+    850,
+    395
+   ],
+   "emin": false,
+   "not": "wc üstündeki kutu (şaft?)"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "Sauna",
+   "duvarlar": [
+    "SA1",
+    "SA2",
+    "SAr",
+    "SAb",
+    "Wr2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "WC",
+   "duvarlar": [
+    "Wt",
+    "Wr1",
+    "Wr2",
+    "B0",
+    "Wl",
+    "Wlt",
+    "Wl2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Diğer alan",
+   "duvarlar": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "R1",
+    "R2",
+    "SA2",
+    "SA1",
+    "Wr1",
+    "Wt",
+    "Wl2",
+    "Wlt",
+    "Wl",
+    "B1",
+    "Bk",
+    "B2",
+    "L1",
+    "L2",
+    "S1",
+    "S2",
+    "S3",
+    "L3"
+   ],
+   "emin": false,
+   "not": "kaç oda var? (sol büyük alan, orta kesikli alan, sağ üst büyük alan)"
+  }
+ ],
+ "basari_olcutune_girmez": true,
+ "oturtma": {
+  "R_px": 14,
+  "yontem": "iskelet_araci.oturt (koyuluk, uçlar ayrı ±R, çift: iki dış kenar, çizgi − 4 px dışı, kalınlık ±%35)"
+ },
+ "duvarlar": [
+  {
+   "id": "T1",
+   "a": [
+    54.3,
+    70.3
+   ],
+   "b": [
+    370.0,
+    55.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar (505)",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 143.6,
+   "oturmadi": false
+  },
+  {
+   "id": "T2",
+   "a": [
+    370.0,
+    55.1
+   ],
+   "b": [
+    370.0,
+    46.1
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 133.9,
+   "oturmadi": false
+  },
+  {
+   "id": "T3",
+   "a": [
+    370.0,
+    46.1
+   ],
+   "b": [
+    722.0,
+    24.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 93.0,
+   "oturmadi": false
+  },
+  {
+   "id": "T4",
+   "a": [
+    722.0,
+    24.9
+   ],
+   "b": [
+    725.8,
+    56.0
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak (22)",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 180.8,
+   "oturmadi": false
+  },
+  {
+   "id": "T5",
+   "a": [
+    725.8,
+    56.0
+   ],
+   "b": [
+    909.5,
+    56.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar (141)",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 133.2,
+   "oturmadi": false
+  },
+  {
+   "id": "T6",
+   "a": [
+    909.5,
+    56.0
+   ],
+   "b": [
+    906.3,
+    34.0
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak (24)",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 139.3,
+   "oturmadi": false
+  },
+  {
+   "id": "T7",
+   "a": [
+    906.3,
+    34.0
+   ],
+   "b": [
+    1157.7,
+    36.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar (525)",
+   "kalinlik_px": null,
+   "kayma_px": 6.0,
+   "koyuluk": 97.5,
+   "oturmadi": false
+  },
+  {
+   "id": "T8",
+   "a": [
+    1157.7,
+    36.1
+   ],
+   "b": [
+    1159.2,
+    49.6
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak",
+   "kalinlik_px": null,
+   "kayma_px": 7.0,
+   "koyuluk": 112.9,
+   "oturmadi": false
+  },
+  {
+   "id": "T9",
+   "a": [
+    1159.2,
+    49.6
+   ],
+   "b": [
+    1242.0,
+    44.9
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst girinti",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 102.9,
+   "oturmadi": false
+  },
+  {
+   "id": "T10",
+   "a": [
+    1242.0,
+    44.9
+   ],
+   "b": [
+    1242.0,
+    27.4
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "üst basamak",
+   "kalinlik_px": null,
+   "kayma_px": 20.0,
+   "koyuluk": 141.2,
+   "oturmadi": false
+  },
+  {
+   "id": "T11",
+   "a": [
+    1242.0,
+    27.4
+   ],
+   "b": [
+    1499.9,
+    45.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst dış duvar",
+   "kalinlik_px": null,
+   "kayma_px": 4.0,
+   "koyuluk": 70.1,
+   "oturmadi": false
+  },
+  {
+   "id": "T12",
+   "a": [
+    1497.1,
+    52.6
+   ],
+   "b": [
+    1573.3,
+    63.2
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst sağ köşe",
+   "kalinlik_px": null,
+   "kayma_px": 10.0,
+   "koyuluk": 86.9,
+   "oturmadi": false
+  },
+  {
+   "id": "R1",
+   "a": [
+    1573.3,
+    63.2
+   ],
+   "b": [
+    1522.3,
+    414.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ eğik dış duvar (418)",
+   "kalinlik_px": null,
+   "kayma_px": 28.0,
+   "koyuluk": 42.9,
+   "oturmadi": false
+  },
+  {
+   "id": "R2",
+   "a": [
+    1493.0,
+    407.9
+   ],
+   "b": [
+    1493.0,
+    455.8
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "sağ kısa parça",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 88.9,
+   "oturmadi": false
+  },
+  {
+   "id": "SA2",
+   "a": [
+    1493.0,
+    455.8
+   ],
+   "b": [
+    1203.9,
+    492.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna üst sağ (333)",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 87.1,
+   "oturmadi": false
+  },
+  {
+   "id": "SA1",
+   "a": [
+    1205.0,
+    500.0
+   ],
+   "b": [
+    995.0,
+    506.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna üst sol (18)",
+   "kalinlik_px": null,
+   "kayma_px": 1.0,
+   "koyuluk": 141.3,
+   "oturmadi": false
+  },
+  {
+   "id": "Wr1",
+   "a": [
+    995.0,
+    506.0
+   ],
+   "b": [
+    995.0,
+    387.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc sağ üst",
+   "kalinlik_px": null,
+   "kayma_px": 7.0,
+   "koyuluk": 145.7,
+   "oturmadi": false
+  },
+  {
+   "id": "Wt",
+   "a": [
+    995.0,
+    387.7
+   ],
+   "b": [
+    834.0,
+    395.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 23.0,
+   "emin": false,
+   "not": "wc üst (iki çizgi)",
+   "kayma_px": 7.0,
+   "koyuluk": 140.7,
+   "oturmadi": false
+  },
+  {
+   "id": "Wl2",
+   "a": [
+    834.0,
+    395.0
+   ],
+   "b": [
+    842.8,
+    536.9
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "wc giriş sol (50?)",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 120.7,
+   "oturmadi": false
+  },
+  {
+   "id": "Wlt",
+   "a": [
+    842.8,
+    536.9
+   ],
+   "b": [
+    864.6,
+    533.8
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "wc giriş",
+   "kalinlik_px": null,
+   "kayma_px": 7.0,
+   "koyuluk": 116.2,
+   "oturmadi": false
+  },
+  {
+   "id": "Wl",
+   "a": [
+    864.6,
+    533.8
+   ],
+   "b": [
+    887.9,
+    856.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc sol (211)",
+   "kalinlik_px": null,
+   "kayma_px": 18.0,
+   "koyuluk": 97.5,
+   "oturmadi": false
+  },
+  {
+   "id": "B1",
+   "a": [
+    887.9,
+    856.7
+   ],
+   "b": [
+    766.4,
+    865.5
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt dış duvar (106)",
+   "kalinlik_px": null,
+   "kayma_px": 0.0,
+   "koyuluk": 116.1,
+   "oturmadi": false
+  },
+  {
+   "id": "Bk",
+   "a": [
+    766.4,
+    865.5
+   ],
+   "b": [
+    640.0,
+    855.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 33.7,
+   "emin": false,
+   "not": "alt dış duvarda kalın blok (45): kolon mu?",
+   "kayma_px": 7.0,
+   "koyuluk": 6.5,
+   "oturmadi": true
+  },
+  {
+   "id": "B2",
+   "a": [
+    639.3,
+    867.0
+   ],
+   "b": [
+    178.5,
+    915.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt dış duvar (246)",
+   "kalinlik_px": null,
+   "kayma_px": 11.0,
+   "koyuluk": 74.2,
+   "oturmadi": false
+  },
+  {
+   "id": "L1",
+   "a": [
+    178.2,
+    910.0
+   ],
+   "b": [
+    74.9,
+    910.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt sol (106 / 12)",
+   "kalinlik_px": null,
+   "kayma_px": 4.0,
+   "koyuluk": 82.8,
+   "oturmadi": false
+  },
+  {
+   "id": "L2",
+   "a": [
+    74.9,
+    910.0
+   ],
+   "b": [
+    55.9,
+    577.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol alt (306)",
+   "kalinlik_px": null,
+   "kayma_px": 25.0,
+   "koyuluk": 67.6,
+   "oturmadi": false
+  },
+  {
+   "id": "S1",
+   "a": [
+    55.9,
+    577.9
+   ],
+   "b": [
+    188.0,
+    584.4
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "soldaki duvar çıkıntısı (106)",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 115.4,
+   "oturmadi": false
+  },
+  {
+   "id": "S2",
+   "a": [
+    188.0,
+    584.4
+   ],
+   "b": [
+    188.0,
+    503.7
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "soldaki duvar çıkıntısı ucu",
+   "kalinlik_px": null,
+   "kayma_px": 28.0,
+   "koyuluk": 74.9,
+   "oturmadi": false
+  },
+  {
+   "id": "S3",
+   "a": [
+    188.0,
+    503.7
+   ],
+   "b": [
+    70.0,
+    504.9
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "soldaki duvar çıkıntısı",
+   "kalinlik_px": null,
+   "kayma_px": 1.0,
+   "koyuluk": 132.3,
+   "oturmadi": false
+  },
+  {
+   "id": "L3",
+   "a": [
+    70.0,
+    504.9
+   ],
+   "b": [
+    54.3,
+    70.3
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol üst (267 / 107)",
+   "kalinlik_px": null,
+   "kayma_px": 15.0,
+   "koyuluk": 85.5,
+   "oturmadi": false
+  },
+  {
+   "id": "Wr2",
+   "a": [
+    980.2,
+    506.4
+   ],
+   "b": [
+    1001.9,
+    850.6
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc sağ = sauna sol",
+   "kalinlik_px": null,
+   "kayma_px": 10.0,
+   "koyuluk": 103.2,
+   "oturmadi": false
+  },
+  {
+   "id": "B0",
+   "a": [
+    1001.9,
+    850.6
+   ],
+   "b": [
+    887.8,
+    855.3
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "wc alt",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 110.4,
+   "oturmadi": false
+  },
+  {
+   "id": "SAr",
+   "a": [
+    1505.5,
+    454.3
+   ],
+   "b": [
+    1380.4,
+    831.2
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna sağ, eğik (iki çizgi gibi)",
+   "kalinlik_px": null,
+   "kayma_px": 11.0,
+   "koyuluk": 33.7,
+   "oturmadi": true
+  },
+  {
+   "id": "SAb",
+   "a": [
+    1380.4,
+    831.2
+   ],
+   "b": [
+    1001.8,
+    849.5
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sauna alt",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 91.5,
+   "oturmadi": false
+  },
+  {
+   "id": "P1",
+   "a": [
+    648.8,
+    29.3
+   ],
+   "b": [
+    664.0,
+    320.0
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "sol alan ile orta alan arası dikey çizgi (265, taralı kısa parça): duvar mı?",
+   "kalinlik_px": null,
+   "kayma_px": 11.0,
+   "koyuluk": 84.6,
+   "oturmadi": false
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "SA1",
+   "a": [
+    1110.0,
+    502.7
+   ],
+   "b": [
+    1015.0,
+    505.4
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "sauna kapısı (yay)"
+  },
+  {
+   "id": "A2",
+   "duvar": "Wl",
+   "a": [
+    865.4,
+    545.3
+   ],
+   "b": [
+    870.1,
+    610.0
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "wc kapısı (yay, 24)"
+  }
+ ]
+}

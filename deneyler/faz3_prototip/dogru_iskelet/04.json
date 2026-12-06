@@ -1,0 +1,324 @@
+{
+ "kroki": "04",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Oda 3: yalnız ad ve WC'nin sağ duvarından yukarı uzanan bir çizgi; iskelete alınmadı (plan_04 ile aynı).",
+  "Koridorun iki ucu açık (plan_04 S17): üst ve alt kenar çizgisiz.",
+  "Ölçek yok: koridorun sağında kapıya kadar 164,5, Oda 2'nin solunda 163 yazıyor ama çizimde koridorun üst ucu Oda 2'nin üstünden ~120 px aşağıda; üst uç WC kapısının üst hizasına kondu (plan_04 S12)."
+ ],
+ "odalar": [
+  {
+   "ad": "WC",
+   "duvarlar": [
+    "W1",
+    "W5",
+    "W3",
+    "W2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Oda 2",
+   "duvarlar": [
+    "W9",
+    "W10",
+    "W11",
+    "W7"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Koridor",
+   "duvarlar": [
+    "K_UST",
+    "W7",
+    "W8",
+    "K_ALT",
+    "W6",
+    "W5"
+   ],
+   "emin": true
+  }
+ ],
+ "oturtma": {
+  "R_px": 14,
+  "yontem": "iskelet_araci.oturt (koyuluk, uçlar ayrı ±R, çift: iki dış kenar, çizgi − 4 px dışı, kalınlık ±%35)"
+ },
+ "duvarlar": [
+  {
+   "id": "W1",
+   "a": [
+    143.2,
+    830.0
+   ],
+   "b": [
+    332.0,
+    830.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC üst (175)",
+   "kalinlik_px": null,
+   "kayma_px": 5.0,
+   "koyuluk": 99.3,
+   "oturmadi": false
+  },
+  {
+   "id": "W5",
+   "a": [
+    332.0,
+    830.0
+   ],
+   "b": [
+    332.0,
+    1181.1
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 16.3,
+   "emin": true,
+   "not": "WC sağ = koridor sol üst kısım, taralı",
+   "kayma_px": 1.0,
+   "koyuluk": 51.7,
+   "oturmadi": false
+  },
+  {
+   "id": "W3",
+   "a": [
+    332.0,
+    1181.1
+   ],
+   "b": [
+    127.7,
+    1193.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC alt (173)",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 93.0,
+   "oturmadi": false
+  },
+  {
+   "id": "W2",
+   "a": [
+    127.7,
+    1193.1
+   ],
+   "b": [
+    143.2,
+    830.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC sol (74 + 88 pencere + 74)",
+   "kalinlik_px": null,
+   "kayma_px": 11.0,
+   "koyuluk": 70.7,
+   "oturmadi": false
+  },
+  {
+   "id": "W9",
+   "a": [
+    452.6,
+    803.6
+   ],
+   "b": [
+    788.0,
+    827.2
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 11.4,
+   "emin": true,
+   "not": "Oda 2 üst (425), taralı",
+   "kayma_px": 11.0,
+   "koyuluk": 46.9,
+   "oturmadi": false
+  },
+  {
+   "id": "W10",
+   "a": [
+    788.0,
+    827.2
+   ],
+   "b": [
+    788.0,
+    1273.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 16.1,
+   "emin": true,
+   "not": "Oda 2 sağ (51 + 144 pencere + 70)",
+   "kayma_px": 3.0,
+   "koyuluk": 31.0,
+   "oturmadi": true
+  },
+  {
+   "id": "W11",
+   "a": [
+    788.0,
+    1273.0
+   ],
+   "b": [
+    451.8,
+    1257.7
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 10.1,
+   "emin": true,
+   "not": "Oda 2 alt (425)",
+   "kayma_px": 7.0,
+   "koyuluk": 54.4,
+   "oturmadi": false
+  },
+  {
+   "id": "W7",
+   "a": [
+    469.8,
+    1258.5
+   ],
+   "b": [
+    452.6,
+    803.6
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 17.3,
+   "emin": true,
+   "not": "Oda 2 sol = koridor sağ üst kısım, taralı (163 + 94 kapı + 8)",
+   "kayma_px": 12.0,
+   "koyuluk": 67.5,
+   "oturmadi": false
+  },
+  {
+   "id": "W8",
+   "a": [
+    451.8,
+    1257.7
+   ],
+   "b": [
+    460.0,
+    1530.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 21.3,
+   "emin": false,
+   "not": "koridor sağ alt (24 + 100): 1310–1480 arası çizgi çok soluk ya da yok — kullanıcı (2026-12-06): emin değil, mimara sorulacak",
+   "kayma_px": 6.0,
+   "koyuluk": 44.4,
+   "oturmadi": false
+  },
+  {
+   "id": "K_ALT",
+   "a": [
+    460.0,
+    1530.0
+   ],
+   "b": [
+    328.0,
+    1530.0
+   ],
+   "cizgi": "yok",
+   "emin": true,
+   "not": "koridor alt, açık uç ('Koridor' oku)",
+   "kalinlik_px": null,
+   "kayma_px": 0.0
+  },
+  {
+   "id": "W6",
+   "a": [
+    328.0,
+    1530.0
+   ],
+   "b": [
+    330.0,
+    1181.2
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 14.3,
+   "emin": true,
+   "not": "koridor sol alt (296'nın alt kısmı), taralı",
+   "kayma_px": 5.0,
+   "koyuluk": 56.8,
+   "oturmadi": false
+  },
+  {
+   "id": "K_UST",
+   "a": [
+    332.0,
+    940.0
+   ],
+   "b": [
+    457.7,
+    940.0
+   ],
+   "cizgi": "yok",
+   "emin": false,
+   "varsayim": true,
+   "not": "VARSAYIM (kullanıcı 2026-12-06: mimara sorulacak, şimdilik burada): koridor üst, açık uç; yeri belirsiz (WC kapısı hizası mı, Oda 2 üstü hizası mı?)",
+   "kalinlik_px": null,
+   "kayma_px": 0.0
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "W2",
+   "a": [
+    138.3,
+    945.3
+   ],
+   "b": [
+    134.0,
+    1045.1
+   ],
+   "tur": "pencere",
+   "emin": true,
+   "not": "88, kalın çizgi"
+  },
+  {
+   "id": "A2",
+   "duvar": "W5",
+   "a": [
+    332.0,
+    940.0
+   ],
+   "b": [
+    332.0,
+    1075.0
+   ],
+   "tur": "kapi",
+   "emin": true,
+   "not": "WC kapısı 86,5"
+  },
+  {
+   "id": "A3",
+   "duvar": "W10",
+   "a": [
+    788.0,
+    905.0
+   ],
+   "b": [
+    788.0,
+    1115.0
+   ],
+   "tur": "pencere",
+   "emin": true,
+   "not": "144, V işaretli"
+  },
+  {
+   "id": "A4",
+   "duvar": "W7",
+   "a": [
+    465.6,
+    1149.7
+   ],
+   "b": [
+    469.6,
+    1254.6
+   ],
+   "tur": "kapi",
+   "emin": true,
+   "not": "Oda 2 kapısı 94, kanat Oda 2'de"
+  }
+ ]
+}

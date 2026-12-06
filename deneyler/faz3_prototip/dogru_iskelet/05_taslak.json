@@ -1,0 +1,39 @@
+{
+ "kroki": "05",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Üç kapalı alan: üstte '6. Dolap' (oda mı dolap mı belirsiz), solda WC, ortada büyük oda ('Oda 3' yazısı aşağıda, ters).",
+  "Kutu içindeki 610, 674, 543 köşegen ölçüleri ve ince ölçü çizgileri duvar değil.",
+  "'Balkon' yazısı sağdaki eğik duvarların dışında: balkon ayrı alan olarak çizilmemiş, iskelete alınmadı.",
+  "WC ile büyük oda arasında iki çizgi var (x≈295 ve x≈330): tek kalın duvar sayıldı (X1); emin değil."
+ ],
+ "duvarlar": [
+  {"id": "F1", "a": [350, 595], "b": [530, 597], "cizgi": "tek", "emin": true, "not": "dolap üst 155"},
+  {"id": "F4", "a": [530, 597], "b": [533, 700], "cizgi": "cift", "kalinlik_px": 12, "emin": true, "not": "dolap sağ üst (216'nın sağı), taralı"},
+  {"id": "F5", "a": [533, 700], "b": [535, 770], "cizgi": "cift", "kalinlik_px": 12, "emin": false, "not": "dolap sağ alt = büyük oda basamağı (40 / 60 mı 160 mı?)"},
+  {"id": "F6", "a": [535, 770], "b": [300, 770], "cizgi": "cift", "kalinlik_px": 12, "emin": true, "not": "dolap alt = büyük oda üst sol, taralı iki parça (41,5 / 105,5 / 83)"},
+  {"id": "F3", "a": [300, 770], "b": [290, 640], "cizgi": "tek", "emin": true, "not": "dolap sol 143"},
+  {"id": "F2", "a": [290, 640], "b": [350, 595], "cizgi": "tek", "emin": false, "not": "dolap sol üst eğik köşe (yazı yok)"},
+  {"id": "G1", "a": [215, 785], "b": [313, 782], "cizgi": "tek", "emin": true, "not": "WC üst (94,5)"},
+  {"id": "X1", "a": [313, 782], "b": [318, 1040], "cizgi": "cift", "kalinlik_px": 35, "emin": false, "varsayim": true, "not": "WC sağ = büyük oda sol üst: iki çizgi tek kalın duvar mı? (73, 84,5 kapı)"},
+  {"id": "G4", "a": [318, 1040], "b": [168, 1040], "cizgi": "tek", "emin": true, "not": "WC alt 174"},
+  {"id": "G3", "a": [168, 1040], "b": [170, 840], "cizgi": "tek", "emin": true, "not": "WC sol 118"},
+  {"id": "G2", "a": [170, 840], "b": [215, 785], "cizgi": "tek", "emin": true, "not": "WC sol üst eğik köşe (98)"},
+  {"id": "X2", "a": [330, 1040], "b": [335, 1210], "cizgi": "cift", "kalinlik_px": 20, "emin": true, "not": "büyük oda sol alt, taralı (164)"},
+  {"id": "H5", "a": [335, 1210], "b": [800, 1205], "cizgi": "tek", "emin": true, "not": "büyük oda alt 440, solda kapı"},
+  {"id": "H4", "a": [800, 1205], "b": [790, 945], "cizgi": "cift", "kalinlik_px": 18, "emin": true, "not": "büyük oda sağ, taralı (130)"},
+  {"id": "H3", "a": [790, 945], "b": [825, 785], "cizgi": "tek", "emin": false, "not": "sağ eğik (balkon tarafı, 175?)"},
+  {"id": "H2", "a": [825, 785], "b": [720, 705], "cizgi": "tek", "emin": true, "not": "sağ üst eğik 158,5"},
+  {"id": "H1", "a": [720, 705], "b": [533, 700], "cizgi": "cift", "kalinlik_px": 12, "emin": true, "not": "büyük oda üst 343, taralı"}
+ ],
+ "acikliklar": [
+  {"id": "A1", "duvar": "F6", "a": [375, 770], "b": [455, 770], "tur": "bosluk", "emin": false, "not": "dolap ile büyük oda arası, taralı iki parça arası: kapı mı açıklık mı? (105,5?)"},
+  {"id": "A2", "duvar": "X1", "a": [315, 845], "b": [316, 930], "tur": "kapi", "emin": false, "not": "WC kapısı 84,5 (yay WC içinde)"},
+  {"id": "A3", "duvar": "H5", "a": [345, 1210], "b": [460, 1209], "tur": "kapi", "emin": false, "not": "büyük oda giriş kapısı (yay), genişlik karalanmış (88?)"}
+ ],
+ "odalar": [
+  {"ad": "Dolap", "duvarlar": ["F1", "F4", "F5", "F6", "F3", "F2"], "emin": false, "not": "'6. Dolap': oda mı, gömme dolap mı?"},
+  {"ad": "WC", "duvarlar": ["G1", "X1", "G4", "G3", "G2"], "emin": true},
+  {"ad": "Oda 3", "duvarlar": ["H1", "H2", "H3", "H4", "H5", "X2", "X1", "F6", "F5"], "emin": true}
+ ]
+}

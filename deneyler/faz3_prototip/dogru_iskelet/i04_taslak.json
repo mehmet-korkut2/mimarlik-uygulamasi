@@ -1,0 +1,45 @@
+{
+ "kroki": "i04",
+ "hazirlayan": "Claude, ızgaralı görünümden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "İnternet krokisi (yalnız yerel). Fotoğraf 90° dönük (yazılar yan); koordinatlar fotoğrafa göre. Tek kalın çizgi, metre.",
+  "Odalar (Portekizce adlar): Quarto suíte, Cozinha, Quarto, Quarto de banho, Quarto, Sala.",
+  "Mutfakla salon arası açık; mutfaktaki kalın dikdörtgen tezgâh sayıldı, duvar değil.",
+  "Kapı ve pencereler duvar üstündeki çift tik işaretlerinden: pencere dış duvarda, kapı iç duvarda varsayıldı."
+ ],
+ "duvarlar": [
+  {"id": "U1", "a": [85, 232], "b": [278, 215], "cizgi": "tek", "emin": true, "not": "süit üst 3M"},
+  {"id": "U2", "a": [278, 215], "b": [280, 372], "cizgi": "tek", "emin": true, "not": "süit sağ, dış (2M)"},
+  {"id": "U3", "a": [280, 372], "b": [285, 457], "cizgi": "tek", "emin": true, "not": "süit sağ = salon sol (2M)"},
+  {"id": "S_UST", "a": [280, 372], "b": [610, 358], "cizgi": "tek", "emin": true, "not": "salon üst 4,5M"},
+  {"id": "S_SAG", "a": [610, 358], "b": [615, 830], "cizgi": "tek", "emin": true, "not": "sağ dış 4M + 3M"},
+  {"id": "ALT", "a": [615, 830], "b": [112, 800], "cizgi": "tek", "emin": true, "not": "alt dış 3M + 1,5M + 3M"},
+  {"id": "SOL", "a": [112, 800], "b": [85, 232], "cizgi": "tek", "emin": true, "not": "sol dış 4M + 2M + 3M"},
+  {"id": "C1", "a": [100, 462], "b": [285, 457], "cizgi": "tek", "emin": true, "not": "süit alt = mutfak üst 3M"},
+  {"id": "YC", "a": [285, 457], "b": [290, 617], "cizgi": "yok", "emin": true, "not": "mutfak ile salon arası açık (tezgâh)"},
+  {"id": "C2", "a": [108, 612], "b": [290, 617], "cizgi": "tek", "emin": true, "not": "mutfak alt = oda üst"},
+  {"id": "Q1R", "a": [290, 617], "b": [295, 812], "cizgi": "tek", "emin": true, "not": "sol alt oda sağ 3M"},
+  {"id": "BHT", "a": [295, 735], "b": [405, 735], "cizgi": "tek", "emin": true, "not": "banyo üst"},
+  {"id": "Q2L", "a": [405, 620], "b": [408, 825], "cizgi": "tek", "emin": true, "not": "sağ alt oda sol 3M"},
+  {"id": "Q2T", "a": [405, 620], "b": [612, 615], "cizgi": "tek", "emin": true, "not": "sağ alt oda üst 3M"}
+ ],
+ "acikliklar": [
+  {"id": "P1", "duvar": "U1", "a": [130, 228], "b": [175, 224], "tur": "pencere", "emin": true, "not": "çift tik"},
+  {"id": "P2", "duvar": "S_UST", "a": [340, 369], "b": [375, 367], "tur": "pencere", "emin": true, "not": "çift tik"},
+  {"id": "P3", "duvar": "S_SAG", "a": [612, 420], "b": [612, 470], "tur": "pencere", "emin": false, "not": "küçük dikdörtgen"},
+  {"id": "P4", "duvar": "S_SAG", "a": [613, 520], "b": [613, 560], "tur": "pencere", "emin": true, "not": "çift tik"},
+  {"id": "P5", "duvar": "ALT", "a": [205, 806], "b": [165, 804], "tur": "pencere", "emin": true, "not": "çift tik"},
+  {"id": "P6", "duvar": "ALT", "a": [505, 824], "b": [465, 822], "tur": "pencere", "emin": true, "not": "çift tik"},
+  {"id": "D1", "duvar": "Q1R", "a": [291, 645], "b": [291, 668], "tur": "kapi", "emin": false, "not": "çift tik, iç duvar: kapı varsayıldı"},
+  {"id": "D2", "duvar": "Q2L", "a": [406, 645], "b": [406, 668], "tur": "kapi", "emin": false, "not": "çift tik, iç duvar: kapı varsayıldı"},
+  {"id": "D3", "duvar": "BHT", "a": [320, 735], "b": [350, 735], "tur": "kapi", "emin": false, "not": "çift tik, iç duvar: kapı varsayıldı"}
+ ],
+ "odalar": [
+  {"ad": "Quarto suite", "duvarlar": ["U1", "U2", "U3", "C1", "SOL"], "emin": true, "not": "süitin kapısı çizilmemiş"},
+  {"ad": "Cozinha", "duvarlar": ["C1", "YC", "C2", "SOL"], "emin": true},
+  {"ad": "Quarto (sol)", "duvarlar": ["C2", "Q1R", "ALT", "SOL"], "emin": true},
+  {"ad": "Quarto de banho", "duvarlar": ["BHT", "Q2L", "ALT", "Q1R"], "emin": true},
+  {"ad": "Quarto (sag)", "duvarlar": ["Q2T", "S_SAG", "ALT", "Q2L"], "emin": true},
+  {"ad": "Sala", "duvarlar": ["S_UST", "S_SAG", "Q2T", "Q2L", "BHT", "Q1R", "YC", "U3"], "emin": true}
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "kroki": "02",
+ "hazirlayan": "Claude, ızgaralı görünümden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Tek oda, tek çizgi, dik açılı, 12 kenar (mimarın 2026-11-24'te doğru bulduğu şekil). ÇİZİM HATALI: toplamlar tutmuyor.",
+  "Sol üstteki iki çizgi X ile işaretli (mimar S5: çarpı = orada duvar yok): iskelete alınmadı.",
+  "Kapı: sol üst dikey duvarda 90; kanat (yatay çizgi) ve yay çizili, duvar değil."
+ ],
+ "duvarlar": [
+  {"id": "D1", "a": [345, 508], "b": [805, 465], "cizgi": "tek", "emin": true, "not": "üst 300"},
+  {"id": "D2", "a": [805, 465], "b": [818, 548], "cizgi": "tek", "emin": true, "not": "45 (basamak, dikey)"},
+  {"id": "D3", "a": [818, 548], "b": [905, 540], "cizgi": "tek", "emin": true, "not": "45 (basamak, yatay)"},
+  {"id": "D4", "a": [905, 540], "b": [970, 1000], "cizgi": "tek", "emin": true, "not": "sağ 240"},
+  {"id": "D5", "a": [970, 1000], "b": [600, 1012], "cizgi": "tek", "emin": true, "not": "alt sağ 200"},
+  {"id": "D6", "a": [600, 1012], "b": [590, 915], "cizgi": "tek", "emin": true, "not": "girinti sağ yan 40"},
+  {"id": "D7", "a": [590, 915], "b": [418, 928], "cizgi": "tek", "emin": true, "not": "girinti 40"},
+  {"id": "D8", "a": [418, 928], "b": [435, 1045], "cizgi": "tek", "emin": true, "not": "girinti sol yan 40"},
+  {"id": "D9", "a": [435, 1045], "b": [240, 1047], "cizgi": "tek", "emin": true, "not": "alt sol 102"},
+  {"id": "D10", "a": [240, 1047], "b": [222, 710], "cizgi": "tek", "emin": true, "not": "sol 200"},
+  {"id": "D11", "a": [222, 710], "b": [365, 698], "cizgi": "tek", "emin": true, "not": "sol üst girinti 45"},
+  {"id": "D12", "a": [365, 698], "b": [345, 508], "cizgi": "tek", "emin": true, "not": "15 + 90 kapı + 40"}
+ ],
+ "acikliklar": [
+  {"id": "A1", "duvar": "D12", "a": [349, 530], "b": [361, 627], "tur": "kapi", "emin": true, "not": "90, kanat ve yay çizili"}
+ ],
+ "odalar": [{"ad": "Oda", "duvarlar": ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12"], "emin": true}]
+}

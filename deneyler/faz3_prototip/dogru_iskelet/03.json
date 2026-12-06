@@ -1,0 +1,306 @@
+{
+ "kroki": "03",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Tek oda, tek çizgi; sol duvar eğik. Kenar adları plan_03.py ile aynı (E1–E14).",
+  "Üstteki kesikli çizgi (225, h2) duvar değil: iskelete alınmadı.",
+  "Alt sağdaki kapı yalnız yay olarak çizilmiş; alt duvar çizgisi kesilmemiş. Açıklığın uçları yayın ayaklarından (plan_03 S9–S11, S13)."
+ ],
+ "odalar": [
+  {
+   "ad": "Oda",
+   "duvarlar": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7",
+    "E8",
+    "E9",
+    "E10",
+    "E11",
+    "E12",
+    "E13",
+    "E14"
+   ],
+   "emin": true
+  }
+ ],
+ "oturtma": {
+  "R_px": 14,
+  "yontem": "iskelet_araci.oturt (koyuluk, uçlar ayrı ±R, çift: iki dış kenar, çizgi − 4 px dışı, kalınlık ±%35)"
+ },
+ "duvarlar": [
+  {
+   "id": "E1",
+   "a": [
+    424.0,
+    547.4
+   ],
+   "b": [
+    583.0,
+    532.4
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst sol 57",
+   "kalinlik_px": null,
+   "kayma_px": 22.0,
+   "koyuluk": 150.7,
+   "oturmadi": false
+  },
+  {
+   "id": "E2",
+   "a": [
+    583.0,
+    532.4
+   ],
+   "b": [
+    583.0,
+    576.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst girinti sol yan 17",
+   "kalinlik_px": null,
+   "kayma_px": 5.0,
+   "koyuluk": 166.5,
+   "oturmadi": false
+  },
+  {
+   "id": "E3",
+   "a": [
+    583.0,
+    576.7
+   ],
+   "b": [
+    640.4,
+    570.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst girinti 39",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 160.3,
+   "oturmadi": false
+  },
+  {
+   "id": "E4",
+   "a": [
+    640.4,
+    570.0
+   ],
+   "b": [
+    638.1,
+    538.1
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst girinti sağ yan (17 mi 56 mı: S3)",
+   "kalinlik_px": null,
+   "kayma_px": 1.0,
+   "koyuluk": 155.6,
+   "oturmadi": false
+  },
+  {
+   "id": "E5",
+   "a": [
+    638.1,
+    538.1
+   ],
+   "b": [
+    851.0,
+    526.2
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "üst sağ 97",
+   "kalinlik_px": null,
+   "kayma_px": 14.0,
+   "koyuluk": 107.4,
+   "oturmadi": false
+  },
+  {
+   "id": "E6",
+   "a": [
+    851.0,
+    526.2
+   ],
+   "b": [
+    872.4,
+    827.4
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ üst, yazılmamış (S5)",
+   "kalinlik_px": null,
+   "kayma_px": 14.0,
+   "koyuluk": 81.9,
+   "oturmadi": false
+  },
+  {
+   "id": "E7",
+   "a": [
+    872.4,
+    827.4
+   ],
+   "b": [
+    921.3,
+    833.3
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "kademe 24",
+   "kalinlik_px": null,
+   "kayma_px": 24.0,
+   "koyuluk": 125.7,
+   "oturmadi": false
+  },
+  {
+   "id": "E8",
+   "a": [
+    921.3,
+    833.3
+   ],
+   "b": [
+    914.3,
+    1192.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ alt 236",
+   "kalinlik_px": null,
+   "kayma_px": 16.0,
+   "koyuluk": 88.4,
+   "oturmadi": false
+  },
+  {
+   "id": "E9",
+   "a": [
+    914.3,
+    1192.9
+   ],
+   "b": [
+    673.6,
+    1207.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt sağ 115 + 65, kapı içinde",
+   "kalinlik_px": null,
+   "kayma_px": 13.0,
+   "koyuluk": 91.1,
+   "oturmadi": false
+  },
+  {
+   "id": "E10",
+   "a": [
+    673.6,
+    1207.7
+   ],
+   "b": [
+    667.6,
+    1146.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt girinti sağ yan (5 mi 55 mi: S6)",
+   "kalinlik_px": null,
+   "kayma_px": 6.0,
+   "koyuluk": 113.0,
+   "oturmadi": false
+  },
+  {
+   "id": "E11",
+   "a": [
+    667.6,
+    1146.0
+   ],
+   "b": [
+    595.5,
+    1152.4
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt girinti 36",
+   "kalinlik_px": null,
+   "kayma_px": 4.0,
+   "koyuluk": 108.7,
+   "oturmadi": false
+  },
+  {
+   "id": "E12",
+   "a": [
+    595.5,
+    1152.4
+   ],
+   "b": [
+    603.3,
+    1191.5
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt girinti sol yan",
+   "kalinlik_px": null,
+   "kayma_px": 7.0,
+   "koyuluk": 110.5,
+   "oturmadi": false
+  },
+  {
+   "id": "E13",
+   "a": [
+    603.3,
+    1191.5
+   ],
+   "b": [
+    345.4,
+    1220.6
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "alt sol 180",
+   "kalinlik_px": null,
+   "kayma_px": 18.0,
+   "koyuluk": 76.0,
+   "oturmadi": false
+  },
+  {
+   "id": "E14",
+   "a": [
+    345.4,
+    1220.6
+   ],
+   "b": [
+    424.0,
+    547.4
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sol, eğik 429",
+   "kalinlik_px": null,
+   "kayma_px": 19.0,
+   "koyuluk": 79.6,
+   "oturmadi": false
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "E9",
+   "a": [
+    904.2,
+    1193.6
+   ],
+   "b": [
+    819.4,
+    1198.7
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "yalnız yay çizili; genişlik yazılmamış, uçlar yayın ayaklarından (S10, S13)"
+  }
+ ]
+}

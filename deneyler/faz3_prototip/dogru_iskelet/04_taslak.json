@@ -1,0 +1,283 @@
+{
+ "kroki": "04",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Oda 3: yalnız ad ve WC'nin sağ duvarından yukarı uzanan bir çizgi; iskelete alınmadı (plan_04 ile aynı).",
+  "Koridorun iki ucu açık (plan_04 S17): üst ve alt kenar çizgisiz.",
+  "Ölçek yok: koridorun sağında kapıya kadar 164,5, Oda 2'nin solunda 163 yazıyor ama çizimde koridorun üst ucu Oda 2'nin üstünden ~120 px aşağıda; üst uç WC kapısının üst hizasına kondu (plan_04 S12)."
+ ],
+ "duvarlar": [
+  {
+   "id": "W1",
+   "a": [
+    132,
+    835
+   ],
+   "b": [
+    333,
+    835
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC üst (175)"
+  },
+  {
+   "id": "W5",
+   "a": [
+    333,
+    835
+   ],
+   "b": [
+    333,
+    1185
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 22,
+   "emin": true,
+   "not": "WC sağ = koridor sol üst kısım, taralı"
+  },
+  {
+   "id": "W3",
+   "a": [
+    333,
+    1185
+   ],
+   "b": [
+    130,
+    1185
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC alt (173)"
+  },
+  {
+   "id": "W2",
+   "a": [
+    130,
+    1185
+   ],
+   "b": [
+    132,
+    835
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC sol (74 + 88 pencere + 74)"
+  },
+  {
+   "id": "W9",
+   "a": [
+    458,
+    815
+   ],
+   "b": [
+    785,
+    830
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 16,
+   "emin": true,
+   "not": "Oda 2 üst (425), taralı"
+  },
+  {
+   "id": "W10",
+   "a": [
+    785,
+    830
+   ],
+   "b": [
+    788,
+    1268
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 14,
+   "emin": true,
+   "not": "Oda 2 sağ (51 + 144 pencere + 70)"
+  },
+  {
+   "id": "W11",
+   "a": [
+    788,
+    1268
+   ],
+   "b": [
+    458,
+    1265
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 14,
+   "emin": true,
+   "not": "Oda 2 alt (425)"
+  },
+  {
+   "id": "W7",
+   "a": [
+    458,
+    1265
+   ],
+   "b": [
+    458,
+    815
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 22,
+   "emin": true,
+   "not": "Oda 2 sol = koridor sağ üst kısım, taralı (163 + 94 kapı + 8)"
+  },
+  {
+   "id": "W8",
+   "a": [
+    458,
+    1265
+   ],
+   "b": [
+    462,
+    1530
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 22,
+   "emin": false,
+   "not": "koridor sağ alt (24 + 100): 1310–1480 arası çizgi çok soluk ya da yok — kullanıcı (2026-12-06): emin değil, mimara sorulacak"
+  },
+  {
+   "id": "K_ALT",
+   "a": [
+    462,
+    1530
+   ],
+   "b": [
+    333,
+    1530
+   ],
+   "cizgi": "yok",
+   "emin": true,
+   "not": "koridor alt, açık uç ('Koridor' oku)"
+  },
+  {
+   "id": "W6",
+   "a": [
+    333,
+    1530
+   ],
+   "b": [
+    333,
+    1185
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 22,
+   "emin": true,
+   "not": "koridor sol alt (296'nın alt kısmı), taralı"
+  },
+  {
+   "id": "K_UST",
+   "a": [
+    333,
+    940
+   ],
+   "b": [
+    458,
+    940
+   ],
+   "cizgi": "yok",
+   "emin": false,
+   "varsayim": true,
+   "not": "VARSAYIM (kullanıcı 2026-12-06: mimara sorulacak, şimdilik burada): koridor üst, açık uç; yeri belirsiz (WC kapısı hizası mı, Oda 2 üstü hizası mı?)"
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "W2",
+   "a": [
+    132,
+    945
+   ],
+   "b": [
+    132,
+    1045
+   ],
+   "tur": "pencere",
+   "emin": true,
+   "not": "88, kalın çizgi"
+  },
+  {
+   "id": "A2",
+   "duvar": "W5",
+   "a": [
+    333,
+    940
+   ],
+   "b": [
+    333,
+    1075
+   ],
+   "tur": "kapi",
+   "emin": true,
+   "not": "WC kapısı 86,5"
+  },
+  {
+   "id": "A3",
+   "duvar": "W10",
+   "a": [
+    786,
+    905
+   ],
+   "b": [
+    787,
+    1115
+   ],
+   "tur": "pencere",
+   "emin": true,
+   "not": "144, V işaretli"
+  },
+  {
+   "id": "A4",
+   "duvar": "W7",
+   "a": [
+    458,
+    1150
+   ],
+   "b": [
+    458,
+    1255
+   ],
+   "tur": "kapi",
+   "emin": true,
+   "not": "Oda 2 kapısı 94, kanat Oda 2'de"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "WC",
+   "duvarlar": [
+    "W1",
+    "W5",
+    "W3",
+    "W2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Oda 2",
+   "duvarlar": [
+    "W9",
+    "W10",
+    "W11",
+    "W7"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Koridor",
+   "duvarlar": [
+    "K_UST",
+    "W7",
+    "W8",
+    "K_ALT",
+    "W6",
+    "W5"
+   ],
+   "emin": true
+  }
+ ]
+}

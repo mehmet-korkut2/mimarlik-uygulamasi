@@ -1,0 +1,325 @@
+{
+ "kroki": "i03",
+ "hazirlayan": "Claude, ızgaralı kesitten elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "İnternet krokisi (yalnız yerel). Bütün duvarlar çift çizgili (0,15 m), cetvelle çizilmiş; ölçüler metre.",
+  "Kâğıdın x≈400'deki dikey ve y≈500'deki yatay kırışık izi duvar değil.",
+  "Solda üç oda (üst oda, ortada banyo, alt oda), sağda tek büyük alan (salon + mutfak; içeriden çıkan kısa duvar I8 alanı bölmüyor).",
+  "Alt oda ile alt dış duvar arası şerit (0,80): ayrı alan mı (balkon/servis), alt odanın parçası mı belirsiz."
+ ],
+ "duvarlar": [
+  {
+   "id": "O_UST",
+   "a": [
+    172,
+    268
+   ],
+   "b": [
+    515,
+    268
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "üst dış 0,15+3,55+0,15+3,00+0,15"
+  },
+  {
+   "id": "O_SAG",
+   "a": [
+    515,
+    268
+   ],
+   "b": [
+    515,
+    788
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "sağ dış 1,70 / 3,10 / 3,75"
+  },
+  {
+   "id": "O_ALT",
+   "a": [
+    515,
+    788
+   ],
+   "b": [
+    172,
+    788
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "alt dış 3,55 + 3,00"
+  },
+  {
+   "id": "O_SOL",
+   "a": [
+    172,
+    788
+   ],
+   "b": [
+    172,
+    268
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "sol dış 3,45 / 1,35 / 2,30 / 0,80 / 0,30"
+  },
+  {
+   "id": "I1",
+   "a": [
+    354,
+    268
+   ],
+   "b": [
+    352,
+    468
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "üst oda sağ"
+  },
+  {
+   "id": "I2",
+   "a": [
+    172,
+    466
+   ],
+   "b": [
+    352,
+    468
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "üst oda alt = banyo üst"
+  },
+  {
+   "id": "I4",
+   "a": [
+    352,
+    468
+   ],
+   "b": [
+    348,
+    547
+   ],
+   "cizgi": "yok",
+   "emin": false,
+   "not": "banyo sağı: duvar çizgisi yok, yalnız kapı yayı (kapı mı, açıklık mı?)"
+  },
+  {
+   "id": "I3",
+   "a": [
+    172,
+    547
+   ],
+   "b": [
+    347,
+    547
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "banyo alt = alt oda üst (2,50 + 0,15)"
+  },
+  {
+   "id": "I5",
+   "a": [
+    347,
+    547
+   ],
+   "b": [
+    347,
+    712
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": false,
+   "not": "alt oda sağ: 585'ten aşağısı çizilmemiş gibi (açık mı?)"
+  },
+  {
+   "id": "I6",
+   "a": [
+    347,
+    712
+   ],
+   "b": [
+    172,
+    712
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "alt oda alt (2,30'un altı), pencereli"
+  },
+  {
+   "id": "Y1",
+   "a": [
+    347,
+    712
+   ],
+   "b": [
+    347,
+    788
+   ],
+   "cizgi": "yok",
+   "emin": false,
+   "varsayim": true,
+   "not": "alt şerit ile salon arası (kapı yayı var)"
+  },
+  {
+   "id": "I8",
+   "a": [
+    425,
+    545
+   ],
+   "b": [
+    515,
+    545
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 8,
+   "emin": true,
+   "not": "salonda sağ duvardan çıkan kısa duvar (bölmüyor)"
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "I1",
+   "a": [
+    354,
+    340
+   ],
+   "b": [
+    354,
+    385
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "üst oda kapısı? (yay sağda)"
+  },
+  {
+   "id": "A2",
+   "duvar": "I2",
+   "a": [
+    310,
+    467
+   ],
+   "b": [
+    345,
+    468
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "üst oda alt sağ köşede yay"
+  },
+  {
+   "id": "A4",
+   "duvar": "I6",
+   "a": [
+    215,
+    712
+   ],
+   "b": [
+    280,
+    712
+   ],
+   "tur": "pencere",
+   "emin": false,
+   "not": "alt oda ile alt şerit arası pencere"
+  },
+  {
+   "id": "A5",
+   "duvar": "O_ALT",
+   "a": [
+    500,
+    788
+   ],
+   "b": [
+    410,
+    788
+   ],
+   "tur": "pencere",
+   "emin": false,
+   "not": "alt dış duvarda pencere"
+  },
+  {
+   "id": "A6",
+   "duvar": "O_SOL",
+   "a": [
+    172,
+    400
+   ],
+   "b": [
+    172,
+    310
+   ],
+   "tur": "pencere",
+   "emin": false,
+   "not": "üst oda sol pencere"
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "Üst oda",
+   "duvarlar": [
+    "O_UST",
+    "I1",
+    "I2",
+    "O_SOL"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Banyo",
+   "duvarlar": [
+    "I2",
+    "I4",
+    "I3",
+    "O_SOL"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Alt oda",
+   "duvarlar": [
+    "I3",
+    "I5",
+    "I6",
+    "O_SOL"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Alt şerit",
+   "duvarlar": [
+    "I6",
+    "Y1",
+    "O_ALT",
+    "O_SOL"
+   ],
+   "emin": false,
+   "not": "ayrı alan mı?"
+  },
+  {
+   "ad": "Salon",
+   "duvarlar": [
+    "O_UST",
+    "O_SAG",
+    "O_ALT",
+    "Y1",
+    "I5",
+    "I4",
+    "I1"
+   ],
+   "emin": false,
+   "not": "kullanıcı (2026-12-06): sağ taraf 1,70 / 3,10 / 3,75 diye bölünmüş; sağ üstteki lavabolu kısım ayrı bir bölüm (mutfak?) olabilir"
+  }
+ ]
+}

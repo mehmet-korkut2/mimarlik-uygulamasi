@@ -1,0 +1,49 @@
+{
+ "kroki": "06",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt. GÜVEN DÜŞÜK: kroki çok kalabalık.",
+ "notlar": [
+  "Üstte büyük alan (salon), sol altta 'Oda 1', ortada 'Koridor' (dikey yazı), sağ altta küçük oda (yazı 'Banyo'? okunamadı), üstte 'Balkon' yazısı (balkon çizilmemiş).",
+  "Salonun içinde dikey taralı uzun eleman (P1, 433/518 arası): ara duvar mı, tezgâh mı? Duvar olarak alındı, emin değil.",
+  "Sağ üst köşedeki çapraz taralı kare ve sol duvardaki taralı blok kolon sayıldı (K1, K3); Oda 1 solundaki blok (K2) kolon mu pencere mi belirsiz.",
+  "Koridor ve sağdaki hol (149, 99 kutusu) tek alan sayıldı (Hol); salonla arası açık (çizgisiz kenar, varsayım).",
+  "Kutu içi 543,5, 868, 99, 267, 244 ve ince ölçü çizgileri duvar değil."
+ ],
+ "duvarlar": [
+  {"id": "S1", "a": [295, 648], "b": [765, 640], "cizgi": "tek", "emin": true, "not": "salon üst (211 / 22 / 42,5 / 160 / 145 / 101 zinciri), parça parça taralı"},
+  {"id": "S5a", "a": [765, 640], "b": [770, 1060], "cizgi": "cift", "kalinlik_px": 12, "emin": true, "not": "salon sağ (518 / 98,5)"},
+  {"id": "S6", "a": [770, 1060], "b": [690, 1060], "cizgi": "cift", "kalinlik_px": 12, "emin": false, "not": "salon sağ alt kısa taralı duvar (11?)"},
+  {"id": "Y1", "a": [690, 1060], "b": [400, 1028], "cizgi": "yok", "emin": false, "varsayim": true, "not": "salon ile hol/koridor arası açık (çizgisiz)"},
+  {"id": "S4", "a": [400, 1025], "b": [182, 1020], "cizgi": "cift", "kalinlik_px": 14, "emin": true, "not": "salon sol alt = Oda 1 üst, taralı (422 / 435)"},
+  {"id": "S3", "a": [182, 1020], "b": [188, 745], "cizgi": "tek", "emin": true, "not": "salon sol (178 / 23 / 42 / 89 / 145 / 57 zinciri)"},
+  {"id": "S2", "a": [188, 745], "b": [295, 648], "cizgi": "tek", "emin": true, "not": "salon sol üst eğik 52"},
+  {"id": "P1", "a": [590, 705], "b": [592, 1035], "cizgi": "cift", "kalinlik_px": 18, "emin": false, "not": "salon içinde taralı dikey eleman: ara duvar mı?"},
+  {"id": "O1", "a": [400, 1025], "b": [400, 1335], "cizgi": "cift", "kalinlik_px": 16, "emin": true, "not": "Oda 1 sağ = koridor sol, taralı (164 / 160)"},
+  {"id": "O2", "a": [400, 1335], "b": [160, 1330], "cizgi": "cift", "kalinlik_px": 12, "emin": true, "not": "Oda 1 alt 335, taralı"},
+  {"id": "O3", "a": [160, 1330], "b": [175, 1022], "cizgi": "tek", "emin": true, "not": "Oda 1 sol (139 / 48 / 64,5 / 130)"},
+  {"id": "S5b", "a": [770, 1060], "b": [772, 1210], "cizgi": "cift", "kalinlik_px": 12, "emin": true, "not": "hol sağ (149)"},
+  {"id": "N1", "a": [772, 1210], "b": [580, 1210], "cizgi": "cift", "kalinlik_px": 14, "emin": true, "not": "küçük oda üst = hol alt; iki taralı parça (85, 48)"},
+  {"id": "N3", "a": [580, 1210], "b": [582, 1432], "cizgi": "tek", "emin": true, "not": "küçük oda sol = koridor sağ (158)"},
+  {"id": "N6", "a": [582, 1432], "b": [742, 1432], "cizgi": "tek", "emin": true, "not": "küçük oda alt"},
+  {"id": "N5", "a": [742, 1432], "b": [742, 1395], "cizgi": "tek", "emin": false, "not": "küçük oda sağ alt kademe"},
+  {"id": "N4", "a": [742, 1395], "b": [770, 1395], "cizgi": "tek", "emin": false, "not": "küçük oda sağ alt kademe"},
+  {"id": "N2", "a": [770, 1395], "b": [772, 1210], "cizgi": "tek", "emin": true, "not": "küçük oda sağ (160)"},
+  {"id": "Y2", "a": [582, 1400], "b": [400, 1400], "cizgi": "yok", "emin": false, "varsayim": true, "not": "koridor alt ucu açık ('Koridor' yazısı); yeri varsayım"}
+ ],
+ "acikliklar": [
+  {"id": "A1", "duvar": "S1", "a": [482, 642], "b": [525, 642], "tur": "kapi", "emin": false, "not": "balkona açıklık? yay çizili (15)"},
+  {"id": "A2", "duvar": "S3", "a": [184, 925], "b": [183, 1000], "tur": "pencere", "emin": false, "not": "V işareti (145): pencere mi?"},
+  {"id": "A3", "duvar": "O1", "a": [400, 1235], "b": [400, 1320], "tur": "kapi", "emin": true, "not": "Oda 1 kapısı (yay Oda 1 içinde)"},
+  {"id": "A4", "duvar": "N1", "a": [625, 1210], "b": [740, 1210], "tur": "kapi", "emin": false, "not": "küçük odanın kapısı burada mı (yay sağ altta)?"}
+ ],
+ "kolonlar": [
+  {"id": "K1", "a": [692, 645], "b": [760, 718], "emin": true, "not": "sağ üst çapraz taralı kare (36,5)"},
+  {"id": "K3", "a": [150, 845], "b": [205, 910], "emin": false, "not": "salon sol duvarında taralı blok: kolon mu?"},
+  {"id": "K2", "a": [150, 1185], "b": [210, 1240], "emin": false, "not": "Oda 1 sol duvarında taralı blok: kolon mu pencere mi?"}
+ ],
+ "odalar": [
+  {"ad": "Salon", "duvarlar": ["S1", "S5a", "S6", "Y1", "S4", "S3", "S2"], "emin": true},
+  {"ad": "Oda 1", "duvarlar": ["S4", "O1", "O2", "O3"], "emin": true},
+  {"ad": "Hol / Koridor", "duvarlar": ["Y1", "S6", "S5b", "N1", "N3", "Y2", "O1"], "emin": false, "not": "koridor ile sağdaki hol aynı alan mı?"},
+  {"ad": "Küçük oda (Banyo?)", "duvarlar": ["N1", "N2", "N4", "N5", "N6", "N3"], "emin": false}
+ ]
+}

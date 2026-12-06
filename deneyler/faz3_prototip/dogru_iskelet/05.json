@@ -1,0 +1,411 @@
+{
+ "kroki": "05",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Üç kapalı alan: üstte '6. Dolap' (oda mı dolap mı belirsiz), solda WC, ortada büyük oda ('Oda 3' yazısı aşağıda, ters).",
+  "Kutu içindeki 610, 674, 543 köşegen ölçüleri ve ince ölçü çizgileri duvar değil.",
+  "'Balkon' yazısı sağdaki eğik duvarların dışında: balkon ayrı alan olarak çizilmemiş, iskelete alınmadı.",
+  "WC ile büyük oda arasında iki çizgi var (x≈295 ve x≈330): tek kalın duvar sayıldı (X1); emin değil."
+ ],
+ "odalar": [
+  {
+   "ad": "Dolap",
+   "duvarlar": [
+    "F1",
+    "F4",
+    "F5",
+    "F6",
+    "F3",
+    "F2"
+   ],
+   "emin": false,
+   "not": "'6. Dolap': oda mı, gömme dolap mı?"
+  },
+  {
+   "ad": "WC",
+   "duvarlar": [
+    "G1",
+    "X1",
+    "G4",
+    "G3",
+    "G2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Oda 3",
+   "duvarlar": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5",
+    "X2",
+    "X1",
+    "F6",
+    "F5"
+   ],
+   "emin": true
+  }
+ ],
+ "oturtma": {
+  "R_px": 14,
+  "yontem": "iskelet_araci.oturt (koyuluk, uçlar ayrı ±R, çift: iki dış kenar, çizgi − 4 px dışı, kalınlık ±%35)"
+ },
+ "duvarlar": [
+  {
+   "id": "F1",
+   "a": [
+    343.2,
+    595.0
+   ],
+   "b": [
+    528.9,
+    595.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "dolap üst 155",
+   "kalinlik_px": null,
+   "kayma_px": 2.0,
+   "koyuluk": 85.6,
+   "oturmadi": false
+  },
+  {
+   "id": "F4",
+   "a": [
+    528.9,
+    595.0
+   ],
+   "b": [
+    534.7,
+    694.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 11.8,
+   "emin": true,
+   "not": "dolap sağ üst (216'nın sağı), taralı",
+   "kayma_px": 2.0,
+   "koyuluk": 69.5,
+   "oturmadi": false
+  },
+  {
+   "id": "F5",
+   "a": [
+    533.7,
+    694.0
+   ],
+   "b": [
+    537.8,
+    767.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 7.8,
+   "emin": false,
+   "not": "dolap sağ alt = büyük oda basamağı (40 / 60 mı 160 mı?)",
+   "kayma_px": 3.0,
+   "koyuluk": 95.9,
+   "oturmadi": false
+  },
+  {
+   "id": "F6",
+   "a": [
+    537.8,
+    767.0
+   ],
+   "b": [
+    309.3,
+    770.8
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 13.8,
+   "emin": true,
+   "not": "dolap alt = büyük oda üst sol, taralı iki parça (41,5 / 105,5 / 83)",
+   "kayma_px": 3.0,
+   "koyuluk": 44.8,
+   "oturmadi": false
+  },
+  {
+   "id": "F3",
+   "a": [
+    286.0,
+    771.2
+   ],
+   "b": [
+    286.0,
+    636.7
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "dolap sol 143",
+   "kalinlik_px": null,
+   "kayma_px": 14.0,
+   "koyuluk": 129.9,
+   "oturmadi": false
+  },
+  {
+   "id": "F2",
+   "a": [
+    286.0,
+    636.7
+   ],
+   "b": [
+    343.2,
+    595.0
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "dolap sol üst eğik köşe (yazı yok)",
+   "kalinlik_px": null,
+   "kayma_px": 5.0,
+   "koyuluk": 128.2,
+   "oturmadi": false
+  },
+  {
+   "id": "G1",
+   "a": [
+    215.7,
+    780.9
+   ],
+   "b": [
+    309.5,
+    774.2
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC üst (94,5)",
+   "kalinlik_px": null,
+   "kayma_px": 8.0,
+   "koyuluk": 128.0,
+   "oturmadi": false
+  },
+  {
+   "id": "X1",
+   "a": [
+    309.5,
+    774.2
+   ],
+   "b": [
+    326.8,
+    1036.8
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 26.8,
+   "emin": false,
+   "varsayim": true,
+   "not": "WC sağ = büyük oda sol üst: iki çizgi tek kalın duvar mı? (73, 84,5 kapı)",
+   "kayma_px": 9.0,
+   "koyuluk": 47.5,
+   "oturmadi": false
+  },
+  {
+   "id": "G4",
+   "a": [
+    320.7,
+    1036.9
+   ],
+   "b": [
+    171.0,
+    1039.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC alt 174",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 98.2,
+   "oturmadi": false
+  },
+  {
+   "id": "G3",
+   "a": [
+    171.0,
+    1039.9
+   ],
+   "b": [
+    167.6,
+    815.5
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC sol 118",
+   "kalinlik_px": null,
+   "kayma_px": 3.0,
+   "koyuluk": 101.2,
+   "oturmadi": false
+  },
+  {
+   "id": "G2",
+   "a": [
+    167.6,
+    815.5
+   ],
+   "b": [
+    215.7,
+    780.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "WC sol üst eğik köşe (98)",
+   "kalinlik_px": null,
+   "kayma_px": 22.0,
+   "koyuluk": 100.3,
+   "oturmadi": false
+  },
+  {
+   "id": "X2",
+   "a": [
+    320.7,
+    1036.9
+   ],
+   "b": [
+    338.9,
+    1218.8
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 16.0,
+   "emin": true,
+   "not": "büyük oda sol alt, taralı (164)",
+   "kayma_px": 9.0,
+   "koyuluk": 67.1,
+   "oturmadi": false
+  },
+  {
+   "id": "H5",
+   "a": [
+    338.9,
+    1218.8
+   ],
+   "b": [
+    801.8,
+    1198.9
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "büyük oda alt 440, solda kapı",
+   "kalinlik_px": null,
+   "kayma_px": 9.0,
+   "koyuluk": 48.8,
+   "oturmadi": false
+  },
+  {
+   "id": "H4",
+   "a": [
+    801.8,
+    1198.9
+   ],
+   "b": [
+    793.3,
+    923.3
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 12.7,
+   "emin": true,
+   "not": "büyük oda sağ, taralı (130)",
+   "kayma_px": 4.0,
+   "koyuluk": 56.5,
+   "oturmadi": false
+  },
+  {
+   "id": "H3",
+   "a": [
+    793.3,
+    923.3
+   ],
+   "b": [
+    832.5,
+    791.2
+   ],
+   "cizgi": "tek",
+   "emin": false,
+   "not": "sağ eğik (balkon tarafı, 175?)",
+   "kalinlik_px": null,
+   "kayma_px": 9.0,
+   "koyuluk": 81.1,
+   "oturmadi": false
+  },
+  {
+   "id": "H2",
+   "a": [
+    832.5,
+    791.2
+   ],
+   "b": [
+    720.6,
+    699.0
+   ],
+   "cizgi": "tek",
+   "emin": true,
+   "not": "sağ üst eğik 158,5",
+   "kalinlik_px": null,
+   "kayma_px": 5.0,
+   "koyuluk": 92.4,
+   "oturmadi": false
+  },
+  {
+   "id": "H1",
+   "a": [
+    720.6,
+    699.0
+   ],
+   "b": [
+    533.7,
+    694.0
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": 7.8,
+   "emin": true,
+   "not": "büyük oda üst 343, taralı",
+   "kayma_px": 6.0,
+   "koyuluk": 58.3,
+   "oturmadi": false
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "F6",
+   "a": [
+    375.0,
+    769.7
+   ],
+   "b": [
+    455.0,
+    768.4
+   ],
+   "tur": "bosluk",
+   "emin": false,
+   "not": "dolap ile büyük oda arası, taralı iki parça arası: kapı mı açıklık mı? (105,5?)"
+  },
+  {
+   "id": "A2",
+   "duvar": "X1",
+   "a": [
+    314.2,
+    845.1
+   ],
+   "b": [
+    319.7,
+    929.8
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "WC kapısı 84,5 (yay WC içinde)"
+  },
+  {
+   "id": "A3",
+   "duvar": "H5",
+   "a": [
+    345.4,
+    1218.6
+   ],
+   "b": [
+    460.2,
+    1213.6
+   ],
+   "tur": "kapi",
+   "emin": false,
+   "not": "büyük oda giriş kapısı (yay), genişlik karalanmış (88?)"
+  }
+ ]
+}

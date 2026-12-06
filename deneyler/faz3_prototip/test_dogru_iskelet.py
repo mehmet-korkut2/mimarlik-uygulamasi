@@ -1,0 +1,27 @@
+"""Doğru iskeletler dondurulmuş mu? Değişiklik ancak dondurma.json'a sebebiyle yazılırsa geçer."""
+
+import hashlib
+import json
+from pathlib import Path
+
+D = Path(__file__).resolve().parent / "dogru_iskelet"
+KROKILER = ["01", "02", "03", "04", "05", "06", "07", "i03", "i04", "i05"]
+
+
+def test_ozetler_degismedi():
+    don = json.loads((D / "dondurma.json").read_text(encoding="utf-8"))
+    for ad, oz in don["dosyalar"].items():
+        assert hashlib.sha256((D / ad).read_bytes()).hexdigest() == oz, \
+            f"{ad} değişmiş: dondurma.json'a yeni özet + degisiklikler'e tarih/sebep yazılmalı"
+
+
+def test_butun_krokiler_var_ve_tutarli():
+    for kod in KROKILER:
+        d = json.loads((D / f"{kod}.json").read_text(encoding="utf-8"))
+        ids = {w["id"] for w in d["duvarlar"]}
+        assert len(ids) == len(d["duvarlar"]), f"{kod}: tekrarlı duvar adı"
+        for a in d.get("acikliklar", []):
+            assert a["duvar"] in ids, f"{kod}: {a['id']} bilinmeyen duvar"
+        for r in d["odalar"]:
+            assert set(r["duvarlar"]) <= ids and len(r["duvarlar"]) >= 3, f"{kod}: {r['ad']}"
+    assert json.loads((D / "07.json").read_text(encoding="utf-8")).get("basari_olcutune_girmez") is True

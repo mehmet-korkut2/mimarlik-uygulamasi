@@ -1,0 +1,31 @@
+{
+ "kroki": "03",
+ "hazirlayan": "Claude, ızgaralı kesitlerden elle (2026-12-06); oturtma iskelet_araci.oturt",
+ "notlar": [
+  "Tek oda, tek çizgi; sol duvar eğik. Kenar adları plan_03.py ile aynı (E1–E14).",
+  "Üstteki kesikli çizgi (225, h2) duvar değil: iskelete alınmadı.",
+  "Alt sağdaki kapı yalnız yay olarak çizilmiş; alt duvar çizgisi kesilmemiş. Açıklığın uçları yayın ayaklarından (plan_03 S9–S11, S13)."
+ ],
+ "duvarlar": [
+  {"id": "E1", "a": [440, 565], "b": [578, 555], "cizgi": "tek", "emin": true, "not": "üst sol 57"},
+  {"id": "E2", "a": [578, 555], "b": [580, 578], "cizgi": "tek", "emin": true, "not": "üst girinti sol yan 17"},
+  {"id": "E3", "a": [580, 578], "b": [640, 578], "cizgi": "tek", "emin": true, "not": "üst girinti 39"},
+  {"id": "E4", "a": [640, 578], "b": [640, 550], "cizgi": "tek", "emin": true, "not": "üst girinti sağ yan (17 mi 56 mı: S3)"},
+  {"id": "E5", "a": [640, 550], "b": [855, 540], "cizgi": "tek", "emin": true, "not": "üst sağ 97"},
+  {"id": "E6", "a": [855, 540], "b": [860, 850], "cizgi": "tek", "emin": true, "not": "sağ üst, yazılmamış (S5)"},
+  {"id": "E7", "a": [860, 850], "b": [910, 852], "cizgi": "tek", "emin": true, "not": "kademe 24"},
+  {"id": "E8", "a": [910, 852], "b": [930, 1205], "cizgi": "tek", "emin": true, "not": "sağ alt 236"},
+  {"id": "E9", "a": [930, 1205], "b": [668, 1212], "cizgi": "tek", "emin": true, "not": "alt sağ 115 + 65, kapı içinde"},
+  {"id": "E10", "a": [668, 1212], "b": [668, 1150], "cizgi": "tek", "emin": true, "not": "alt girinti sağ yan (5 mi 55 mi: S6)"},
+  {"id": "E11", "a": [668, 1150], "b": [600, 1150], "cizgi": "tek", "emin": true, "not": "alt girinti 36"},
+  {"id": "E12", "a": [600, 1150], "b": [600, 1210], "cizgi": "tek", "emin": true, "not": "alt girinti sol yan"},
+  {"id": "E13", "a": [600, 1210], "b": [325, 1232], "cizgi": "tek", "emin": true, "not": "alt sol 180"},
+  {"id": "E14", "a": [325, 1232], "b": [440, 565], "cizgi": "tek", "emin": true, "not": "sol, eğik 429"}
+ ],
+ "acikliklar": [
+  {"id": "A1", "duvar": "E9", "a": [905, 1206], "b": [820, 1208], "tur": "kapi", "emin": false, "not": "yalnız yay çizili; genişlik yazılmamış, uçlar yayın ayaklarından (S10, S13)"}
+ ],
+ "odalar": [
+  {"ad": "Oda", "duvarlar": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14"], "emin": true}
+ ]
+}
