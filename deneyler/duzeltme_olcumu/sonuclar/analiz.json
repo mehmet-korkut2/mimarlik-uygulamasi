@@ -1,0 +1,367 @@
+{
+ "rol": "olcum",
+ "kroki_kaynak": {
+  "03": {
+   "B": {
+    "iç mimar": {
+     "duzeltme": 2,
+     "toplam_ms": 16192,
+     "etkin_ms": 16179,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 16,
+      "son_listede": 14,
+      "dogru": 8,
+      "eksik": 8,
+      "fazla": 6
+     },
+     "asama_ms": {
+      "1": 16179,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   },
+   "A": {
+    "mimar": {
+     "duzeltme": 2,
+     "toplam_ms": 10592,
+     "etkin_ms": 10582,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 16,
+      "son_listede": 14,
+      "dogru": 8,
+      "eksik": 8,
+      "fazla": 6
+     },
+     "asama_ms": {
+      "1": 10582,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   }
+  },
+  "04": {
+   "A": {
+    "iç mimar": {
+     "duzeltme": 17,
+     "toplam_ms": 57802,
+     "etkin_ms": 57792,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 26,
+      "son_listede": 25,
+      "dogru": 21,
+      "eksik": 5,
+      "fazla": 4
+     },
+     "asama_ms": {
+      "1": 57792,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   },
+   "B": {
+    "mimar": {
+     "duzeltme": 16,
+     "toplam_ms": 53232,
+     "etkin_ms": 53224,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 26,
+      "son_listede": 24,
+      "dogru": 19,
+      "eksik": 7,
+      "fazla": 5
+     },
+     "asama_ms": {
+      "1": 53224,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   }
+  },
+  "05": {
+   "B": {
+    "iç mimar": {
+     "duzeltme": 16,
+     "toplam_ms": 77557,
+     "etkin_ms": 77543,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 35,
+      "son_listede": 31,
+      "dogru": 25,
+      "eksik": 10,
+      "fazla": 6
+     },
+     "asama_ms": {
+      "1": 77543,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   },
+   "A": {
+    "mimar": {
+     "duzeltme": 23,
+     "toplam_ms": 150048,
+     "etkin_ms": 150038,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 35,
+      "son_listede": 34,
+      "dogru": 28,
+      "eksik": 7,
+      "fazla": 6
+     },
+     "asama_ms": {
+      "1": 150038,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   }
+  },
+  "06": {
+   "A": {
+    "iç mimar": {
+     "duzeltme": 28,
+     "toplam_ms": 172707,
+     "etkin_ms": 172692,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 54,
+      "son_listede": 40,
+      "dogru": 27,
+      "eksik": 27,
+      "fazla": 13
+     },
+     "asama_ms": {
+      "1": 172692,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   },
+   "B": {
+    "mimar": {
+     "duzeltme": 38,
+     "toplam_ms": 202697,
+     "etkin_ms": 202690,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 54,
+      "son_listede": 53,
+      "dogru": 36,
+      "eksik": 18,
+      "fazla": 17
+     },
+     "asama_ms": {
+      "1": 202690,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   }
+  },
+  "07": {
+   "B": {
+    "iç mimar": {
+     "duzeltme": 17,
+     "toplam_ms": 70847,
+     "etkin_ms": 70835,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 44,
+      "son_listede": 35,
+      "dogru": 27,
+      "eksik": 17,
+      "fazla": 8
+     },
+     "asama_ms": {
+      "1": 70835,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   },
+   "A": {
+    "mimar": {
+     "duzeltme": 22,
+     "toplam_ms": 114758,
+     "etkin_ms": 114749,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 44,
+      "son_listede": 36,
+      "dogru": 28,
+      "eksik": 16,
+      "fazla": 8
+     },
+     "asama_ms": {
+      "1": 114749,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    }
+   }
+  }
+ },
+ "kaynak_toplam": {
+  "A": {
+   "duzeltme": 92,
+   "toplam_ms": 505907,
+   "etkin_ms": 505853,
+   "kroki": 5,
+   "dogru": 112,
+   "eksik": 63,
+   "fazla": 37,
+   "dogruluk_kroki": 5
+  },
+  "B": {
+   "duzeltme": 89,
+   "toplam_ms": 420525,
+   "etkin_ms": 420471,
+   "kroki": 5,
+   "dogru": 115,
+   "eksik": 60,
+   "fazla": 42,
+   "dogruluk_kroki": 5
+  }
+ },
+ "bitmemis": [],
+ "tur_ortalama_ms": {
+  "aday_secimi": 3043.5,
+  "ekleme": 8103.571428571428,
+  "emin_duzeltme": 35867,
+  "onay": 2815.264705882353,
+  "sayi_yok": 3897.5714285714284,
+  "yazma": 4720.952830188679
+ },
+ "emin_yanlis": {
+  "A": 0,
+  "B": 0
+ },
+ "baglama_yanlis": {
+  "A": 0,
+  "B": 0
+ },
+ "gizle_tahmini": {
+  "tahmin": true,
+  "kisi_ekleme_ort_ms": {
+   "iç mimar": 8103.571428571428,
+   "mimar": 8103.571428571428
+  },
+  "kisi_ekleme_kaynagi": {
+   "iç mimar": "genel ortalama",
+   "mimar": "kendi eklemeleri"
+  },
+  "kroki": {
+   "03": {
+    "B": {
+     "iç mimar": {
+      "sor_ms": 12987,
+      "sor_duzeltme": 2,
+      "gizle_ms": 16207,
+      "gizle_duzeltme": 2
+     }
+    },
+    "A": {
+     "mimar": {
+      "sor_ms": 8350,
+      "sor_duzeltme": 2,
+      "gizle_ms": 16207,
+      "gizle_duzeltme": 2
+     }
+    }
+   },
+   "04": {
+    "A": {
+     "iç mimar": {
+      "sor_ms": 56255,
+      "sor_duzeltme": 17,
+      "gizle_ms": 137761,
+      "gizle_duzeltme": 17
+     }
+    },
+    "B": {
+     "mimar": {
+      "sor_ms": 49874,
+      "sor_duzeltme": 16,
+      "gizle_ms": 129657,
+      "gizle_duzeltme": 16
+     }
+    }
+   },
+   "05": {
+    "B": {
+     "iç mimar": {
+      "sor_ms": 55768,
+      "sor_duzeltme": 16,
+      "gizle_ms": 129657,
+      "gizle_duzeltme": 16
+     }
+    },
+    "A": {
+     "mimar": {
+      "sor_ms": 73548,
+      "sor_duzeltme": 20,
+      "gizle_ms": 162071,
+      "gizle_duzeltme": 20
+     }
+    }
+   },
+   "06": {
+    "A": {
+     "iç mimar": {
+      "sor_ms": 171141,
+      "sor_duzeltme": 28,
+      "gizle_ms": 202589,
+      "gizle_duzeltme": 25
+     }
+    },
+    "B": {
+     "mimar": {
+      "sor_ms": 108522,
+      "sor_duzeltme": 22,
+      "gizle_ms": 145864,
+      "gizle_duzeltme": 18
+     }
+    }
+   },
+   "07": {
+    "B": {
+     "iç mimar": {
+      "sor_ms": 65415,
+      "sor_duzeltme": 17,
+      "gizle_ms": 137761,
+      "gizle_duzeltme": 17
+     }
+    },
+    "A": {
+     "mimar": {
+      "sor_ms": 58085,
+      "sor_duzeltme": 19,
+      "gizle_ms": 153968,
+      "gizle_duzeltme": 19
+     }
+    }
+   }
+  }
+ }
+}

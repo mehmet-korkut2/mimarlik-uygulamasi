@@ -1,0 +1,155 @@
+{
+ "rol": "isinma",
+ "kroki_kaynak": {
+  "02": {
+   "canli": {
+    "iç mimar": {
+     "duzeltme": 9,
+     "toplam_ms": 54338,
+     "etkin_ms": 54325,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 14,
+      "son_listede": 13,
+      "dogru": 12,
+      "eksik": 2,
+      "fazla": 1
+     },
+     "asama_ms": {
+      "1": 54325,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    },
+    "mimar": {
+     "duzeltme": 9,
+     "toplam_ms": 24035,
+     "etkin_ms": 24023,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 14,
+      "son_listede": 13,
+      "dogru": 12,
+      "eksik": 2,
+      "fazla": 1
+     },
+     "asama_ms": {
+      "1": 24023,
+      "2": 0,
+      "3": 0
+     },
+     "hazir_onayi": null
+    },
+    "pilot": {
+     "duzeltme": 9,
+     "toplam_ms": 123411,
+     "etkin_ms": 50476,
+     "bosta_ms": 0,
+     "dogruluk": {
+      "dogru_listede": 14,
+      "son_listede": 13,
+      "dogru": 12,
+      "eksik": 2,
+      "fazla": 1
+     },
+     "asama_ms": {
+      "1": 42527,
+      "2": 4990,
+      "3": 2959
+     },
+     "hazir_onayi": true
+    },
+    "pilot2": {
+     "duzeltme": 9,
+     "toplam_ms": 418701,
+     "etkin_ms": 33126,
+     "bosta_ms": 391322,
+     "dogruluk": {
+      "dogru_listede": 14,
+      "son_listede": 13,
+      "dogru": 12,
+      "eksik": 2,
+      "fazla": 1
+     },
+     "asama_ms": {
+      "1": 28920,
+      "2": 2383,
+      "3": 1823
+     },
+     "hazir_onayi": true
+    }
+   }
+  }
+ },
+ "kaynak_toplam": {
+  "canli": {
+   "duzeltme": 36,
+   "toplam_ms": 620485,
+   "etkin_ms": 161950,
+   "kroki": 4,
+   "dogru": 48,
+   "eksik": 8,
+   "fazla": 4,
+   "dogruluk_kroki": 4
+  }
+ },
+ "bitmemis": [],
+ "tur_ortalama_ms": {
+  "kapi_cevabi": 4417.75,
+  "onay": 2440.375,
+  "sayi_yok": 5649.5,
+  "yazma": 3653.6666666666665
+ },
+ "emin_yanlis": {
+  "canli": 0
+ },
+ "baglama_yanlis": {
+  "canli": 0
+ },
+ "gizle_tahmini": {
+  "tahmin": true,
+  "kisi_ekleme_ort_ms": {
+   "iç mimar": null,
+   "mimar": null,
+   "pilot": null,
+   "pilot2": null
+  },
+  "kisi_ekleme_kaynagi": {
+   "iç mimar": "genel ortalama",
+   "mimar": "genel ortalama",
+   "pilot": "genel ortalama",
+   "pilot2": "genel ortalama"
+  },
+  "kroki": {
+   "02": {
+    "canli": {
+     "iç mimar": {
+      "sor_ms": 29093,
+      "sor_duzeltme": 6,
+      "gizle_ms": null,
+      "gizle_duzeltme": 5
+     },
+     "mimar": {
+      "sor_ms": 12457,
+      "sor_duzeltme": 6,
+      "gizle_ms": null,
+      "gizle_duzeltme": 5
+     },
+     "pilot": {
+      "sor_ms": 28709,
+      "sor_duzeltme": 6,
+      "gizle_ms": null,
+      "gizle_duzeltme": 5
+     },
+     "pilot2": {
+      "sor_ms": 15706,
+      "sor_duzeltme": 6,
+      "gizle_ms": null,
+      "gizle_duzeltme": 5
+     }
+    }
+   }
+  }
+ }
+}

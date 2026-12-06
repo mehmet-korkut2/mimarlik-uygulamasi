@@ -185,6 +185,21 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 - [ ] **Birimsiz değerlerde birim:** sayıya bitişik "m"/"M" iyi okunuyor; birimsiz değerin birimi krokinin genelinden
   (baskın birim, değerin büyüklüğü) çıkarılmalı; karışık krokide (i01, i02) sorulmalı. Mimarın cevabı: görüşme 2, A-10.
 
+## Nerede kaldık (2026-12-06; birkaç gün ara, hocayla görüşmeden sonra devam)
+
+- **Faz 3 yöntem v2** (dal `faz3-prototip`, `deneyler/faz3_v2/RAPOR.md`): kullanıcının duvar çizdiği ekran, kâhinli
+  benzetimde 01–04 ve i04 başarılı, sessiz hata yok; tarayıcıda 02 baştan sona doğru DWG. **Ancak kullanıcının duvar
+  çizdiği ekran ana akış değil (kullanıcı kararı, 2026-12-06); Görev 7 tekrarı yapılmayacak.** Saklı test
+  (`ornekler/mimar_evi/`, m01) çalıştırılmadı; m01 için yalnız okuma v3 verisi var (içeriğine bakılmadı).
+- **CubiCasa5K hazır modeli** (dal `cubicasa-deney`, `deneyler/cubicasa/RAPOR.md`): güncel PyTorch'ta çalışıyor;
+  duvar F1 el krokilerinde ~0,25 (ortalama 0,247; v1 Aşama 1 0,256; defter krokilerinde 01–03'te 0), temiz çizimde
+  (i05) 0,83. **Lisans NC** (kod CC BY-NC 4.0, veri CC BY-NC-SA 4.0): ürüne alınamaz. **Sonuç: otomatik duvar bulma
+  için kendi verimizle eğitim gerekli.**
+- Açık: 05–06 doğru bağlamaları (mimar görüşmesi 2, D5), i03 zincir ölçü, yanlış öneri duvarları; pilot3 ve
+  `olcum-v2` bekliyor; birleştirilmemiş dallar: `faz3-prototip`, `cubicasa-deney` (main'e birleştirme kullanıcı
+  onayıyla).
+- **Yeni iş başlatılmayacak**; sonraki adım hocayla görüşmeden sonra belirlenecek.
+
 ## 7. İlerleme günlüğü
 
 | Tarih | Faz | Ne yapıldı | Sonraki adım |
@@ -234,3 +249,4 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 | 2026-12-06 | 3 | **Yöntem v1 sonucu (kullanıcıyla birlikte): başarı ölçütünü TUTMADI.** Aşama 2 + çizim doğru iskeletle doğru çalışıyor (01–02 kapanma farkını yakalıyor, 03 / i04 / i05 duvarlar ≤ 2 cm); **Aşama 1 (otomatik duvar bulma) başarısız** (duvar F1 0,26, oda ~0). **Görev 9 çalıştırılmadı; saklı test (`ornekler/mimar_evi/`) yöntem v2 için saklı.** m01 kondu; yalnız okuma v3 verisi hazırlandı (çıktıya bakılmadı). Onay bekleyen doğru ölçüler (05–06 bağlamaları) mimar görüşmesine | Yöntem v2 planı: kullanıcı iskeleti çizer (Aşama 1 soluk öneri), duvar çizilince sayı önerisi, Aşama 2 denetim; ölçüt süre + DWG doğruluğu; kalın duvar köşe kusuru |
 | 2026-12-06 | 3 | **Faz 3 yöntem v2, Görev 1–6** (dal `faz3-prototip`, `deneyler/faz3_v2/RAPOR.md`; tasarım ve başarı ölçütü kod öncesi `docs/superpowers/specs/2026-12-06-faz3-yontem-v2-design.md`, saklı test düzeni: iç mimar kullanır, doğru plan mimarın AutoCAD'i ve süresi): köşe birleştirme, mürekkebe oturtma, duvar başına sayı önerisi (ölçü çizgisi ayırt etmedi), ekran v2 (kullanıcı çizer, plan genelinde tutarlılık denetimi), DXF karşılaştırıcı, kâhinli benzetim. **Benzetimde 01–04 başarılı** (tahmini 3–7 dk), 05, 06, i03, i04, i05 değil (boylar; 05–06 bağlamaları onay bekliyor; i04/i05 sessiz hata açık). Ekran tarayıcıda tıklamayla denenmedi | Görev 7: kullanıcı 02 (ısınma), 04, 03, i05'i ekranda çizer; sonra Görev 8 (dondurma, saklı test) onayla |
 | 2026-12-06 | 3–4 | **Görev 7 ilk deneme başarısız** (kullanıcı, 02: aynı öneri 3–4 kez eklendi, 0 oda, yine de DWG; ekran yol göstermiyordu; kayıt arşivde). Düzeltildi: öneri tek tık + birleşik + alınınca kaybolur, yarım öneri en yakın duvara uzar, uç sürükleme, aynı duvar reddi, oda kapanmadan bitmez (bağlı olmayan köşe kırmızı), 02 rehberli alıştırma (12 adım). **Başsız Edge'de gerçek tıklamayla 02 baştan sona: DXF doğru planla birebir** (13/13 duvar, 13/13 boy, kapı). Öneriler duvarların çoğunu tam vermiyor; yanlış öneriler görünüyor (açık) | Kullanıcı Görev 7'yi tekrar dener (02 alıştırma, 04, 03, i05); sonra i04 sessiz hata düzeltmesi, Görev 8 |
+| 2026-12-06 | 3 | **CubiCasa5K deneyi** (dal `cubicasa-deney`, `deneyler/cubicasa/RAPOR.md`): hazır model güncel PyTorch'ta çalışıyor; duvar F1 el krokisinde ~0,25 (v1 0,256), temiz çizimde (i05) 0,83; lisans NC (ürüne alınamaz); sonuç: kendi verimizle eğitim gerekli. **Görev 7 tekrarı iptal** (kullanıcı: duvar çizilen ekran ana akış değil). Birkaç gün ara | Hocayla görüşme; sonra yön kararı |

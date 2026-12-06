@@ -1,0 +1,476 @@
+[
+ {
+  "kroki": "03",
+  "deger": "57",
+  "secenekler": [
+   "57",
+   "52"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "52"
+   ],
+   "mimar": [
+    "52"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "52",
+  "durum": "çözüldü",
+  "not": "7 kıvrık; 52 de olabilir"
+ },
+ {
+  "kroki": "03",
+  "deger": "97",
+  "secenekler": [
+   "97",
+   "98"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "98 de olabilir"
+ },
+ {
+  "kroki": "03",
+  "deger": "5",
+  "secenekler": [
+   "5",
+   "55"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "kapı solu, kıvrık işaretli; 55 ya da başka bir sayı olabilir"
+ },
+ {
+  "kroki": "04",
+  "deger": "?",
+  "secenekler": [
+   "675",
+   "67,5"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "WC sağ altında karalanmış sayı; 675 / 67,5 olabilir"
+ },
+ {
+  "kroki": "05",
+  "deger": "94,5",
+  "secenekler": [
+   "94,5",
+   "95,5",
+   "96,5"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "96,5"
+   ],
+   "mimar": [
+    "96,5"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "96,5",
+  "durum": "çözüldü",
+  "not": "virgüllü; 95,5 / 96,5 olabilir"
+ },
+ {
+  "kroki": "05",
+  "deger": "98",
+  "secenekler": [
+   "98",
+   "90"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "WC köşesinde küçük; 90 olabilir"
+ },
+ {
+  "kroki": "05",
+  "deger": "60",
+  "secenekler": [
+   "60",
+   "160"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "60"
+   ],
+   "mimar": [
+    "60"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "60",
+  "durum": "çözüldü",
+  "not": "önünde bir çizgi var; 160 olabilir"
+ },
+ {
+  "kroki": "05",
+  "deger": "73",
+  "secenekler": [
+   "73",
+   "23"
+  ],
+  "kisiler": {
+   "mimar": [
+    "73"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "23 de olabilir"
+ },
+ {
+  "kroki": "05",
+  "deger": "269",
+  "secenekler": [
+   "269",
+   "279"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "H=269; 279 de olabilir"
+ },
+ {
+  "kroki": "05",
+  "deger": "?",
+  "secenekler": [
+   "88"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "kapı yayı yanında karalanmış; 88 olabilir"
+ },
+ {
+  "kroki": "06",
+  "deger": "26,6",
+  "secenekler": [
+   "26,6",
+   "26,10",
+   "26,5"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "26,6"
+   ],
+   "mimar": [
+    "26,6"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "26,6",
+  "durum": "çözüldü",
+  "not": "virgüllü; 26,10 / 26,5 olabilir"
+ },
+ {
+  "kroki": "06",
+  "deger": "15",
+  "secenekler": [
+   "15"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "üstü kısmen çizili"
+ },
+ {
+  "kroki": "06",
+  "deger": "518",
+  "secenekler": [
+   "518"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "518"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "ilk hane belirsiz"
+ },
+ {
+  "kroki": "06",
+  "deger": "868",
+  "secenekler": [
+   "868",
+   "898"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "868"
+   ],
+   "mimar": [
+    "868"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "868",
+  "durum": "çözüldü",
+  "not": "898 de olabilir"
+ },
+ {
+  "kroki": "06",
+  "deger": "195",
+  "secenekler": [
+   "195"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "üstünden geçilmiş"
+ },
+ {
+  "kroki": "06",
+  "deger": "259",
+  "secenekler": [
+   "259",
+   "250",
+   "253"
+  ],
+  "kisiler": {
+   "mimar": [
+    "259"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "H=259 (Oda 1); 250 / 253 olabilir"
+ },
+ {
+  "kroki": "06",
+  "deger": "88",
+  "secenekler": [
+   "88",
+   "48"
+  ],
+  "kisiler": {
+   "mimar": [
+    "48"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "köşede küçük; 48 olabilir"
+ },
+ {
+  "kroki": "06",
+  "deger": "45",
+  "secenekler": [
+   "45"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "'45+2' gibi, üstünde ayrı bir '2' var; anlamı mimara"
+ },
+ {
+  "kroki": "06",
+  "deger": "24",
+  "secenekler": [
+   "24"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "küçük, duvar ucunda"
+ },
+ {
+  "kroki": "06",
+  "deger": "38",
+  "secenekler": [
+   "38"
+  ],
+  "kisiler": {
+   "mimar": [
+    "38"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "küçük, 24'ün altında"
+ },
+ {
+  "kroki": "07",
+  "deger": "27",
+  "secenekler": [
+   "27"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "112 yanında küçük"
+ },
+ {
+  "kroki": "07",
+  "deger": "137",
+  "secenekler": [
+   "137",
+   "133"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "133"
+   ],
+   "mimar": [
+    "133"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "133",
+  "durum": "çözüldü",
+  "not": "7 '>' gibi; 133 olabilir"
+ },
+ {
+  "kroki": "07",
+  "deger": "104",
+  "secenekler": [
+   "104",
+   "107"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "104"
+   ],
+   "mimar": [
+    "104"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "104",
+  "durum": "çözüldü",
+  "not": "107 de olabilir"
+ },
+ {
+  "kroki": "07",
+  "deger": "15",
+  "secenekler": [
+   "15"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "15"
+   ],
+   "mimar": [
+    "15"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "15",
+  "durum": "çözüldü",
+  "not": ""
+ },
+ {
+  "kroki": "07",
+  "deger": "22,5",
+  "secenekler": [
+   "22,5",
+   "12,5"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "virgüllü; 12,5 olabilir"
+ },
+ {
+  "kroki": "07",
+  "deger": "50,5",
+  "secenekler": [
+   "50,5"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "mavi, küçük, '50,5 cm' gibi; not olabilir"
+ },
+ {
+  "kroki": "07",
+  "deger": "23",
+  "secenekler": [
+   "23",
+   "25"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "23",
+    "25"
+   ],
+   "mimar": [
+    "23",
+    "25"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "25 olabilir"
+ },
+ {
+  "kroki": "07",
+  "deger": "67",
+  "secenekler": [
+   "67",
+   "7",
+   "63"
+  ],
+  "kisiler": {
+   "iç mimar": [
+    "63"
+   ],
+   "mimar": [
+    "63"
+   ]
+  },
+  "olcum_kisi": 2,
+  "cevap": "63",
+  "durum": "çözüldü?",
+  "not": "63 krokinin kesin sayılarında başka yerde de geçiyor; gözle kontrol edin"
+ },
+ {
+  "kroki": "07",
+  "deger": "157",
+  "secenekler": [
+   "157"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "7 '>' gibi"
+ },
+ {
+  "kroki": "07",
+  "deger": "107",
+  "secenekler": [
+   "107"
+  ],
+  "kisiler": {},
+  "olcum_kisi": 2,
+  "cevap": null,
+  "durum": "belirsiz",
+  "not": "sol alt, kesikli çizgi yanında"
+ }
+]
