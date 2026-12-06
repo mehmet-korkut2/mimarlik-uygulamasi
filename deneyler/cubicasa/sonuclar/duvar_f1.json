@@ -1,0 +1,200 @@
+{
+ "01": {
+  "ham": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 8
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 8
+  },
+  "v1_f1": 0.444
+ },
+ "02": {
+  "ham": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 12
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 12
+  },
+  "v1_f1": 0.357
+ },
+ "03": {
+  "ham": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 14
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 14
+  },
+  "v1_f1": 0.25
+ },
+ "04": {
+  "ham": {
+   "kesinlik": 0.333,
+   "duyarlilik": 0.2,
+   "f1": 0.25,
+   "eslesen": 2,
+   "bulunan": 6,
+   "dogru": 10
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.444,
+   "duyarlilik": 0.4,
+   "f1": 0.421,
+   "eslesen": 4,
+   "bulunan": 9,
+   "dogru": 10
+  },
+  "v1_f1": 0.148
+ },
+ "05": {
+  "ham": {
+   "kesinlik": 0.429,
+   "duyarlilik": 0.176,
+   "f1": 0.25,
+   "eslesen": 3,
+   "bulunan": 7,
+   "dogru": 17
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.6,
+   "duyarlilik": 0.176,
+   "f1": 0.273,
+   "eslesen": 3,
+   "bulunan": 5,
+   "dogru": 17
+  },
+  "v1_f1": 0.286
+ },
+ "06": {
+  "ham": {
+   "kesinlik": 0.333,
+   "duyarlilik": 0.118,
+   "f1": 0.174,
+   "eslesen": 2,
+   "bulunan": 6,
+   "dogru": 17
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.667,
+   "duyarlilik": 0.118,
+   "f1": 0.2,
+   "eslesen": 2,
+   "bulunan": 3,
+   "dogru": 17
+  },
+  "v1_f1": 0.185
+ },
+ "i03": {
+  "ham": {
+   "kesinlik": 0.25,
+   "duyarlilik": 0.5,
+   "f1": 0.333,
+   "eslesen": 5,
+   "bulunan": 20,
+   "dogru": 10
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.5,
+   "duyarlilik": 0.4,
+   "f1": 0.444,
+   "eslesen": 4,
+   "bulunan": 8,
+   "dogru": 10
+  },
+  "v1_f1": 0.111
+ },
+ "i04": {
+  "ham": {
+   "kesinlik": 0.385,
+   "duyarlilik": 0.385,
+   "f1": 0.385,
+   "eslesen": 5,
+   "bulunan": 13,
+   "dogru": 13
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 13
+  },
+  "v1_f1": 0.296
+ },
+ "i05": {
+  "ham": {
+   "kesinlik": 0.806,
+   "duyarlilik": 0.853,
+   "f1": 0.829,
+   "eslesen": 29,
+   "bulunan": 36,
+   "dogru": 34
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 34
+  },
+  "v1_f1": 0.225
+ },
+ "07": {
+  "ham": {
+   "kesinlik": 1.0,
+   "duyarlilik": 0.057,
+   "f1": 0.108,
+   "eslesen": 2,
+   "bulunan": 2,
+   "dogru": 35
+  },
+  "cizgi_silinmis": {
+   "kesinlik": 0.0,
+   "duyarlilik": 0.0,
+   "f1": 0.0,
+   "eslesen": 0,
+   "bulunan": 0,
+   "dogru": 35
+  },
+  "v1_f1": 0.297
+ },
+ "_ozet": {
+  "ortalama_f1": {
+   "ham": 0.247,
+   "cizgi_silinmis": 0.149,
+   "v1": 0.256
+  },
+  "sure_s": 32
+ }
+}
