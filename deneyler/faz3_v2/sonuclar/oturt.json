@@ -1,0 +1,142 @@
+{
+ "01": {
+  "duvar": 8,
+  "h": 24.0,
+  "ham": {
+   "ort_h": 0.75,
+   "le_05h": 0.21
+  },
+  "oturt": {
+   "ort_h": 0.16,
+   "le_05h": 0.92
+  },
+  "tur_dogru": 0.71,
+  "cift_k_hata_h": null
+ },
+ "02": {
+  "duvar": 12,
+  "h": 32.5,
+  "ham": {
+   "ort_h": 0.72,
+   "le_05h": 0.25
+  },
+  "oturt": {
+   "ort_h": 0.05,
+   "le_05h": 0.86
+  },
+  "tur_dogru": 0.89,
+  "cift_k_hata_h": null
+ },
+ "03": {
+  "duvar": 14,
+  "h": 16.0,
+  "ham": {
+   "ort_h": 0.76,
+   "le_05h": 0.23
+  },
+  "oturt": {
+   "ort_h": 0.23,
+   "le_05h": 0.77
+  },
+  "tur_dogru": 0.79,
+  "cift_k_hata_h": null
+ },
+ "04": {
+  "duvar": 10,
+  "h": 19.0,
+  "ham": {
+   "ort_h": 0.76,
+   "le_05h": 0.15
+  },
+  "oturt": {
+   "ort_h": 0.34,
+   "le_05h": 0.57
+  },
+  "tur_dogru": 0.8,
+  "cift_k_hata_h": 0.12
+ },
+ "05": {
+  "duvar": 17,
+  "h": 19.0,
+  "ham": {
+   "ort_h": 0.68,
+   "le_05h": 0.3
+  },
+  "oturt": {
+   "ort_h": 0.56,
+   "le_05h": 0.48
+  },
+  "tur_dogru": 0.8,
+  "cift_k_hata_h": 0.41
+ },
+ "06": {
+  "duvar": 17,
+  "h": 17.0,
+  "ham": {
+   "ort_h": 0.68,
+   "le_05h": 0.21
+  },
+  "oturt": {
+   "ort_h": 0.58,
+   "le_05h": 0.46
+  },
+  "tur_dogru": 0.59,
+  "cift_k_hata_h": 0.15
+ },
+ "i03": {
+  "duvar": 10,
+  "h": 11.0,
+  "ham": {
+   "ort_h": 0.74,
+   "le_05h": 0.25
+  },
+  "oturt": {
+   "ort_h": 0.24,
+   "le_05h": 0.63
+  },
+  "tur_dogru": 0.9,
+  "cift_k_hata_h": 0.04
+ },
+ "i04": {
+  "duvar": 13,
+  "h": 13.0,
+  "ham": {
+   "ort_h": 0.74,
+   "le_05h": 0.28
+  },
+  "oturt": {
+   "ort_h": 0.16,
+   "le_05h": 0.6
+  },
+  "tur_dogru": 0.74,
+  "cift_k_hata_h": null
+ },
+ "i05": {
+  "duvar": 34,
+  "h": 13.0,
+  "ham": {
+   "ort_h": 0.69,
+   "le_05h": 0.25
+  },
+  "oturt": {
+   "ort_h": 0.26,
+   "le_05h": 0.65
+  },
+  "tur_dogru": 0.76,
+  "cift_k_hata_h": null
+ },
+ "07": {
+  "duvar": 35,
+  "h": 22.0,
+  "ham": {
+   "ort_h": 0.68,
+   "le_05h": 0.26
+  },
+  "oturt": {
+   "ort_h": 0.56,
+   "le_05h": 0.48
+  },
+  "tur_dogru": 0.62,
+  "cift_k_hata_h": 0.01
+ }
+}
