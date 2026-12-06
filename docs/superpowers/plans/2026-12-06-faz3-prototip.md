@@ -335,3 +335,4 @@ mimar_evi: fotoğraf yok (2026-12-06); gelince okuma v3 verisi çıktısına bak
   çift → varsayım, tek → 0 — oran yorumu sade — yanlışsa çözücüde kalınlık düzeltmesi değişir. Ruling: B değerleri
   boy hatası ölçümüne girmez (ölçeksiz oran tahmini) — yanlışsa ölçülen duvar azalır. Ruling: açıklık parçası yalnız
   genişlik yazılıysa — test gevşetildi.
+- Görev 2: complete. mimarlik/faz3/iskelet.py, olc.py (asama1_olc, geometri_olc, --kendisi hepsi 1,00), kahin.py iskeleti, sızıntı testi; 29 test.
