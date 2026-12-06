@@ -343,3 +343,12 @@ mimar_evi: fotoğraf yok (2026-12-06); gelince okuma v3 verisi çıktısına bak
   (SORU_BANDI); doğru cevap eki `dogru_olcu/egik.py` (dondurma.json degisiklikler'e yazıldı). Ruling: parça sınırı =
   açıklık ucu + çizgili duvar birleşimi; zincir ölçü (i03, 06) düğümle hizalanmazsa kısıt olamıyor (i03 2/32) —
   bilinen sınır, rapora. Ruling: kapanma vektörü yalnız ortak duvarsız odada; çok odalıda en büyük artık.
+- Görev 4: (sürüyor) `asama2/sayilar.py`, `baglama.py`, `akis.py` (arama + sorular + akış), kâhin cevapları,
+  `asama2_okuma.py`; testler 14/14. okuma v3 `okuma_v3.py hazirla` (01, 02, i03–i05). İlk sonuç 03: 16 soru, 6/7
+  ≤2 cm; 04: 19 soru, 4/9 (okuma cevabı hedefi sabitlemiyordu → düzeltildi). Sonra: bütün krokiler, inceleme
+  (taze alt ajan), commit.
+- Görev 5: kod hazır (`mimarlik/faz3/cizim.py`, test 1/1, `ciz_dogru.py`); DWG üretimi tam okumalar gelince.
+  Düzeltme: açıklık düğümleri serbest kalıyordu → oran ipucu her düğüm aralığına, sabitleme ağırlığı artırıldı.
+- Görev 6–7 (birlikte, tek modül `asama1/iskelet_bul.py`; Ruling: planın 6 dosyası tek modülde — küçük prototip):
+  sentetik testler 3/3; gerçek 03–07 ilk ölçüm duvar F1 0,21–0,35, oda 0 → Aşama 1 ZAYIF. 1. deneme (soluk kâğıt
+  çizgisi ayırma) kötüleştirdi (F1 0,28 → 0,14), geri alındı (kodda not). Karar Görev 7 sonunda: B planı.

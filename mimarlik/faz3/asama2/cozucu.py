@@ -158,6 +158,12 @@ def parcalar(isk: Iskelet, tol: float = TOL_PX) -> dict[str, list[tuple[int, int
     return out
 
 
+def parca_bolutleri(isk: Iskelet, tol: float = TOL_PX) -> dict[str, list[tuple[tuple, tuple, str]]]:
+    """Parçaların fotoğraftaki uçları (px): {duvar: [(p, q, tur)]} (bağlama için)."""
+    pts, _, _ = _dugumler(isk, tol)
+    return {w: [(pts[a], pts[b], t) for a, b, t in ps] for w, ps in parcalar(isk, tol).items()}
+
+
 def _acik_dugumler(isk: Iskelet, tol: float) -> set[int]:
     _, _, acik = _dugumler(isk, tol)
     return {j for v in acik.values() for ab in v for j in ab}
@@ -191,14 +197,11 @@ def cozu(isk: Iskelet, kisitlar: list[Kisit], kalinlik: dict[str, float] | None 
             r[2 * j], r[2 * j + 1], r[2 * a], r[2 * a + 1] = -uy, ux, uy, -ux
             satir_sert.append(r * AGIR_YON)
             b_sert.append(0.0)
-    r = satir()
-    r[0] = 1
-    satir_sert.append(r)
-    b_sert.append(0.0)
-    r = satir()
-    r[1] = 1
-    satir_sert.append(r)
-    b_sert.append(0.0)
+    for eksen in (0, 1):                      # sabitleme: ilk düğüm (0, 0)
+        r = satir()
+        r[eksen] = AGIR_YON
+        satir_sert.append(r)
+        b_sert.append(0.0)
 
     def uzunluk_satiri(w_id, p):
         ux, uy = yon[w_id]
@@ -252,11 +255,18 @@ def cozu(isk: Iskelet, kisitlar: list[Kisit], kalinlik: dict[str, float] | None 
             if px > 0:
                 oranlar.append(k.deger_cm / px)
     olcek = float(np.median(oranlar)) if oranlar else None
-    satir_oran, b_oran = [], []
+    satir_oran, b_oran = [], []                 # her duvarın ardışık düğüm aralıkları ≈ piksel × ölçek
     for w in isk.duvarlar:
-        g, _ = uzunluk_satiri(w.id, None)
-        satir_oran.append(g * AGIR_ORAN)
-        b_oran.append(w.boy_px * (olcek or 1.0) * AGIR_ORAN)
+        ux, uy = yon[w.id]
+        for j0, j1 in zip(sira[w.id], sira[w.id][1:]):
+            g = satir()
+            g[2 * j1] += ux
+            g[2 * j1 + 1] += uy
+            g[2 * j0] -= ux
+            g[2 * j0 + 1] -= uy
+            px = (pts[j1][0] - pts[j0][0]) * ux + (pts[j1][1] - pts[j0][1]) * uy
+            satir_oran.append(g * AGIR_ORAN)
+            b_oran.append(px * (olcek or 1.0) * AGIR_ORAN)
     b_cekirdek = np.array(b_sert + b_say)
     x0, *_ = np.linalg.lstsq(A_cekirdek, b_cekirdek, rcond=None)
     if bos.size:                                  # oran ipucu yalnız belirlenemeyen yönlerde (kısıtlar bozulmaz)

@@ -224,5 +224,21 @@ def dogrula():
         encoding="utf-8")
 
 
+def hazirla():
+    """Faz 3 için: 01, 02 (Florence karo yeniden), i03–i05 (kayıtlı internet karo okuması) + GLM → ekran biçimi
+    veri/okuma_v3/<kod>_v3_ekran.json (03–07 `dogrula` ile zaten var)."""
+    from mimarlik.ekran.veri import kaydet
+    ornek = REPO / "ornekler"
+    isler = {"01": ornek / "01_kolay_tek_oda_180x140.jpg", "02": ornek / "02_kolay_tek_oda_300x240.jpg",
+             **{p.name[:3]: p for p in sorted((ornek / "internet").glob("i0[345]_*"))}}
+    ik = REPO / "deneyler" / "internet_krokileri" / "sonuclar" / "karo.json"
+    hazir = {k: v["tespitler"] for k, v in json.loads(ik.read_text(encoding="utf-8")).items() if k in isler}
+    ham = _oku_hepsi(isler, hazir)
+    for k, p in isler.items():
+        v = ekran_verisi(k, p.relative_to(REPO).as_posix(), ham[k]["florence"], ham[k]["glm"], "A")
+        kaydet(v, HAM / f"{k}_v3_ekran.json")
+        print(f"{k}: {len(v.yerler)} yer", flush=True)
+
+
 if __name__ == "__main__":
-    {"mimar_evi": mimar_evi, "dogrula": dogrula}[sys.argv[1]]()
+    {"mimar_evi": mimar_evi, "dogrula": dogrula, "hazirla": hazirla}[sys.argv[1]]()
