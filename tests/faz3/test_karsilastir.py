@@ -49,3 +49,13 @@ def test_eksik_duvar_ve_parcali_cizgi_birlesir(tmp_path):
     r = karsilastir(p, d)
     assert r["duvar"]["eslesen"] == 3 and r["duvar"]["eksik"] == 1 and r["duvar"]["fazla"] == 0
     assert r["aciklik"]["eslesen"] == 1 and r["aciklik"]["eksik"] == 0
+
+
+def test_yayilmis_kucuk_hatalarda_donmeden_hizalar(tmp_path):
+    """Boylar 3–5 cm farklı (çözümde yayılmış kapanma farkı; duvarlar eksene paralel kalır): 0° ve hepsi eşleşir."""
+    L = [(0, 0), (400, 0), (400, 150), (200, 150), (200, 300), (0, 300)]
+    d = _dxf(tmp_path / "d.dxf", list(zip(L, L[1:] + L[:1])))
+    K = [(0, 0), (404, 0), (404, 147), (205, 147), (205, 303), (0, 303)]
+    r = karsilastir(_dxf(tmp_path / "p.dxf", list(zip(K, K[1:] + K[:1]))), d)
+    a = r["hizalama"]["aci"] % 360
+    assert min(a, 360 - a) <= 2 and r["duvar"]["eslesen"] == 6

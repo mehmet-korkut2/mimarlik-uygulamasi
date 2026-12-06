@@ -126,3 +126,30 @@ def test_kisa_duvar_reddedilir_ve_asama_korunur():
     o.cizim_tamam()
     with pytest.raises(RuntimeError):
         o.duvar_ekle((100, 100), (100, 600))
+
+
+def test_koseye_yakin_uc_duvari_bolmez_koseye_yapisir():
+    o = _oturum()
+    o.duvar_ekle((100, 100), (900, 100), otur=False)
+    pay = o.pay
+    o.duvar_ekle((100 + 1.3 * pay, 100), (100 + 1.3 * pay, 600), otur=False)   # köşeye 1,3·pay: bölme yok
+    assert len([w for w in o.isk.duvarlar if abs(w.a[1] - 100) < 1 and abs(w.b[1] - 100) < 1]) == 1
+    assert any(math.dist(w.a, (100, 100)) < 1e-6 for w in o.isk.duvarlar if w.id != "d1")
+
+
+def test_hicbir_duvara_dusmeyen_sayi_kontrolde():
+    o = _oturum()
+    _iki_oda(o)
+    o.ata((100, 300), (900, 330), 777, kaynak="yaz")              # duvar doğrusunda değil
+    o.cizim_tamam()
+    assert any("Kullanılmayan sayı 777" in n for n in o.notlar(o.coz()))
+
+
+def test_once_cizilen_kolun_ucu_sonra_cizilen_duvari_boler():
+    o = _oturum()
+    o.duvar_ekle((300, 300), (500, 303), otur=False)                 # kol: ucu (500, 303)
+    o.duvar_ekle((500, 100), (500, 600), otur=False)                 # gövde sonra, kolun ucundan geçiyor
+    dikey = [w for w in o.isk.duvarlar if abs(w.a[0] - 500) < 1 and abs(w.b[0] - 500) < 1]
+    assert len(dikey) == 2                                           # gövde bölündü
+    kol = o.isk.duvarlar[0]
+    assert any(math.dist(kol.b, u) < 1e-6 for w in dikey for u in (w.a, w.b))

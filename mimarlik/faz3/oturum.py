@@ -103,9 +103,9 @@ class Oturum:
         self.isk, self.atamalar, self.mesafeler, self.kalinlik_yazili, self._n = self._yigin.pop()
         return True
 
-    def _dugum(self, p):
+    def _dugum(self, p, pay=None):
         """p'ye `pay` içinde en yakın var olan duvar ucu."""
-        en, q = self.pay, None
+        en, q = pay or self.pay, None
         for w in self.isk.duvarlar:
             for u in (w.a, w.b):
                 d = math.dist(p, u)
@@ -126,14 +126,14 @@ class Oturum:
             self.kalinlik_yazili[yeni.id] = self.kalinlik_yazili[w.id]
 
     def _uca_yapistir(self, tik, aday):
-        """Duvar ucu: tıklamaya yakın düğüm; yoksa oturmuş doğrunun ucu (kesişim) bir duvarın üstündeyse o duvarı
-        böler."""
-        q = self._dugum(tik)
+        """Duvar ucu: tıklamaya ya da oturmuş uca 2·pay içinde düğüm varsa o (köşenin hemen yanında küçük parça
+        kalmasın); yoksa oturmuş doğrunun ucu bir duvarın üstündeyse (uçlarından 2·pay uzakta) o duvarı böler."""
+        q = self._dugum(tik) or self._dugum(aday) or self._dugum(tik, 2 * self.pay) or self._dugum(aday, 2 * self.pay)
         if q is not None:
             return q
         for w in list(self.isk.duvarlar):
             t, d, L, izd = _izdusum(aday, w.a, w.b)
-            if self.pay < t < L - self.pay and d <= self.pay:
+            if 2 * self.pay < t < L - 2 * self.pay and d <= self.pay:
                 self._bol(w, izd)
                 return izd
         return aday
@@ -156,7 +156,26 @@ class Oturum:
         w = Duvar(self._yeni_id(), A, B, cizgi or (o.cizgi if o is not None and o.oturdu else "tek"),
                   o.kalinlik_px if o is not None and o.oturdu else None)
         self.isk.duvarlar.append(w)
+        self._ustundeki_uclar(w)
         return w
+
+    def _ustundeki_uclar(self, w: Duvar) -> None:
+        """Daha önce çizilmiş bir duvarın ucu yeni duvarın üstüne düşüyorsa (T birleşiminde kol önce çizilmiş): uç
+        duvara taşınır (o ucu kullanan bütün duvarlarda) ve yeni duvar orada bölünür."""
+        uclar = {u for v in self.isk.duvarlar if v is not w for u in (v.a, v.b)}
+        adaylar = []
+        for u in uclar:
+            t, d, L, izd = _izdusum(u, w.a, w.b)
+            if 2 * self.pay < t < L - 2 * self.pay and d <= self.pay:
+                adaylar.append((t, u, izd))
+        parca = w
+        for _, u, izd in sorted(adaylar, key=lambda x: -x[0]):   # uzaktan yakına: w.a→izd parçası w'de kalır
+            for v in self.isk.duvarlar:
+                if v.a == u:
+                    v.a = izd
+                if v.b == u:
+                    v.b = izd
+            self._bol(parca, izd)
 
     def duvar_sil(self, wid: str) -> None:
         self._cizim_asamasi()
@@ -342,6 +361,9 @@ class Oturum:
         par = sorted({w for w, _ in c.parca_belirsiz} - set(c.belirsiz))
         if par:
             out.append(f"Açıklık / parça yeri fotoğraftan oranla: {', '.join(par)}")
+        for x in self.atamalar:
+            if not self.hedefler(x.P, x.Q):
+                out.append(f"Kullanılmayan sayı {x.deger:g} cm: hiçbir duvarın üstüne düşmüyor")
         for k, e in c.artik:
             if abs(e) > ESIK_ARTIK:
                 hd = ", ".join(w if p is None else f"{w}/{p + 1}" for w, p in k.hedefler)

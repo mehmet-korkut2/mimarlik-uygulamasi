@@ -138,7 +138,10 @@ def hizala(p, d):
                     break
                 t = t + (Ud[j[yakin]] - Up[yakin]).mean(axis=0)
             Up = _uclar(pr) + t
-            puan = int((np.linalg.norm(Up[:, None, :] - Ud[None, :, :], axis=2).min(axis=1) <= 3.0).sum())
+            en_yakin = np.linalg.norm(Up[:, None, :] - Ud[None, :, :], axis=2).min(axis=1)
+            yakin = en_yakin <= ESLESME_CM               # puan: eşleşme eşiğindeki uç sayısı, eşitlikte ort. uzaklık
+            puan = (int(yakin.sum()), -round(float(en_yakin[yakin].mean())) if yakin.any() else 0.0,
+                    -min(aci % 360, 360 - aci % 360))   # eşitlikte küçük döndürme
             if en is None or puan > en[3]:
                 en = ([(a + t, b + t) for a, b in pr], aci, t, puan)
     return en
