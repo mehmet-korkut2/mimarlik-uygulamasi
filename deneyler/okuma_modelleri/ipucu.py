@@ -127,7 +127,7 @@ def tablo():
             print(f"{ad:<12}" + "".join(f"{h:>16}" for h in hucre) +
                   f"{top['kapsam']:>7}/{top['eksik']} (+{top['gurultu']})")
     print("\nhücre: eksiklerden ipucunda olan / eksik (ipucundaki gürültü)")
-    (KLASOR / "sonuclar" / "ipucu.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding="utf-8")
+    (KLASOR / "sonuclar" / f"ipucu{'_suzgecli' if SUZGEC else ''}.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
