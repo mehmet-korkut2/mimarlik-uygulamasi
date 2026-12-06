@@ -92,9 +92,10 @@ def kumele(ets):
 
 
 def sinifla(kumeler, dogru):
-    """→ {kroki: Counter(güven)}, kutusu bulunamayan doğru değer sayısı."""
+    """→ {kroki: Counter(güven)}, kutusu bulunamayan doğru değer sayısı, doğrulanmış yerler
+    [{kroki, kutu, deger, guc}] (kutu: kümede önce insan etiketinin kutusu)."""
     kalan = {k: Counter(v) for k, v in dogru.items()}
-    sonuc = defaultdict(Counter)
+    sonuc, yerler = defaultdict(Counter), []
     # önce güçlüler değer kotasını alsın
     def anahtar(k):
         insan = {e[4] for e in k if e[3]}
@@ -113,8 +114,10 @@ def sinifla(kumeler, dogru):
         kalan[kroki][deger] -= 1
         guc = "güçlü" if len({e[4] for e in k if e[3] and e[2] == deger}) >= 2 else "orta" if insan_kisi else "zayıf"
         sonuc[kroki][guc] += 1
+        kutu = next((e[1] for e in k if e[3]), k[0][1])
+        yerler.append({"kroki": kroki, "kutu": [float(v) for v in kutu], "deger": deger, "guc": guc})
     kutusuz = {k: sum(v.values()) for k, v in kalan.items()}
-    return sonuc, kutusuz
+    return sonuc, kutusuz, yerler
 
 
 def internet(dogru_int):
@@ -137,7 +140,7 @@ def main():
     dogru = dogru_listeleri()
     ets = [e for e in etiketler(REPO / "kayitlar") if e[0] in dogru]
     kumeler = kumele(ets)
-    sonuc, kutusuz = sinifla(kumeler, dogru)
+    sonuc, kutusuz, _ = sinifla(kumeler, dogru)
     print(f"Kayıtlardaki etiket: {len(ets)} (kişi × yer), fiziksel yer (IoU ≥ 0,5): {len(kumeler)}")
     print(f"{'kroki':<6}{'liste':>6}{'güçlü':>7}{'orta':>6}{'zayıf':>7}{'çelişki':>9}{'kutusuz':>9}")
     top = Counter()

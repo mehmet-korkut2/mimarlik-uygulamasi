@@ -19,10 +19,11 @@ def _pil(bgr):
 
 
 class Glm:
-    def __init__(self, dtype="float16", sinir=512):
+    def __init__(self, dtype="float16", sinir=512, ceza=None):
         import torch
         from transformers import AutoModelForMultimodalLM, AutoProcessor
         self.torch, self.sinir = torch, sinir
+        self.ek = {"repetition_penalty": ceza} if ceza else {}
         self.islemci = AutoProcessor.from_pretrained(GLM)
         self.model = AutoModelForMultimodalLM.from_pretrained(GLM, dtype=getattr(torch, dtype)).to("cuda").eval()
 
@@ -33,7 +34,7 @@ class Glm:
         if "pixel_values" in girdi:
             girdi["pixel_values"] = girdi["pixel_values"].to(self.model.dtype)
         with self.torch.no_grad():
-            cikti = self.model.generate(**girdi, max_new_tokens=self.sinir, do_sample=False)
+            cikti = self.model.generate(**girdi, max_new_tokens=self.sinir, do_sample=False, **self.ek)
         metin = self.islemci.decode(cikti[0][girdi["input_ids"].shape[-1]:], skip_special_tokens=True)
         return [{"metin": s.strip(), "kutu": None} for s in metin.splitlines() if s.strip()]
 
@@ -43,10 +44,11 @@ _LOC = re.compile(r"<\|LOC_(\d+)\|>")
 
 
 class Paddle:
-    def __init__(self, dtype="float16", sinir=512):
+    def __init__(self, dtype="float16", sinir=512, ceza=None):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
         self.torch, self.sinir = torch, sinir
+        self.ek = {"repetition_penalty": ceza} if ceza else {}
         self.islemci = AutoProcessor.from_pretrained(PADDLE)
         self.model = AutoModelForImageTextToText.from_pretrained(PADDLE, dtype=getattr(torch, dtype)).to("cuda").eval()
 
@@ -57,7 +59,7 @@ class Paddle:
         if "pixel_values" in girdi:
             girdi["pixel_values"] = girdi["pixel_values"].to(self.model.dtype)
         with self.torch.no_grad():
-            cikti = self.model.generate(**girdi, max_new_tokens=self.sinir, do_sample=False)
+            cikti = self.model.generate(**girdi, max_new_tokens=self.sinir, do_sample=False, **self.ek)
         return self.islemci.decode(cikti[0][girdi["input_ids"].shape[-1]:], skip_special_tokens=False)
 
     def oku(self, bgr, gorev="OCR:"):

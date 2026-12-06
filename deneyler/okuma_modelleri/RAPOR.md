@@ -1,8 +1,8 @@
-# Okuma modelleri: GLM-OCR ve PaddleOCR-VL-1.6, Florence ile (2026-12-07)
+# Okuma modelleri: GLM-OCR ve PaddleOCR-VL-1.6, Florence ile (2026-12-06)
 
 Dal `okuma-modelleri`; ürün koduna dokunulmadı. **Bütün okuma bu bilgisayarda**; kroki fotoğrafları hiçbir dış
 servise gönderilmedi (yalnız model ağırlıkları Hugging Face'ten indirildi). Kod: `modeller.py`, `karsilastir.py`
-(çalıştırma), `puanla.py` (puan), `ince_ayar_sayim.py`, testler `test_karsilastir.py`.
+(çalıştırma), `puanla.py` (puan), `ince_ayar_sayim.py`, `kesit_tanima.py` (bölüm 2b), testler `test_karsilastir.py`, `test_kesit_tanima.py`.
 
 ## 1. Kurulum: ekran kartı yetiyor mu?
 
@@ -40,6 +40,57 @@ Ekran kartı **GTX 1650, 4 GB**, Turing (bf16 yok, flash-attention yok). İki mo
 - Virgül kaybı: Paddle tam internette 18, Florence karo 14–17, GLM 0–6. Eğik çizgi ("0/15") yalnız Florence'ta sık
   (03–07 karo 331 okuma, 2'si kurtarılabilir).
 - Paddle bu kartta pratik değil: tam görselde kroki başına 39 dk, karoda çağrı başına ~4,6 dk.
+
+## 2b. Kesit tanıma testi: "Florence yeri bulsun, GLM-OCR kesiti okusun"
+
+Karşılaştırma bir günü aşacağı için durduruldu; yerine küçültülmüş test (`kesit_tanima.py`, kurallar betiğin başında,
+çalıştırmadan önce yazıldı). **Yer:** 02–07'de yeri (düzeltme ekranı kayıtlarındaki kutu) ve değeri (doğru cevap
+listesi) doğrulanmış **120 sayı**: güçlü 52, orta 29 (ikisi "insan doğruladı" = 81), zayıf 39 (programın emin okuması,
+kimse dokunmadı, değer listede). **Kesit:** kutu merkezli 3 × kutu, en az 192 px. **Tek açı:** ekran verisindeki yön
+(103 yer), yoksa Florence karo okumasının açısı (11), yoksa kutu biçimi (6). Yer başına 1 çağrı, sınır 40 belirteç,
+tekrar cezası 1,3. Hepsi ekran kartında. **Paddle kuralı** (ilk 5 kesit > 15 s/çağrı → ele) tetiklenmedi: kısa sınır ve
+tekrar cezasıyla kesit başına 3,5 s.
+
+"Florence tek başına" = **ürünün bugünkü okuması**: ekrandaki A (Florence karolu) okumasının o yerdeki değeri (02: canlı
+akış). "Doğru" = kesitten okunan sayılardan biri doğru değer (kesitte komşu sayılar da görünebilir); "tek" = okunan tek
+sayı ve doğru.
+
+| | Florence tek başına (ürün) | Florence kesit | **GLM-OCR kesit** | Paddle kesit |
+|---|---|---|---|---|
+| **120 yer: doğru** | 64 (%53) | 34 (%28) | **84 (%70)** | 52 (%43) |
+| — tek sayı ve doğru | | 16 | 39 | 38 |
+| — boş (sayı yok) | | 12 | 5 | 25 |
+| **İnsan doğruladı (81): doğru** | 25 (%31) | 20 (%25) | **52 (%64)** | 33 (%41) |
+| Zayıf (39): doğru | 39 (tanım gereği) | 14 | 32 | 19 |
+| Florence yanlış/yok → model doğru | | 11 | **31** | 22 |
+| Florence doğru → model yanlış | | 41 | 11 | 34 |
+| Kesit başına süre | | 5,3 s | **1,3 s** | 3,5 s |
+
+> **Sonuç iyimser:** listede olup hiçbir kayıtta kutusu olmayan **69 sayı** (02–07'deki 189 sayının %37'si) teste
+> girmedi. Bunlar programın hiç bulamadığı ve kimsenin eklemediği sayılar; büyük olasılıkla en zorları. Bu test yalnız
+> "yer bilinirse okunuyor mu" sorusunu cevaplar; yeri bulmak (Florence karo) ayrı ve hâlâ zayıf halka. Zayıf 39 yer
+> Florence lehine seçilmiş (Florence'ın emin ve doğru okuduğu yerler); insan 81 yer daha adil karşılaştırma.
+
+**Asıl soru: "Florence yeri bulsun, GLM-OCR kesiti okusun" Florence'ın tek başına okumasından ne kadar iyi?**
+- İnsanın doğruladığı 81 yerde GLM kesitte doğru değeri **52**'sinde görüyor, Florence (ürün) **25**'inde: **~2 kat**.
+  Florence'ın kaçırdığı 31 yeri GLM okuyor, Florence'ın bildiği 4 yeri kaçırıyor.
+- Ama GLM konum vermediği için kesitte birden çok sayı okuyabiliyor (84 doğrunun yalnız 39'unda tek sayı). Ürüne
+  girecek basit kural: **GLM tek sayı okursa onun değeri, yoksa Florence'ın değeri** → 120 yerde **75** (Florence 64),
+  insan 81'de **37** (Florence 25). GLM'nin aday listesi düzeltme ekranında seçenek olursa üst sınır 84 / 52.
+- **İki model aynı tek sayıyı okursa:** 26 yerin 25'i doğru (%96): "emin" için güçlü ölçüt.
+- Florence kendi kesitinde kötü (34): Florence'ın gücü yeri bulmakta, okumakta değil.
+- GLM hataları: komşu sayılar ("69 115"), tik/çizgi "17-3", "7-3"; virgül 1 kez ("1645"), "h=1.217", birkaç
+  harf uydurması ("FOR N", "allion"), LaTeX (`$ H=2630 $`).
+
+**Ürüne girerse süre (kroki başına):** ekran krokilerinde ortalama ~27 yer × 1,3 s ≈ **35 s** (GLM; model yükleme
+kroki başına değil, bir kez). Yer bulma (Florence karo) 03–07'de ortalama 6,8 dk kalıyor; toplam ~7,4 dk/kroki. Paddle ile ~1,6 dk ek.
+Bellek: Florence ve GLM sırayla yüklenmeli (4 GB kartta birlikte sığmayabilir; denenmedi).
+
+**Lisans (2026-12-06'da bakıldı):** GLM-OCR model ağırlıkları **MIT** (Hugging Face model kartı: "released under the
+MIT License"; depodaki LICENSE dosyası açılamadı), kodu **Apache-2.0** (github.com/zai-org/GLM-OCR). İkisi de ticari
+kullanımı kısıtlamıyor; koşul: telif ve lisans notunu korumak (Apache: değiştirilen dosyada not, patent davası açana
+patent lisansı biter, marka kullanımı yok). Tam boru hattındaki PP-DocLayoutV3 da Apache-2.0 (biz kullanmıyoruz).
+Florence-2 MIT. Ürüne alınırken lisans notları üçüncü taraf listesine yazılmalı.
 
 ## 3. Bulut modeli: tavan ölçümü planı (ÇALIŞTIRILMADI, onay bekliyor)
 
