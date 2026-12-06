@@ -35,4 +35,5 @@ Claude outputs/
 # önizlemeler. Gizlilik hook'u (.githooks/pre-commit) bunları ayrıca engeller.
 kayitlar/
 veri/ekran/
+veri/okuma_v3/
 yuklenen/

@@ -27,7 +27,7 @@ from karo_dondurme_03_07 import ACILAR, KARO, geri_cevir, konumlar  # noqa: E402
 
 SINIR = 1024        # token (Florence ile aynı)
 KROKILER = {**{k: REPO / "ornekler" / f"{a}.jpg" for k, a in {
-    "03": "03_orta_egik_duvar", "04": "04_orta_oda2_wc", "05": "05_zor_oda3_balkon",
+    "02": "02_kolay_tek_oda_300x240", "03": "03_orta_egik_duvar", "04": "04_orta_oda2_wc", "05": "05_zor_oda3_balkon",
     "06": "06_zor_salon_balkon", "07": "07_zor_sauna_yan_cekilmis"}.items()},
     **{p.name[:3]: p for p in sorted((REPO / "ornekler" / "internet").glob("i[0-9][0-9]_*"))
        if p.suffix.lower() in (".jpg", ".png")}}

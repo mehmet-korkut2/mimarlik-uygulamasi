@@ -156,6 +156,21 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 - Kütüphane veya yaklaşım seçerken alternatifleri kısaca karşılaştır.
 - Mimari bir varsayım yapman gerektiğinde (duvar kalınlığı, sembol vb.) bunu belirt; mimara/iç mimara danışmam gereken soruları listele.
 
+### Okuma v3 (karar 2026-12-06): A/B kararının yerine
+
+> Ölçüm v1'deki "okuma A (Florence-2)" kararının yerini alır. Kaynak: `deneyler/okuma_modelleri/RAPOR.md` bölüm 2b ve 5.
+
+- **Florence-2 karolu okuma yeri bulur, GLM-OCR (`zai-org/GLM-OCR`, MIT ağırlık / Apache-2.0 kod) kesiti okur.**
+- GLM tek sayı okursa değer onun, değilse Florence'ın 1. adayı; GLM'nin okuduğu diğer sayılar aday.
+- **Emin** yalnız Florence'ın 1. adayı ve GLM aynı tek sayıyı okursa.
+- GTX 1650'de iki model birlikte sığıyor ama sınırda (3,88/4,0 GB): sırayla çalıştırılır.
+- Ölçüm v2'nin okumaları v3 ile hazırlanır (`python deneyler/okuma_modelleri/okuma_v3.py mimar_evi`); ekranın
+  davranışı değişmez. Ekran yalnız A/B kaynağı kabul ettiği için v3 okuması `<kod>_A.json` ve `_B.json`'a aynı içerikle
+  yazılır (v2'de A = B = v3).
+- 03–07'de uçtan uca: doğru 65 → 72/147, fazla 77 → 69, emin kesin yanlış 11 → 5, **soru 86 → 107**. Darboğaz artık
+  yer bulma (Florence).
+- Ürün koduna (`mimarlik/`) alınması ayrı adım; "Florence ürüne alınırken yapılacaklar" listesi geçerli.
+
 ### Florence ürüne alınırken yapılacaklar (2026-12-06, internet krokileri bulguları)
 
 > **Şimdi uygulanmayacak; ölçüm sürümü (`olcum-v1`, `olcum-v2`) değişmez.** Florence (A) okuma katmanı ürüne alınırken
@@ -214,3 +229,4 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 | 2026-12-06 | 2 | **İnternet krokileri i01–i09** (dal `internet-krokileri`, `deneyler/internet_krokileri/RAPOR.md`; görseller git'e girmez, ürün kodu ve ayarlar değişmedi): kroki notları (birim karışık i01, i02; dönük i04; düşük çözünürlük i06, i09), toplamı tutan 5 kroki için doğru cevap taslağı (121 sayı, birimli biçim). Florence karolu okuma **55/121 (%45)**; dönük i04 20/23 (4 açı çözüyor), i06 (344 px) 8/42 ("350" uydurması). Hatalar: **virgül kaybı → 10 kat** ("3,5m" → "35m"), kalem virgülü eğik çizgi ("0,15" → "0/15"), 03–07 ayrıştırıcısı "0,xx"i atıyor. i08: renk sayıları ayırmıyor (kırmızının %1'i sayıda), ölçü çizgisini ayırıyor. i05: 10 cm gerçek çizim hatası (kapanma/tolerans testi). Mimarın evi için `ornekler/mimar_evi/` (yerel) | Mimarın krokileri ve listeleri; pilot3 ve `olcum-v2` |
 | 2026-12-06 | 2–4 | CLAUDE.md'ye "Florence ürüne alınırken yapılacaklar" (akla yatkınlık, eğik çizgi → virgül ve 0,xx, ~700 px uyarısı, birimsiz değerde birim; uygulanmadı, ölçüm sürümü değişmez). Görüşme 2: renk kuralı "ölçü çizgileri VE sayılar ikinci renkle", A-10 (cm/m karışık mı, zincirde duvar kalınlığı yazılır mı), arka plan: internet krokilerinde de okuma %45. `internet-krokileri` main'e birleştirildi | Mimarın krokileri ve listeleri; pilot3 ve `olcum-v2` |
 | 2026-12-06 | 2 | **Okuma modelleri** (dal `okuma-modelleri`, `deneyler/okuma_modelleri/RAPOR.md`; ürün kodu değişmedi, görseller dışarı gitmedi): GLM-OCR ve PaddleOCR-VL-1.6 yerel (GTX 1650, fp16). Tam/karo karşılaştırma Paddle karoda (~4,6 dk/çağrı) durduruldu; tam görselde 03–07 GLM 65/147, Florence 18, Paddle 32. **Kesit tanıma testi** (doğrulanmış 120 yer, 3× kesit, tek açı): GLM **84/120** (insan doğrulamalı 81'de 52; ürünün Florence okuması 25), 1,3 s/kesit; "GLM tek sayıysa GLM, değilse Florence" 75/120 (Florence 64); iki model aynı tek sayıda 25/26 doğru. 69 kutusuz sayı girmedi (iyimser). GLM lisansı MIT (ağırlık) + Apache-2.0 (kod). İnce ayar için ~167 örnek: az. Bulut tavanı planlandı, çalıştırılmadı | Florence yer + GLM okuma düzenini ölçüm v2 sonrası ürüne alma kararı; pilot3 ve `olcum-v2` |
+| 2026-12-06 | 2–4 | **Okuma v3 kararı** (A/B yerine): Florence yer bulur, GLM-OCR kesiti okur (CLAUDE.md 6). `okuma-modelleri` main'e birleştirildi. Dal `okuma-v3`: `okuma_v3.py` (mimarın krokileri için ekran verisi, A = B = v3; ekran değişmedi), bellek testi (birlikte 3,88/4,0 GB → sırayla), 03–07 uçtan uca: doğru 65 → 72, fazla 77 → 69, emin yanlış 11 → 5, soru 86 → 107. İpucu deneyi (`ipucu.py`, ekrana eklenmedi): GLM karo destek ≥ 2 eksik sayıların 52/77'sini içeriyor ama 126 fazla; tam görsel 26/77, 28 fazla (süzgeç: tekrar döngüsü, tek hane) | Mimarın krokileri gelince `okuma_v3.py mimar_evi`; pilot3 ve `olcum-v2`; ipucu kararı ölçüm v2'den sonra |

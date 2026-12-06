@@ -3246,5 +3246,78 @@
   "sure_s": 5.0,
   "cagri": 1,
   "kesik": 0
+ },
+ "02": {
+  "tespitler": [
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "-40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "45 45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   }
+  ],
+  "sure_s": 57.6,
+  "cagri": 1,
+  "kesik": 0
  }
 }
