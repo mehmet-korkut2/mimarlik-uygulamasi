@@ -11,7 +11,9 @@ KROKILER = ["01", "02", "03", "04", "05", "06", "07", "i03", "i04", "i05"]
 def test_ozetler_degismedi():
     don = json.loads((D / "dondurma.json").read_text(encoding="utf-8"))
     for ad, oz in don["dosyalar"].items():
-        assert hashlib.sha256((D / ad).read_bytes()).hexdigest() == oz, \
+        assert hashlib.sha256((D / ad).read_bytes().replace(b"
+", b"
+")).hexdigest() == oz, \
             f"{ad} değişmiş: dondurma.json'a yeni özet + degisiklikler'e tarih/sebep yazılmalı"
 
 
