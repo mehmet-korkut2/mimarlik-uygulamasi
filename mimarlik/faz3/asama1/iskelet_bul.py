@@ -161,6 +161,8 @@ def ince_ele(cs):
     if len(cs) < 4:
         return cs
     p = np.array([c.kal * c.koy for c in cs], float)
+    if p.max() <= 0:
+        return cs
     esik, _ = cv2.threshold(np.clip(p / p.max() * 255, 0, 255).astype(np.uint8), 0, 255,
                             cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     es = esik / 255 * p.max()
@@ -236,7 +238,11 @@ def grafik(cs, h, kroki=""):
     serbest = []                                           # (çizgi, düğüm, yön) boşta kalan uçlar
     for i, c in enumerate(cs):
         ps = sorted({dugum(x) for x in noktalar[i]}, key=lambda k: c.t(dug[k]))
-        if not ps:
+        if not ps:                                         # kesişimsiz çizgi: iki boşta uçlu tek kenar
+            k0, k1 = dugum(c.p), dugum(c.q)
+            if k0 != k1:
+                kenarlar.append((k0, k1, i))
+                serbest += [(i, k0), (i, k1)]
             continue
         uc_bas, uc_son = c.t(dug[ps[0]]), c.t(dug[ps[-1]])
         if uc_bas > pay:                                   # baştaki boşta parça
@@ -280,10 +286,14 @@ def grafik(cs, h, kroki=""):
 
 def odalar(isk: Iskelet, h) -> list[Oda]:
     """Düzlemsel grafiğin iç yüzleri (her yönlü kenarın solundaki yüz; en sağa dönüşle yürüyüş)."""
-    nokta = {}
+    nokta, merkez = {}, []                                 # uçlar DUGUM_PAYI·h içinde aynı düğüm
     for w in isk.duvarlar:
         for p in (w.a, w.b):
-            nokta.setdefault(p, len(nokta))
+            j = next((i for i, q in enumerate(merkez) if math.dist(p, q) <= DUGUM_PAYI * h), None)
+            if j is None:
+                merkez.append(p)
+                j = len(merkez) - 1
+            nokta[p] = j
     kom = {}
     for w in isk.duvarlar:
         a, b = nokta[w.a], nokta[w.b]
@@ -291,7 +301,7 @@ def odalar(isk: Iskelet, h) -> list[Oda]:
             continue
         kom.setdefault(a, []).append((b, w.id))
         kom.setdefault(b, []).append((a, w.id))
-    P = {v: k for k, v in nokta.items()}
+    P = dict(enumerate(merkez))
     gorulen, out = set(), []
     for a in kom:
         for b, wid in kom[a]:

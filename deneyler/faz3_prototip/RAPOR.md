@@ -6,31 +6,31 @@ ilerleme kaydı (bütün kararlar, "Ruling" satırları) `docs/superpowers/plans
 
 ## Özet
 
-- **Başarı ölçütü (önceden) hiçbir krokide tutmadı.** Kroki başına toplam düzeltme + soru 19–92 (07: 125); ≤ 20 yalnız
-  01'de (19), ama 01'de boylar tutmuyor (çizim hatalı kroki, beklenen).
-- **Aşama 1 zayıf:** başarı kümesinde duvar F1 ortalaması **0.252** (eşik 0,80), oda duyarlılığı **0.037**
+- **Başarı ölçütü (önceden) hiçbir krokide tutmadı.** Kroki başına toplam düzeltme + soru 23–121 (07: 139); hiçbir krokide ≤ 20 değil. Bu sayılar **alt sınır** (bölüm 4 sonu).
+- **Aşama 1 zayıf:** başarı kümesinde duvar F1 ortalaması **0.256** (eşik 0,80), oda duyarlılığı **0.037**
   (eşik 0,70), 9 krokide < 0,5 → önceden yazılan kurala göre **B planı** (iskelet ekranda düzeltilir).
   Kural tabanlı yöntem defter çizgilerini, ölçü çizgilerini ve el çizgisinin kopukluklarını ayıramıyor.
 - **Aşama 2 çözücü doğru:** doğru iskelet + doğru sayılarla 01'in kapanma farkı 66,3 cm (mimarın doğruladığı 40 / 53 ✓),
   02'nin 76,8 cm (48 / 60 ✓), 03 7/7, i04 14/14, i05 25/26 duvar ≤ 2 cm.
 - **Ana risk (≤ 20 soru) gerçekleşti:** yalnız Aşama 2, doğru iskeletle bile kroki başına 6–29 soru soruyor (07: 49); en
   büyük pay **bağlama** soruları ("bu sayı hangi duvarın?") ve sayısı olmayan duvarların **boy** soruları.
-- Ekranlı prototip çalışıyor (iskelet düzeltme → sorular → DWG); 03, 04, 01, i05 DWG'leri `output/faz3/`.
+- Ekranlı prototip çalışıyor (iskelet düzeltme → sorular → DWG); 03, 04, 01, i05 DWG'leri `output/faz3/` (doğru iskelet
+  + kâhinle). Bilinen kusur: kalın duvar köşeleri birleşmiyor.
 
 ## 1. Aşama 1 (doğru iskelete göre; eşikler tasarım 7, önceden)
 
 | Kroki | Duvar kesinlik / duyarlılık / F1 | Açıklık duyarlılığı | Oda kesinlik / duyarlılık | Ortak duvar |
 |---|---|---|---|---|
-| 01 | 0.50 / 0.25 / 0.33 | 0.00 | 0.00 / 0.00 | 0/0 |
-| 02 | 0.25 / 0.17 / 0.20 | 0.00 | 0.00 / 0.00 | 0/0 |
-| 03 | 0.27 / 0.50 / 0.35 | 0.00 | 0.00 / 0.00 | 0/0 |
-| 04 | 0.22 / 0.20 / 0.21 | 0.00 | 0.00 / 0.00 | 0/2 |
-| 05 | 0.30 / 0.35 / 0.32 | 0.00 | 0.00 / 0.00 | 0/3 |
-| 06 | 0.22 / 0.23 / 0.23 | 0.00 | 0.00 / 0.00 | 0/5 |
-| i03 | 0.00 / 0.00 / 0.00 | 0.00 | 0.00 / 0.00 | 0/8 |
-| i04 | 0.24 / 0.61 / 0.35 | 0.00 | 0.50 / 0.33 | 4/10 |
-| i05 | 0.28 / 0.27 / 0.27 | 0.00 | 0.00 / 0.00 | 0/21 |
-| 07 | 0.24 / 0.37 / 0.29 | 0.00 | 1.00 / 0.33 | 0/8 |
+| 01 | 0.40 / 0.50 / 0.44 | 0.00 | 0.00 / 0.00 | 0/0 |
+| 02 | 0.31 / 0.42 / 0.36 | 0.00 | 0.00 / 0.00 | 0/0 |
+| 03 | 0.17 / 0.50 / 0.25 | 0.00 | 0.00 / 0.00 | 0/0 |
+| 04 | 0.12 / 0.20 / 0.15 | 0.00 | 0.00 / 0.00 | 0/2 |
+| 05 | 0.24 / 0.35 / 0.29 | 0.00 | 0.00 / 0.00 | 0/3 |
+| 06 | 0.14 / 0.29 / 0.18 | 0.00 | 0.00 / 0.00 | 0/5 |
+| i03 | 0.12 / 0.10 / 0.11 | 0.00 | 0.00 / 0.00 | 0/8 |
+| i04 | 0.20 / 0.61 / 0.30 | 0.00 | 0.50 / 0.33 | 4/10 |
+| i05 | 0.20 / 0.27 / 0.23 | 0.00 | 0.00 / 0.00 | 0/21 |
+| 07 | 0.23 / 0.43 / 0.30 | 0.00 | 1.00 / 0.33 | 0/8 |
 
 - Duvar eşleşmesi: iki uç ortalama uzaklığı ≤ 3h ve açı ≤ 10°; oda: IoU ≥ 0,5. 07 başarı ölçütü dışı.
 - **Sonuca bakılarak yapılan değişiklik:** 1 (soluk kâğıt çizgisi ayırma, 03'teki defter çizgileri için). Sonucu
@@ -81,26 +81,38 @@ ilerleme kaydı (bütün kararlar, "Ruling" satırları) `docs/superpowers/plans
 
 | Kroki | İskelet düzeltmesi (B planı) | Aşama 2 sorusu | **Toplam** | ≤ 20? | Boy ≤ 2 cm | Başarı |
 |---|---|---|---|---|---|---|
-| 01 | 11 | 8 | **19** | evet | 4/8 | hayır |
-| 02 | 18 | 6 | **24** | hayır | 9/12 | hayır |
-| 03 | 28 | 13 | **41** | hayır | 7/7 | hayır |
-| 04 | 26 | 19 | **45** | hayır | 3/7 | hayır |
-| 05 | 31 | 20 | **51** | hayır | 7/10 | hayır |
-| 06 | 35 | 29 | **64** | hayır | 6/12 | hayır |
-| i03 | 20 | 28 | **48** | hayır | 5/7 | hayır |
-| i04 | 47 | 9 | **56** | hayır | 11/14 | hayır |
-| i05 | 76 | 16 | **92** | hayır | 21/26 | hayır |
-| 07 | 76 | 49 | **125** | hayır | 7/9 | (ölçüt dışı) |
+| 01 | 15 | 8 | **23** | hayır | 4/8 | hayır |
+| 02 | 22 | 6 | **28** | hayır | 9/12 | hayır |
+| 03 | 50 | 13 | **63** | hayır | 7/7 | hayır |
+| 04 | 35 | 19 | **54** | hayır | 3/7 | hayır |
+| 05 | 39 | 20 | **59** | hayır | 7/10 | hayır |
+| 06 | 71 | 29 | **100** | hayır | 6/12 | hayır |
+| i03 | 30 | 28 | **58** | hayır | 5/7 | hayır |
+| i04 | 66 | 9 | **75** | hayır | 11/14 | hayır |
+| i05 | 105 | 16 | **121** | hayır | 21/26 | hayır |
+| 07 | 90 | 49 | **139** | hayır | 7/9 | (ölçüt dışı) |
 
 - İskelet düzeltmesi = Aşama 1'in fazla + eksik duvarları + fazla + eksik açıklıkları + her doğru oda için bir onay.
 - 01 ve 02 çizim hatalı (mimar doğruladı): boyların hepsinin tutması zaten beklenmiyordu; kapanma farkı doğru gösteriliyor.
+- **Bu sayılar alt sınır** (Görev 8 incelemesi): (1) ekran açıklık ekleme / tür değiştirme, duvar ucu taşıma, tek/çift
+  ve kalınlık düzeltmeyi desteklemiyor, sayım bunları "yapıldı" sayıyor; (2) 3h içindeki ama kayık duvar düzeltme
+  sayılmıyor, iki parçaya bölünmüş duvar 1 sayılıyor; (3) Aşama 2 soruları doğru iskelette sayıldı, kullanıcının
+  çizdiği iskelette daha çok olabilir. Ters yönde tek etki: oda onayı oda başına sayıldı (ekranda tek düğme).
+  Sonuç (≤ 20 tutmuyor) bu yanlılıkla güçleniyor.
+- Görev 8 incelemesinden sonra Aşama 1'de kesişimsiz çizgiler grafiğe alındı (hata düzeltmesi, eşik değil): duyarlılık
+  arttı, kesinlik düştü, düzeltme sayısı arttı (önceki tablo: toplam 19–92).
 
 ## 5. Bağımsız incelemeler
 
 - **Görev 4 sonrası** (taze alt ajan): 5 hata + 6 ölçüm geçerliliği bulgusu; düzeltilenler ve ertelenenler plan
   dosyasının ilerleme kaydında. En önemlisi: kâhin okuma sorusunda yazılı değeri değil programın bağladığı duvarın doğru
   boyunu veriyordu (sonuçlar iyimserdi) → düzeltildi; tablolar düzeltmeden sonraki çalıştırma.
-- **Görev 8 sonrası:** bölüm 7.
+- **Görev 8 sonrası** (taze alt ajan, 17 bulgu). Düzeltilen: B planının ekranda çalışmaması (eklenen duvar odayı
+  kapatmıyordu: düğümler tam eşitlikle eşleniyordu → pay içinde birleşme, uç yapıştırma, T'de duvar bölme), aşama
+  denetimi (409), hatalı girdi (422; sayfa donmuyor), yalnız yerel ad (DNS rebinding), XSS kaçışı, dosya türü sınırı,
+  oturum kimliği + "basla" olayı, kesişimsiz çizgi, sıfıra bölme. **Ertelenen:** kalın duvarın köşe birleşimi (DWG'de
+  köşede t/2 boşluk / taşma: mimar görür), aynı boşta ucun birden çok kapıya girmesi, oda adlarının hepsi KONTROL
+  katmanında (Aşama 1 odaları emin değil), ölçü yazısı konumu, aynı adlı fotoğrafın çıktısı.
 
 ## 6. Kararlar ve onay bekleyenler
 
@@ -109,3 +121,16 @@ bağlamaları), eğik duvar listesi (`dogru_olcu/egik.py`), görüşme 2 D4 (kal
 Claude'un kararları (ayrıntı plan dosyasında "Ruling"): çözücü değişkeni düğüm konumu; parça sınırı = açıklık ucu +
 çizgili duvar birleşimi; kalınlık kuralı (yazılı / çift → varsayım / tek → 0); 8–20° açı sorusu; B değerleri boy hatasına
 girmez; Aşama 1 tek modül; B planı seçildi (eşiğe göre).
+
+## 7. Görev 9 (saklı test) için hazır mıyız?
+
+**Teknik olarak kısmen; ama önerim önce birlikte karar vermek.**
+- **Engel:** `ornekler/mimar_evi/` içinde fotoğraf yok (2026-12-06 kontrol; yalnız `BENIOKU.txt`, `dogru_cevaplar.py`).
+  Okuma v3 verisi de bu yüzden hazırlanamadı.
+- **Yöntem dondurulmadı** (`yontem_dondurma.json` yok): Görev 9'un 1. adımı, onayınla.
+- **Beklenen sonuç:** geliştirme kümesinde hiçbir kroki ölçütü tutmadı; saklı testin de tutmaması çok olası. Saklı test
+  bir kez kullanılabildiği için, yöntemi değiştirmeyi düşünüyorsak (aşağıdaki seçenekler) **önce değiştirip sonra**
+  çalıştırmak daha değerli.
+- **Seçenekler:** (a) şimdiki yöntemle dondurup bir kez çalıştırmak (sonuç "yöntem v1'in gerçek başarısı" olur);
+  (b) önce Aşama 1'i değiştirmek (ör. elle iskelet çizimi ana yol, otomatik yalnız öneri) ve bağlama sorularını azaltmak
+  (ölçü çizgisi ucu / tik eşlemesi), sonra dondurup çalıştırmak.

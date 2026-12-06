@@ -364,3 +364,6 @@ mimar_evi: fotoğraf yok (2026-12-06); gelince okuma v3 verisi çıktısına bak
   → B PLANI: iskelet ekranda kullanıcıya gösterilir (duvar ekle / sil, iskelet tamam); ölçümde her düzeltme sayılır.
 - Görev 8: ekran (`mimarlik/faz3/ekran/`, port 8001, iskelet düzeltme + sorular + DWG, JSONL kayıt; test), uçtan
   uca ölçüm `uctan_uca.py` (iskelet düzeltmesi = Aşama 1 FP + FN + açıklık FP + FN + oda onayı; + Aşama 2 soruları).
+- Görev 8 bağımsız inceleme (taze alt ajan): 17 bulgu; düzeltilen ve ertelenenler RAPOR.md bölüm 5. Aşama 1'de
+  kesişimsiz çizgi düzeltmesinden sonra ölçümler yenilendi. Testler 49/49.
+- Görev 1–8 complete. **Görev 9: DURULDU** (kullanıcı talimatı). mimar_evi fotoğrafı yok.

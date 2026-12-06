@@ -24,14 +24,17 @@
 </main>
 <script>
 let D = null, ilk = null;
+const e = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const svg = document.getElementById('cizim');
 async function al(yol, govde) {
   const r = await fetch(yol, govde ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(govde)} : {});
-  D = await r.json(); ciz();
+  const j = await r.json();
+  if (!r.ok) { alert(j.detail || 'Hata'); return; }
+  D = j; ciz();
 }
 function ciz() {
   svg.setAttribute('viewBox', `0 0 ${D.boyut[0]} ${D.boyut[1]}`);
-  svg.innerHTML = D.duvarlar.map(w => `<line data-id="${w.id}" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"
+  svg.innerHTML = D.duvarlar.map(w => `<line data-id="${e(w.id)}" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"
      stroke="${w.cizgi==='yok' ? 'var(--yeni)' : 'var(--duvar)'}" stroke-width="${D.boyut[0]/250}" stroke-linecap="round"
      ${w.cizgi==='yok' ? 'stroke-dasharray="8 6"' : ''} style="cursor:pointer"/>`).join('');
   const p = document.getElementById('panel'), b = document.getElementById('baslik');
@@ -46,16 +49,16 @@ function ciz() {
     const q = D.soru;
     const giris = (q.tur === 'okuma' || q.tur === 'boy')
       ? `<input id="deger" inputmode="decimal" placeholder="cm"> <button id="gonder">Tamam</button>
-         ${q.secenekler.map(s => `<button class="sec" data-v="${s}">${s}</button>`).join('')}
+         ${q.secenekler.map(s => `<button class="sec" data-v="${e(s)}">${e(s)}</button>`).join('')}
          <button class="sec" data-v="">Ölçü değil / bilmiyorum</button>`
-      : q.secenekler.map(s => `<button class="sec" data-v="${s}">${s === 'None' ? 'Hiçbiri' : s === 'True' ? 'Dik' : s === 'False' ? 'Eğik' : s}</button>`).join('');
-    p.innerHTML = `<p>${q.metin}</p>${giris}`;
+      : q.secenekler.map(s => `<button class="sec" data-v="${e(s)}">${s === 'None' ? 'Hiçbiri' : s === 'True' ? 'Dik' : s === 'False' ? 'Eğik' : e(s)}</button>`).join('');
+    p.innerHTML = `<p>${e(q.metin)}</p>${giris}`;
     p.querySelectorAll('.sec').forEach(x => x.onclick = () => al('/cevap', {id:q.id, cevap:x.dataset.v}));
     const g = document.getElementById('gonder');
     if (g) g.onclick = () => al('/cevap', {id:q.id, cevap:document.getElementById('deger').value});
   } else if (D.asama === 'bitti') {
     b.textContent = '3. Plan';
-    const k = Object.entries(D.sonuc.kapanma || {}).map(([o, v]) => `<li>${o}: ${Math.hypot(v[0], v[1]).toFixed(1)} cm</li>`).join('');
+    const k = Object.entries(D.sonuc.kapanma || {}).map(([o, v]) => `<li>${e(o)}: ${Math.hypot(v[0], v[1]).toFixed(1)} cm</li>`).join('');
     p.innerHTML = `<p><img src="/dosya/png" style="width:100%"></p><p>Oda kapanma farkı:</p><ul>${k}</ul>
       <p><a href="/dosya/dxf">DXF indir</a>${D.sonuc.dwg ? ' · <a href="/dosya/dwg">DWG indir</a>' : ''}</p>`;
   }

@@ -1,11 +1,11 @@
 {
  "01": {
   "duvar": {
-   "kesinlik": 0.5,
-   "duyarlilik": 0.25,
-   "f1": 0.333,
-   "eslesen": 2,
-   "bulunan": 4,
+   "kesinlik": 0.4,
+   "duyarlilik": 0.5,
+   "f1": 0.444,
+   "eslesen": 4,
+   "bulunan": 10,
    "dogru": 8
   },
   "aciklik": {
@@ -13,7 +13,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 1,
+   "bulunan": 3,
    "dogru": 1
   },
   "oda": {
@@ -29,19 +29,21 @@
    "toplam": 0
   },
   "eslesme": {
-   "D3": "w1",
-   "D5": "w0"
+   "D1": "w1",
+   "D3": "w2",
+   "D5": "w0",
+   "D8": "w5"
   },
   "oda_eslesme": {},
-  "sure_s": 0.4
+  "sure_s": 0.3
  },
  "02": {
   "duvar": {
-   "kesinlik": 0.25,
-   "duyarlilik": 0.167,
-   "f1": 0.2,
-   "eslesen": 2,
-   "bulunan": 8,
+   "kesinlik": 0.312,
+   "duyarlilik": 0.417,
+   "f1": 0.357,
+   "eslesen": 5,
+   "bulunan": 16,
    "dogru": 12
   },
   "aciklik": {
@@ -49,7 +51,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 0,
+   "bulunan": 2,
    "dogru": 1
   },
   "oda": {
@@ -65,19 +67,22 @@
    "toplam": 0
   },
   "eslesme": {
-   "D3": "w5",
-   "D9": "w2"
+   "D3": "w12",
+   "D5": "w1",
+   "D7": "w6",
+   "D9": "w4",
+   "D11": "w10"
   },
   "oda_eslesme": {},
-  "sure_s": 0.6
+  "sure_s": 0.3
  },
  "03": {
   "duvar": {
-   "kesinlik": 0.269,
+   "kesinlik": 0.167,
    "duyarlilik": 0.5,
-   "f1": 0.35,
+   "f1": 0.25,
    "eslesen": 7,
-   "bulunan": 26,
+   "bulunan": 42,
    "dogru": 14
   },
   "aciklik": {
@@ -85,7 +90,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 0,
+   "bulunan": 6,
    "dogru": 1
   },
   "oda": {
@@ -101,24 +106,24 @@
    "toplam": 0
   },
   "eslesme": {
-   "E1": "w5",
-   "E2": "w19",
-   "E3": "w6",
-   "E4": "w22",
-   "E5": "w3",
-   "E10": "w8",
-   "E12": "w11"
+   "E1": "w9",
+   "E2": "w28",
+   "E3": "w11",
+   "E4": "w33",
+   "E5": "w4",
+   "E10": "w13",
+   "E12": "w16"
   },
   "oda_eslesme": {},
-  "sure_s": 1.0
+  "sure_s": 0.8
  },
  "04": {
   "duvar": {
-   "kesinlik": 0.222,
+   "kesinlik": 0.118,
    "duyarlilik": 0.2,
-   "f1": 0.211,
+   "f1": 0.148,
    "eslesen": 2,
-   "bulunan": 9,
+   "bulunan": 17,
    "dogru": 10
   },
   "aciklik": {
@@ -126,7 +131,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 4,
+   "bulunan": 5,
    "dogru": 4
   },
   "oda": {
@@ -142,19 +147,19 @@
    "toplam": 2
   },
   "eslesme": {
-   "W1": "w3",
-   "W3": "w2"
+   "W1": "w7",
+   "W3": "w5"
   },
   "oda_eslesme": {},
-  "sure_s": 0.5
+  "sure_s": 0.4
  },
  "05": {
   "duvar": {
-   "kesinlik": 0.3,
+   "kesinlik": 0.24,
    "duyarlilik": 0.353,
-   "f1": 0.324,
+   "f1": 0.286,
    "eslesen": 6,
-   "bulunan": 20,
+   "bulunan": 25,
    "dogru": 17
   },
   "aciklik": {
@@ -162,7 +167,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 0,
+   "bulunan": 3,
    "dogru": 3
   },
   "oda": {
@@ -178,7 +183,7 @@
    "toplam": 3
   },
   "eslesme": {
-   "F3": "w18",
+   "F3": "w19",
    "F2": "w11",
    "G1": "w1",
    "G2": "w9",
@@ -186,15 +191,15 @@
    "H1": "w5"
   },
   "oda_eslesme": {},
-  "sure_s": 0.6
+  "sure_s": 0.4
  },
  "06": {
   "duvar": {
-   "kesinlik": 0.222,
-   "duyarlilik": 0.235,
-   "f1": 0.229,
-   "eslesen": 4,
-   "bulunan": 18,
+   "kesinlik": 0.135,
+   "duyarlilik": 0.294,
+   "f1": 0.185,
+   "eslesen": 5,
+   "bulunan": 37,
    "dogru": 17
   },
   "aciklik": {
@@ -202,7 +207,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 0,
+   "bulunan": 19,
    "dogru": 4
   },
   "oda": {
@@ -218,21 +223,22 @@
    "toplam": 5
   },
   "eslesme": {
+   "S6": "w6",
    "O2": "w1",
-   "O3": "w4",
-   "N6": "w3",
-   "N5": "w9"
+   "O3": "w5",
+   "N6": "w4",
+   "N5": "w13"
   },
   "oda_eslesme": {},
-  "sure_s": 0.9
+  "sure_s": 0.6
  },
  "i03": {
   "duvar": {
-   "kesinlik": 0.0,
-   "duyarlilik": 0.0,
-   "f1": 0.0,
-   "eslesen": 0,
-   "bulunan": 0,
+   "kesinlik": 0.125,
+   "duyarlilik": 0.1,
+   "f1": 0.111,
+   "eslesen": 1,
+   "bulunan": 8,
    "dogru": 10
   },
   "aciklik": {
@@ -240,7 +246,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 0,
+   "bulunan": 4,
    "dogru": 5
   },
   "oda": {
@@ -255,17 +261,19 @@
    "dogru": 0,
    "toplam": 8
   },
-  "eslesme": {},
+  "eslesme": {
+   "I3": "w0"
+  },
   "oda_eslesme": {},
-  "sure_s": 0.2
+  "sure_s": 0.1
  },
  "i04": {
   "duvar": {
-   "kesinlik": 0.242,
+   "kesinlik": 0.195,
    "duyarlilik": 0.615,
-   "f1": 0.348,
+   "f1": 0.296,
    "eslesen": 8,
-   "bulunan": 33,
+   "bulunan": 41,
    "dogru": 13
   },
   "aciklik": {
@@ -273,7 +281,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 2,
+   "bulunan": 13,
    "dogru": 9
   },
   "oda": {
@@ -306,11 +314,11 @@
  },
  "i05": {
   "duvar": {
-   "kesinlik": 0.281,
+   "kesinlik": 0.196,
    "duyarlilik": 0.265,
-   "f1": 0.273,
+   "f1": 0.225,
    "eslesen": 9,
-   "bulunan": 32,
+   "bulunan": 46,
    "dogru": 34
   },
   "aciklik": {
@@ -318,7 +326,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 6,
+   "bulunan": 21,
    "dogru": 10
   },
   "oda": {
@@ -334,26 +342,26 @@
    "toplam": 21
   },
   "eslesme": {
-   "OT3": "w19",
-   "OR3": "w10",
-   "OL4": "w0",
-   "TA_R": "w6",
-   "TA_B": "w14",
-   "D1R": "w4",
-   "D2L": "w11",
-   "D2B": "w8",
-   "CH3B": "w5"
+   "OT3": "w22",
+   "OR3": "w11",
+   "OL4": "w1",
+   "TA_R": "w7",
+   "TA_B": "w17",
+   "D1R": "w5",
+   "D2L": "w13",
+   "D2B": "w9",
+   "CH3B": "w6"
   },
   "oda_eslesme": {},
   "sure_s": 0.4
  },
  "07": {
   "duvar": {
-   "kesinlik": 0.236,
-   "duyarlilik": 0.371,
-   "f1": 0.289,
-   "eslesen": 13,
-   "bulunan": 55,
+   "kesinlik": 0.227,
+   "duyarlilik": 0.429,
+   "f1": 0.297,
+   "eslesen": 15,
+   "bulunan": 66,
    "dogru": 35
   },
   "aciklik": {
@@ -361,7 +369,7 @@
    "duyarlilik": 0.0,
    "f1": 0.0,
    "eslesen": 0,
-   "bulunan": 7,
+   "bulunan": 14,
    "dogru": 2
   },
   "oda": {
@@ -378,15 +386,17 @@
   },
   "eslesme": {
    "T1": "w0",
-   "SA1": "w20",
-   "Wr1": "w34",
-   "Wt": "w23",
+   "T7": "w18",
+   "SA1": "w21",
+   "Wr1": "w39",
+   "Wt": "w24",
    "Wl2": "w9",
    "Wl": "w10",
    "B1": "w1",
-   "S1": "w25",
-   "S2": "w31",
-   "S3": "w35",
+   "L1": "w26",
+   "S1": "w27",
+   "S2": "w35",
+   "S3": "w41",
    "L3": "w15",
    "Wr2": "w7",
    "B0": "w2"
@@ -394,10 +404,10 @@
   "oda_eslesme": {
    "WC": "Oda 1"
   },
-  "sure_s": 0.6
+  "sure_s": 0.5
  },
  "_ozet": {
-  "duvar_f1": 0.252,
+  "duvar_f1": 0.256,
   "oda_duyarlilik": 0.037,
   "oda_duyarlilik_05_alti": 9,
   "zayif": true
