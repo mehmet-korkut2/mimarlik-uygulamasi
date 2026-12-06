@@ -70,6 +70,52 @@ karşılaştırma için hazırlandı.
   davranış değişirdi. **Not:** Görev 7'de i04 çizilmiyor; 04, 03, i05'te çizgisiz duvar eğik çizilirse aynı hata
   kullanıcı ölçümünde de görülebilir.
 
+## Görev 7, ilk deneme ve düzeltmeler (2026-12-06)
+
+**İlk deneme (kullanıcı, 02) başarısız** (kayıt arşivde: `kayitlar/faz3/arsiv/2026-12-06_gorev7_ilk_deneme_02.jsonl`,
+çıktı `output/faz3/arsiv/`): aynı öneri duvarı 3–4 kez eklendi (alınan öneri ekranda kalıyordu), 8 duvar ama 0 oda,
+2 sayı; oda olmadan DWG indirildi. Kullanıcı: ekran yol göstermiyor; öneriye tek tıkla almak iyi; ikinci öneri yarım
+geldi.
+
+**Düzeltmeler** (testli; 59 test):
+
+| İstek | Yapılan |
+|---|---|
+| Öneri tek tıkla, açık kalsın | Öneriler belirgin turuncu kesikli, üstüne gelince vurgulanır, gövdesine tek tık alır; alınan (çizilmiş duvarla çakışan) öneri kaybolur. Aynı doğrudaki öneri parçaları birleştirilir (`oneri_duvarlari`). Köşeye yakın tık zinciri başlatır, öneri almaz |
+| Yarım öneri uzasın, uç sürüklensin | Öneriden alınan duvarın boşta ucu yönünde ilk duvara / köşeye kadar uzar (en çok 1,5 × boy); sonra çizilen duvara da uzar. Elle köşeye tıklanan duvar uzamaz. Mavi uç sürüklenir (köşeye yapışır, duvarı böler) |
+| Aynı duvar ikinci kez eklenemesin | Aynı doğruda ve yarısından çoğu üst üste binen duvar reddedilir ("Bu duvar zaten var") |
+| Oda kapanmadan bitmesin | Kapalı oda yoksa "Çizim tamam" reddedilir; bağlı olmayan köşe varsa reddedilir ve köşeler kırmızı daire + "Bu köşe bağlı değil" ile gösterilir (yalnız red sonrası; çizim sürerken gürültü olmasın). Açık uç bilerek bırakılabilir (oda varsa) |
+| Rehberli alıştırma (02) | 12 adım (`mimarlik/faz3/ekran/rehber/02.json`): öneriye tıkla, Enter ile onayla, köşe köşe çiz, yanlış öneride doğruyu seç, odayı kapat, kapı ekle, çizim tamam, soruyu cevapla. Yanıp sönen işaretler; adım, koşulu sağlanınca kendiliğinden ilerler. Her ekranda "Şimdi:" kutusu yapılacak işi söyler; hatalar panelde (uyarı penceresi yok). Yeni duvarın çizgi türü ölçü panelinde, tek tıkla değişir |
+
+**Tarayıcıda gerçek tıklama denemesi** (`deneyler/faz3_v2/tarayici_02.mjs`; başsız Edge, CDP fare / klavye olayları;
+sonuç `sonuclar/tarayici_02.json`): 02 alıştırması baştan sona: öneriye tık, Enter, köşe köşe çizim, yanlış öneride
+düğmeyle seçim, açık köşe varken "Çizim tamam" reddi, eksik duvarın çizilmesi, uç sürükleme, K ile kapı, Seç kipiyle
+kapılı duvarın üç parçasına sayı, çizim tamam, kapanma sorusu ("krokide böyle"), DWG. **Sonuç: 1 oda, 12 duvar, 14
+sayı, 1 kapı; DXF doğru planla birebir** (duvar 13/13, boy 13/13 ≤ 2 cm, kapı 1/1); 02'nin çizim hatası 14 "Tutmayan
+sayı" notuyla işaretli. Sayılar: 9 Enter, 2 seçim, 1 yazma (+ kapılı duvarın 3 parçası yazıldı). Bir duvarın türü
+yanlış tahmin edildi (kapılı duvar "çift"), tür düğmesiyle düzeltildi. İlk denemede bulunan hata: köşeye tık,
+yakındaki öneriyi alıyordu → düzeltildi (köşe önce).
+
+**Öneri duvarları ne kadar tam?** (`oneri_duvar_olc.py` → `sonuclar/oneri_duvar.json`; çizgili doğru duvarlar;
+tam ≥ %90 kapsama, yarım %30–90, yok < %30; "alınınca": bütün öneriler ekranda tıklanmış gibi, uzatmalı)
+
+| kroki | duvar | ham: tam / yarım / yok | birleşik: tek tıkla tam | alınınca: tam / yarım / yok | yanlış öneri (fazla) |
+|---|---|---|---|---|---|
+| 01 | 8 | 3 / 2 / 3 | 4 | 4 / 1 / 3 | 2 |
+| 02 | 12 | 4 / 3 / 5 | 4 | 5 / 2 / 5 | 5 |
+| 03 | 14 | 7 / 3 / 4 | 6 | 7 / 2 / 5 | 26 |
+| 04 | 10 | 0 / 5 / 5 | 0 | 3 / 2 / 5 | 7 |
+| 05 | 17 | 3 / 2 / 12 | 3 | 3 / 4 / 10 | 14 |
+| 06 | 17 | 4 / 3 / 10 | 4 | 6 / 3 / 8 | 17 |
+| i03 | 10 | 0 / 1 / 9 | 0 | 1 / 0 / 9 | 4 |
+| i04 | 13 | 13 / 0 / 0 | 13 | 13 / 0 / 0 | 9 |
+| i05 | 34 | 7 / 10 / 17 | 8 | 12 / 6 / 16 | 10 |
+| 07 | 35 | 14 / 4 / 17 | 13 | 14 / 4 / 17 | 29 |
+
+Öneriler duvarların yalnız bir kısmını tam veriyor (i04 dışında çoğunlukla < %50); kalan duvarlar köşe tıklamasıyla
+çizilir. Yanlış öneriler (defter çizgisi, ölçü çizgisi, yazı) ekranda görünüyor: kullanıcı onlara tıklamamalı;
+özellikle 03 ve 07'de kafa karıştırabilir (açık sorun).
+
 ### Açık sorunlar (raporda kalır)
 
 - **i03, zincir ölçüler:** 10 sayı girilemedi; sayıların çoğu duvar boyu değil, düğümlere oturmayan zincir aralığı.
@@ -78,6 +124,8 @@ karşılaştırma için hazırlandı.
   okunan değer yazılı değerle aynı olduğu için "krokide böyle" diyor. Ya krokide gerçek tutarsızlık var ya da benim
   yorumladığım bağlamalar yanlış. 06'da 15 sayı girilemedi (hedefi çizilen iskelette yok).
 - **07:** 24 soru, 6 duvar çizilemedi (çok kısa); ölçüt dışı.
+- **Yanlış öneri duvarları** ekranda görünüyor (03: 26, 07: 29); öneri ayıklanmıyor.
+- **Tür tahmini:** kapılı duvar çift çizgi sanılabiliyor (02'de 1/12); kullanıcı ölçü panelinden düzeltir.
 
 ### Benzetim sırasında bulunup düzeltilen ürün hataları
 

@@ -122,7 +122,8 @@ def test_kisa_duvar_reddedilir_ve_asama_korunur():
     o = _oturum()
     with pytest.raises(ValueError):
         o.duvar_ekle((100, 100), (103, 101))
-    o.duvar_ekle((100, 100), (900, 100))
+    for a, b in [((100, 100), (900, 100)), ((900, 100), (900, 600)), ((900, 600), (100, 600)), ((100, 600), (100, 100))]:
+        o.duvar_ekle(a, b, otur=False)
     o.cizim_tamam()
     with pytest.raises(RuntimeError):
         o.duvar_ekle((100, 100), (100, 600))
@@ -153,3 +154,66 @@ def test_once_cizilen_kolun_ucu_sonra_cizilen_duvari_boler():
     assert len(dikey) == 2                                           # gövde bölündü
     kol = o.isk.duvarlar[0]
     assert any(math.dist(kol.b, u) < 1e-6 for w in dikey for u in (w.a, w.b))
+
+
+def test_ayni_ya_da_ust_uste_duvar_eklenmez():
+    o = _oturum()
+    o.duvar_ekle((100, 100), (900, 100), otur=False)
+    with pytest.raises(ValueError, match="zaten"):
+        o.duvar_ekle((102, 101), (899, 99), otur=False)
+    with pytest.raises(ValueError, match="zaten"):
+        o.duvar_ekle((300, 101), (700, 100), otur=False)               # üst üste binen
+    assert len(o.isk.duvarlar) == 1
+
+
+def test_kisa_duvar_en_yakin_duvara_kadar_uzar():
+    o = _oturum()
+    o.duvar_ekle((100, 100), (100, 600), otur=False)                   # sol
+    o.duvar_ekle((900, 100), (900, 600), otur=False)                   # sağ
+    w = o.duvar_ekle((300, 100), (700, 100), otur=False, uzat=True)    # üst, yarım öneri
+    assert math.dist(w.a, (100, 100)) < 1e-6 and math.dist(w.b, (900, 100)) < 1e-6
+
+
+def test_elle_tiklanan_duvar_uzamaz():
+    o = _oturum()
+    o.duvar_ekle((100, 100), (100, 600), otur=False)
+    w = o.duvar_ekle((300, 100), (700, 100), otur=False)                # kullanıcı köşeye tıkladı: orada biter
+    assert math.dist(w.a, (300, 100)) < 1e-6
+
+
+def test_sarkan_uc_sonra_cizilen_duvara_uzar():
+    o = _oturum()
+    yarim = o.duvar_ekle((100, 200), (500, 200), otur=False, uzat=True)   # öneri, sağ ucu boşta
+    o.duvar_ekle((560, 100), (560, 600), otur=False)                   # 60 px ötede dikey duvar
+    assert abs(yarim.b[0] - 560) < 1e-6
+    assert len([w for w in o.isk.duvarlar if abs(w.a[0] - 560) < 1 and abs(w.b[0] - 560) < 1]) == 2   # bölündü
+
+
+def test_uc_surukleme_ve_bagli_olmayan_koseler():
+    o = _oturum()
+    o.duvar_ekle((100, 100), (900, 100), otur=False)
+    o.duvar_ekle((900, 100), (900, 600), otur=False)
+    o.duvar_ekle((900, 600), (100, 600), otur=False)
+    o.duvar_ekle((100, 600), (100, 300), otur=False)                   # sol duvar eksik: (100,300) ve (100,100) açık
+    assert sorted(o.acik_uclar()) == [(100.0, 100.0), (100.0, 300.0)]
+    with pytest.raises(ValueError, match="bağlı değil"):
+        o.cizim_tamam()
+    sol = o.isk.duvarlar[-1]
+    o.uc_tasi(sol.id, "b", (101, 104))                                  # sürükle: köşeye yapışır
+    assert o.acik_uclar() == []
+    o.cizim_tamam()
+    assert len(o.isk.odalar) == 1
+
+
+def test_oda_yoksa_bitirilemez_acik_uc_bilerek_bitirilebilir():
+    o = _oturum()
+    o.duvar_ekle((100, 100), (900, 100), otur=False)
+    with pytest.raises(ValueError):
+        o.cizim_tamam(acik_uc_kabul=True)                               # oda yok: hiç bitmez
+    for a, b in [((900, 100), (900, 600)), ((900, 600), (100, 600)), ((100, 600), (100, 100)),
+                 ((500, 600), (500, 450))]:                             # odanın içinde serbest duvar ucu
+        o.duvar_ekle(a, b, otur=False)
+    with pytest.raises(ValueError, match="bağlı değil"):
+        o.cizim_tamam()
+    o.cizim_tamam(acik_uc_kabul=True)
+    assert o.asama == "denetim"

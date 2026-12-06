@@ -1,0 +1,232 @@
+{
+ "01": {
+  "once": {
+   "tam": 3,
+   "yarim": 2,
+   "yok": 3,
+   "tek_tikla_tam": 2,
+   "oneri": 10
+  },
+  "sonra": {
+   "tam": 4,
+   "yarim": 1,
+   "yok": 3,
+   "tek_tikla_tam": 4,
+   "oneri": 7
+  },
+  "alininca": {
+   "tam": 4,
+   "yarim": 1,
+   "yok": 3,
+   "alinan": 7,
+   "fazla": 2
+  }
+ },
+ "02": {
+  "once": {
+   "tam": 4,
+   "yarim": 3,
+   "yok": 5,
+   "tek_tikla_tam": 3,
+   "oneri": 16
+  },
+  "sonra": {
+   "tam": 4,
+   "yarim": 3,
+   "yok": 5,
+   "tek_tikla_tam": 4,
+   "oneri": 14
+  },
+  "alininca": {
+   "tam": 5,
+   "yarim": 2,
+   "yok": 5,
+   "alinan": 14,
+   "fazla": 5
+  }
+ },
+ "03": {
+  "once": {
+   "tam": 7,
+   "yarim": 3,
+   "yok": 4,
+   "tek_tikla_tam": 3,
+   "oneri": 42
+  },
+  "sonra": {
+   "tam": 7,
+   "yarim": 3,
+   "yok": 4,
+   "tek_tikla_tam": 6,
+   "oneri": 38
+  },
+  "alininca": {
+   "tam": 7,
+   "yarim": 2,
+   "yok": 5,
+   "alinan": 40,
+   "fazla": 26
+  }
+ },
+ "04": {
+  "once": {
+   "tam": 0,
+   "yarim": 5,
+   "yok": 5,
+   "tek_tikla_tam": 0,
+   "oneri": 17
+  },
+  "sonra": {
+   "tam": 0,
+   "yarim": 5,
+   "yok": 5,
+   "tek_tikla_tam": 0,
+   "oneri": 14
+  },
+  "alininca": {
+   "tam": 3,
+   "yarim": 2,
+   "yok": 5,
+   "alinan": 12,
+   "fazla": 7
+  }
+ },
+ "05": {
+  "once": {
+   "tam": 3,
+   "yarim": 2,
+   "yok": 12,
+   "tek_tikla_tam": 2,
+   "oneri": 25
+  },
+  "sonra": {
+   "tam": 3,
+   "yarim": 2,
+   "yok": 12,
+   "tek_tikla_tam": 3,
+   "oneri": 20
+  },
+  "alininca": {
+   "tam": 3,
+   "yarim": 4,
+   "yok": 10,
+   "alinan": 23,
+   "fazla": 14
+  }
+ },
+ "06": {
+  "once": {
+   "tam": 4,
+   "yarim": 3,
+   "yok": 10,
+   "tek_tikla_tam": 3,
+   "oneri": 37
+  },
+  "sonra": {
+   "tam": 4,
+   "yarim": 3,
+   "yok": 10,
+   "tek_tikla_tam": 4,
+   "oneri": 32
+  },
+  "alininca": {
+   "tam": 6,
+   "yarim": 3,
+   "yok": 8,
+   "alinan": 26,
+   "fazla": 17
+  }
+ },
+ "i03": {
+  "once": {
+   "tam": 0,
+   "yarim": 1,
+   "yok": 9,
+   "tek_tikla_tam": 0,
+   "oneri": 8
+  },
+  "sonra": {
+   "tam": 0,
+   "yarim": 1,
+   "yok": 9,
+   "tek_tikla_tam": 0,
+   "oneri": 8
+  },
+  "alininca": {
+   "tam": 1,
+   "yarim": 0,
+   "yok": 9,
+   "alinan": 6,
+   "fazla": 4
+  }
+ },
+ "i04": {
+  "once": {
+   "tam": 13,
+   "yarim": 0,
+   "yok": 0,
+   "tek_tikla_tam": 7,
+   "oneri": 41
+  },
+  "sonra": {
+   "tam": 13,
+   "yarim": 0,
+   "yok": 0,
+   "tek_tikla_tam": 13,
+   "oneri": 27
+  },
+  "alininca": {
+   "tam": 13,
+   "yarim": 0,
+   "yok": 0,
+   "alinan": 32,
+   "fazla": 9
+  }
+ },
+ "i05": {
+  "once": {
+   "tam": 7,
+   "yarim": 10,
+   "yok": 17,
+   "tek_tikla_tam": 6,
+   "oneri": 46
+  },
+  "sonra": {
+   "tam": 8,
+   "yarim": 9,
+   "yok": 17,
+   "tek_tikla_tam": 8,
+   "oneri": 33
+  },
+  "alininca": {
+   "tam": 12,
+   "yarim": 6,
+   "yok": 16,
+   "alinan": 32,
+   "fazla": 10
+  }
+ },
+ "07": {
+  "once": {
+   "tam": 14,
+   "yarim": 4,
+   "yok": 17,
+   "tek_tikla_tam": 7,
+   "oneri": 66
+  },
+  "sonra": {
+   "tam": 14,
+   "yarim": 3,
+   "yok": 18,
+   "tek_tikla_tam": 13,
+   "oneri": 45
+  },
+  "alininca": {
+   "tam": 14,
+   "yarim": 4,
+   "yok": 17,
+   "alinan": 53,
+   "fazla": 29
+  }
+ }
+}

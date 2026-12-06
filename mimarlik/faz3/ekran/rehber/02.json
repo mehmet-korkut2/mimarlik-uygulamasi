@@ -1,0 +1,15 @@
+{"aciklama": "02 krokisi alıştırması (ısınma, ölçüme girmez). Koordinatlar 02 fotoğrafında piksel.",
+ "adimlar": [
+  {"metin": "Hoş geldiniz. Bu bir alıştırma: 02 krokisini adım adım çizeceğiz. Program duvarları sizin çizmenizi, sayıları ise önermeyi üstleniyor. <b>Turuncu kesikli</b> çizgiler programın fotoğrafta bulduğu duvarlar (öneri). <b>Mavi</b> çizgiler sizin çizdiğiniz duvarlar. Yakınlaştırmak için fare tekerleği, kaydırmak için sağ tuşla sürükleyin.", "ileri": true},
+  {"metin": "Yanıp sönen turuncu öneri duvarına <b>bir kez tıklayın</b>. Duvar mavi olur, yani çizildi.", "kosul": "duvar>=1", "isaret": {"cizgi": [[820, 548], [907, 537]]}},
+  {"metin": "Sağda bu duvar için ölçü önerisi çıktı: <b>45</b>. Fotoğrafta duvarın yanında da 45 yazıyor. Onaylamak için <b>Enter</b>'a basın (ya da yeşil düğmeye tıklayın).", "kosul": "atama>=1"},
+  {"metin": "Bu duvarın önerisi yarım. Duvarı köşelere tıklayarak çizin: önce <b>1</b>, sonra <b>2</b> numaralı yanıp sönen köşeye tıklayın. Çizgi kendiliğinden mürekkebe oturur.", "kosul": "duvar>=2", "isaret": {"noktalar": [[907, 537], [961, 1003]]}},
+  {"metin": "Önerilen ölçü 240, fotoğraftaki sayıyla aynı. <b>Enter</b>'a basın.", "kosul": "atama>=2"},
+  {"metin": "Zincir sürüyor: son köşeden devam ediyorsunuz. Sıradaki köşeye tıklayın.", "kosul": "duvar>=3", "isaret": {"noktalar": [[604, 1012]]}},
+  {"metin": "Bu kez ilk öneri (740) <b>yanlış</b>: fotoğrafta bu duvarın yanında <b>200</b> yazıyor. 200 düğmesine tıklayın. Öneri yanlışsa doğru sayıyı seçebilir ya da kutuya yazabilirsiniz.", "kosul": "atama>=3"},
+  {"metin": "Şimdi odanın geri kalanını siz çizin: köşelere sırayla tıklayın (küçük halkalar yardım için). Her duvardan sonra ölçüyü onaylayın, seçin ya da yazın; ölçü yoksa <b>Ölçü yok</b>. Odayı kapatmak için son tıklamayı başladığınız köşeye yapın. Yanlış tıklarsanız <b>Ctrl+Z</b>. Bağlı olmayan köşe kırmızı daireyle görünür; bir köşeyi düzeltmek için mavi ucu sürükleyin.", "kosul": "acik_uc=0&duvar>=12", "isaret": {"halkalar": [[604, 1012], [593, 917], [415, 928], [432, 1043], [238, 1049], [222, 712], [368, 695], [346, 505], [808, 461], [820, 548]]}},
+  {"metin": "Kapı ekleyin: <b>K</b> tuşuna basın (ya da Kapı düğmesi), sonra kapının iki ucuna tıklayın.", "kosul": "aciklik>=1", "isaret": {"noktalar": [[348.6, 530.1], [359.8, 627.1]]}},
+  {"metin": "Çizim bitti. <b>Çizim tamam</b> düğmesine basın. Program bağlı olmayan köşe ya da kapanmayan oda varsa söyler.", "kosul": "asama!=cizim"},
+  {"metin": "Program şimdi yalnız tutarsızlıkları soruyor. Bu krokide sayıların toplamı tutmuyor (krokide çizim hatası var). Soruyu okuyun; fotoğraftaki sayı doğru okunduysa <b>Hiçbiri: krokide böyle yazılmış</b> deyin.", "kosul": "asama=bitti"},
+  {"metin": "Alıştırma tamam. Planı ve kontrol notlarını görün, DWG'yi indirebilirsiniz. Asıl krokilere geçebilirsiniz.", "son": true}
+ ]}

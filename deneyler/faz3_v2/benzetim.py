@@ -229,8 +229,10 @@ class Kahin:
                    else 1e9)
 
     def denetim(self):
-        self.ot.cizim_tamam()
-        self.say("cizim_tamam")
+        acik = self.ot.acik_uclar()
+        self.ot.cizim_tamam(acik_uc_kabul=bool(acik))    # doğru planda açık uçlu duvar varsa bilerek kabul
+        self.say("cizim_tamam", 2 if acik else 1)
+        self.acik_uc = len(acik)
         n = 0
         q = self.ot.soru()
         while q is not None and n < 80:

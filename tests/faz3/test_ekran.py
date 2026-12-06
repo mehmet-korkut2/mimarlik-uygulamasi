@@ -52,7 +52,13 @@ def test_hatali_girdi_asama_ve_host(tmp_path):
     d = c.post("/geri", json={}).json()
     assert d["duvarlar"] == []
     d = c.post("/duvar", json={"a": [100, 100], "b": [900, 100]}).json()
-    c.post("/cizim/tamam", json={})
+    r = c.post("/cizim/tamam", json={})
+    assert r.status_code == 422 and "bağlı değil" in r.json()["detail"]          # oda kapanmadan bitmez
+    assert len(c.get("/durum").json()["acik_uclar"]) == 2
+    for a, b in [((900, 100), (900, 600)), ((900, 600), (100, 600)), ((100, 600), (100, 100))]:
+        c.post("/duvar", json={"a": a, "b": b})
+    assert c.post("/duvar", json={"a": [100, 100], "b": [900, 100]}).status_code == 422     # aynı duvar
+    assert c.post("/cizim/tamam", json={}).status_code == 200
     assert c.post("/duvar", json={"a": [100, 100], "b": [100, 600]}).status_code == 409
     assert c.get("/durum", headers={"host": "evil.example"}).status_code == 400
 

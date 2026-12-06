@@ -1,0 +1,269 @@
+{
+ "yontem": {
+  "D3": "kabul",
+  "D4": "kabul",
+  "D5": "sec",
+  "D6": "sec",
+  "D7": "kabul",
+  "D8": "kabul",
+  "D9": "kabul",
+  "D10": "kabul",
+  "D11": "kabul",
+  "D12": "yok",
+  "D1": "kabul",
+  "D2": "yaz"
+ },
+ "kayit": [
+  {
+   "ad": "açılış",
+   "duvar": 0,
+   "atama": 0,
+   "aciklik": 0,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 0,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 14
+  },
+  {
+   "ad": "rehber: İleri",
+   "duvar": 0,
+   "atama": 0,
+   "aciklik": 0,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 1,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 14
+  },
+  {
+   "ad": "öneriye tıkla (D3)",
+   "duvar": 1,
+   "atama": 0,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 2,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 13
+  },
+  {
+   "ad": "Enter ile 45",
+   "duvar": 1,
+   "atama": 1,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 3,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 13
+  },
+  {
+   "ad": "köşe köşe D4",
+   "duvar": 2,
+   "atama": 1,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 4,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 12
+  },
+  {
+   "ad": "D5",
+   "duvar": 3,
+   "atama": 2,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 6,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 11
+  },
+  {
+   "ad": "200 seçildi",
+   "duvar": 3,
+   "atama": 3,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 7,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 11
+  },
+  {
+   "ad": "D1 sonrası (D2 eksik)",
+   "duvar": 11,
+   "atama": 10,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 7,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "Çizim tamam (açık köşe → red)",
+   "duvar": 11,
+   "atama": 10,
+   "aciklik": 0,
+   "acik": 2,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 7,
+   "hata": "2 köşe bağlı değil (kırmızı daire): ucu sürükleyip köşeye bağlayın ya da eksik duvarı çizin",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "D2: oda kapandı",
+   "duvar": 12,
+   "atama": 11,
+   "aciklik": 0,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 8,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "uç sürüklendi (yapışık köşe dışına)",
+   "duvar": 12,
+   "atama": 11,
+   "aciklik": 0,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 8,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "uç geri sürüklendi",
+   "duvar": 12,
+   "atama": 11,
+   "aciklik": 0,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 8,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "kapı eklendi",
+   "duvar": 12,
+   "atama": 11,
+   "aciklik": 1,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 9,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "D12 parçaları girildi",
+   "duvar": 12,
+   "atama": 14,
+   "aciklik": 1,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 9,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "Çizim tamam",
+   "duvar": 12,
+   "atama": 14,
+   "aciklik": 1,
+   "acik": 0,
+   "asama": "cizim",
+   "oda": 0,
+   "ri": 9,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 7
+  },
+  {
+   "ad": "son",
+   "duvar": 12,
+   "atama": 14,
+   "aciklik": 1,
+   "acik": 0,
+   "asama": "bitti",
+   "oda": 1,
+   "ri": 11,
+   "hata": "",
+   "soru": null,
+   "oneri_kalan": 0
+  }
+ ],
+ "red_mesaji": "2 köşe bağlı değil (kırmızı daire): ucu sürükleyip köşeye bağlayın ya da eksik duvarı çizin",
+ "dxf_indir": 200,
+ "surukle": {
+  "duvar": 12,
+  "atama": 11,
+  "aciklik": 0,
+  "acik": 0,
+  "asama": "cizim",
+  "oda": 0,
+  "ri": 8,
+  "hata": "",
+  "soru": null,
+  "oneri_kalan": 7
+ },
+ "tur_duzeltme": 1,
+ "dxf_karsilastirma": {
+  "duvar": {
+   "dogru": 13,
+   "program": 13,
+   "eslesen": 13,
+   "eksik": 0,
+   "fazla": 0
+  },
+  "boy": {
+   "le_2cm": 13,
+   "mae_cm": 0.0,
+   "en_buyuk_cm": 0.0
+  },
+  "konum_mae_cm": 0.3,
+  "aciklik": {
+   "dogru": 1,
+   "program": 1,
+   "eslesen": 1,
+   "eksik": 0
+  },
+  "hizalama": {
+   "aci": 0.75,
+   "kayma_cm": [
+    295.2,
+    -27.4
+   ]
+  }
+ }
+}

@@ -223,7 +223,7 @@
   "basari": false
  },
  "06": {
-  "islem": 84,
+  "islem": 85,
   "islem_tur": {
    "tik": 28,
    "tur": 18,
@@ -234,11 +234,11 @@
    "yaz": 6,
    "kabul": 2,
    "sec": 4,
-   "cizim_tamam": 1,
+   "cizim_tamam": 2,
    "soru_aci": 1,
    "soru_boy": 5
   },
-  "sure_dk": 7.7,
+  "sure_dk": 7.8,
   "soru": 6,
   "oda": "2/2",
   "oda_fazla": 1,
@@ -269,7 +269,7 @@
   "basari": false
  },
  "i03": {
-  "islem": 88,
+  "islem": 89,
   "islem_tur": {
    "tik": 19,
    "tur": 6,
@@ -280,10 +280,10 @@
    "sec": 1,
    "yaz": 1,
    "girilemedi": 10,
-   "cizim_tamam": 1,
+   "cizim_tamam": 2,
    "soru_boy": 7
   },
-  "sure_dk": 8.1,
+  "sure_dk": 8.2,
   "soru": 7,
   "oda": "5/5",
   "oda_fazla": 0,
@@ -358,7 +358,7 @@
   "basari": false
  },
  "i05": {
-  "islem": 163,
+  "islem": 164,
   "islem_tur": {
    "tik": 61,
    "tur": 16,
@@ -368,11 +368,11 @@
    "yaz": 3,
    "sec": 2,
    "hedef_sec": 4,
-   "cizim_tamam": 1,
+   "cizim_tamam": 2,
    "soru_aci": 1,
    "soru_boy": 10
   },
-  "sure_dk": 14.9,
+  "sure_dk": 15.0,
   "soru": 11,
   "oda": "8/10",
   "oda_fazla": 3,
@@ -418,7 +418,7 @@
   "basari": false
  },
  "07": {
-  "islem": 119,
+  "islem": 120,
   "islem_tur": {
    "tik": 50,
    "cizilemedi": 6,
@@ -429,11 +429,11 @@
    "girilemedi": 2,
    "sec": 2,
    "yaz": 1,
-   "cizim_tamam": 1,
+   "cizim_tamam": 2,
    "soru_aci": 3,
    "soru_boy": 21
   },
-  "sure_dk": 10.9,
+  "sure_dk": 11.0,
   "soru": 24,
   "oda": "2/2",
   "oda_fazla": 1,

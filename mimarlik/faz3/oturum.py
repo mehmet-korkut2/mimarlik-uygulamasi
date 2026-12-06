@@ -77,6 +77,7 @@ class Oturum:
         self.dik: dict[str, bool] = {}
         self.bilinmeyen_boy: set[str] = set()
         self.tutarsizlik_kabul = False      # kullanıcı: "krokide böyle"
+        self._uzayan: set[str] = set()      # öneriden alınmış (uzayabilen) duvarlar
         self.asama = "cizim"
         self._n = 0
         self._yigin: list = []
@@ -95,12 +96,13 @@ class Oturum:
             raise RuntimeError("çizim aşaması bitti")
 
     def _anlik(self):
-        self._yigin.append(copy.deepcopy((self.isk, self.atamalar, self.mesafeler, self.kalinlik_yazili, self._n)))
+        self._yigin.append(copy.deepcopy((self.isk, self.atamalar, self.mesafeler, self.kalinlik_yazili, self._n,
+                                          self._uzayan)))
 
     def geri_al(self) -> bool:
         if not self._yigin or self.asama != "cizim":
             return False
-        self.isk, self.atamalar, self.mesafeler, self.kalinlik_yazili, self._n = self._yigin.pop()
+        self.isk, self.atamalar, self.mesafeler, self.kalinlik_yazili, self._n, self._uzayan = self._yigin.pop()
         return True
 
     def _dugum(self, p, pay=None):
@@ -139,15 +141,80 @@ class Oturum:
         return aday
 
     # --- 1. çizim ---
-    def duvar_ekle(self, a, b, cizgi: str | None = None, otur: bool = True) -> Duvar:
+    def _cakisan(self, A, B) -> Duvar | None:
+        """Aynı doğru üstünde ve yarısından çoğu üst üste binen var olan duvar (aynı duvar ikinci kez eklenmesin)."""
+        L = math.dist(A, B)
+        for v in self.isk.duvarlar:
+            ta, da, Lv, _ = _izdusum(A, v.a, v.b)
+            tb, db, _, _ = _izdusum(B, v.a, v.b)
+            if max(da, db) > self.pay:
+                continue
+            ortak = min(max(ta, tb), Lv) - max(min(ta, tb), 0.0)
+            if ortak >= 0.5 * min(L, Lv):
+                return v
+        return None
+
+    def _uzunluk_siniri(self, L):
+        """Yarım öneri en çok bu kadar uzar (öneriler doğru duvarın %30–90'ını kapsıyor; ilk çarpılan duvarda durur)."""
+        return max(6 * self.h, 1.5 * L)
+
+    def _isin(self, E, u, en_cok, haric=()) -> tuple | None:
+        """E'den u yönünde en_cok içinde ilk karşılaşılan duvar ya da köşe (öneri duvarını uzatmak için)."""
+        en = None
+        for v in self.isk.duvarlar:
+            if v.id in haric:
+                continue
+            for n in (v.a, v.b):                                   # yol üstündeki köşe
+                s = (n[0] - E[0]) * u[0] + (n[1] - E[1]) * u[1]
+                dik = abs(-(n[0] - E[0]) * u[1] + (n[1] - E[1]) * u[0])
+                if 0 < s <= en_cok and dik <= self.pay and (en is None or s < en[0]):
+                    en = (s, n)
+            Lv = v.boy_px
+            if Lv < 1e-9:
+                continue
+            vx, vy = (v.b[0] - v.a[0]) / Lv, (v.b[1] - v.a[1]) / Lv
+            cr = u[0] * vy - u[1] * vx
+            if abs(cr) < math.sin(math.radians(20)):
+                continue
+            s = ((v.a[0] - E[0]) * vy - (v.a[1] - E[1]) * vx) / cr      # ışın parametresi
+            r = ((v.a[0] - E[0]) * u[1] - (v.a[1] - E[1]) * u[0]) / cr  # duvar üstünde (px)
+            if 0 < s <= en_cok and -self.pay <= r <= Lv + self.pay and (en is None or s < en[0]):
+                q = (E[0] + s * u[0], E[1] + s * u[1])
+                if r < 2 * self.pay:
+                    q = v.a
+                elif r > Lv - 2 * self.pay:
+                    q = v.b
+                en = (s, q)
+        return None if en is None else en[1]
+
+    def _bagli_mi(self, tik, aday) -> bool:
+        if (self._dugum(tik, 2 * self.pay) or self._dugum(aday, 2 * self.pay)) is not None:
+            return True
+        return any(_izdusum(aday, w.a, w.b)[1] <= self.pay and 0 <= _izdusum(aday, w.a, w.b)[0] <= w.boy_px
+                   for w in self.isk.duvarlar)
+
+    def duvar_ekle(self, a, b, cizgi: str | None = None, otur: bool = True, uzat: bool = False) -> Duvar:
+        """İki tık → duvar. uzat (öneri duvarı): bağlı olmayan uç, yönünde en yakın duvara / köşeye kadar uzar; sonra
+        çizilen bir duvara kadar da uzayabilir (`_sarkanlari_uzat`)."""
         self._cizim_asamasi()
         a, b = tuple(map(float, a)), tuple(map(float, b))
         if math.dist(a, b) < self.pay:
             raise ValueError("duvar çok kısa")
-        self._anlik()
         o = oturt(self.harita, a, b, self.h) if otur else None
         A, B = (o.a, o.b) if o is not None and o.oturdu else (a, b)
         A, B = uclari_kesistir(A, B, self.isk.duvarlar, 1.5 * self.pay)
+        v = self._cakisan(A, B)
+        if v is not None:
+            raise ValueError(f"Bu duvar zaten var ({v.id})")
+        self._anlik()
+        if uzat:
+            L = math.dist(A, B)
+            u = ((B[0] - A[0]) / L, (B[1] - A[1]) / L)
+            if not self._bagli_mi(a, A):
+                A = self._isin(A, (-u[0], -u[1]), self._uzunluk_siniri(L)) or A
+            if not self._bagli_mi(b, B):
+                B = self._isin(B, u, self._uzunluk_siniri(L)) or B
+            a, b = A, B
         A = self._uca_yapistir(a, A)
         B = self._uca_yapistir(b, B)
         if math.dist(A, B) < self.pay:
@@ -156,8 +223,84 @@ class Oturum:
         w = Duvar(self._yeni_id(), A, B, cizgi or (o.cizgi if o is not None and o.oturdu else "tek"),
                   o.kalinlik_px if o is not None and o.oturdu else None)
         self.isk.duvarlar.append(w)
+        if uzat:
+            self._uzayan.add(w.id)
         self._ustundeki_uclar(w)
+        self._sarkanlari_uzat(w)
         return w
+
+    def _sarkanlari_uzat(self, w: Duvar) -> None:
+        """Öneriden alınmış duvarların boşta kalan uçları, yönlerinde yeni duvara çarpıyorsa ona kadar uzar."""
+        for v in list(self.isk.duvarlar):
+            if v.id not in self._uzayan or v is w:
+                continue
+            for uc in ("a", "b"):
+                E = getattr(v, uc)
+                if sum(E in (x.a, x.b) for x in self.isk.duvarlar) != 1:
+                    continue
+                diger = v.b if uc == "a" else v.a
+                L = math.dist(E, diger)
+                u = ((E[0] - diger[0]) / L, (E[1] - diger[1]) / L)
+                adaylar = [x.id for x in self.isk.duvarlar if x.id != w.id and x.id not in self._parcalar_of(w)]
+                q = self._isin(E, u, self._uzunluk_siniri(L), haric=set(adaylar) | {v.id})
+                if q is None:
+                    continue
+                hedef = next((x for x in self.isk.duvarlar if x.id in self._parcalar_of(w)
+                              and _izdusum(q, x.a, x.b)[1] <= 1e-6
+                              and 2 * self.pay < _izdusum(q, x.a, x.b)[0] < x.boy_px - 2 * self.pay), None)
+                setattr(v, uc, q)
+                if hedef is not None:
+                    self._bol(hedef, q)
+
+    def _parcalar_of(self, w: Duvar) -> set[str]:
+        """w ve w'den bölünerek çıkmış, aynı doğru üstündeki duvarlar."""
+        return {x.id for x in self.isk.duvarlar
+                if max(_izdusum(x.a, w.a, w.b)[1], _izdusum(x.b, w.a, w.b)[1]) <= 1e-6}
+
+    def uc_tasi(self, wid: str, uc: str, p) -> None:
+        """Bir duvar ucunu sürükle (o köşeyi kullanan bütün duvarlarla): yakın köşeye yapışır, bir duvarın ortasına
+        düşerse o duvarı böler."""
+        self._cizim_asamasi()
+        w = self.isk.duvar(wid)
+        if uc not in ("a", "b"):
+            raise ValueError("uç a ya da b")
+        eski = getattr(w, uc)
+        p = tuple(map(float, p))
+        self._anlik()
+        komsu = [x for x in self.isk.duvarlar if eski in (x.a, x.b)]
+        karsi = {k.b if k.a == eski else k.a for k in komsu}       # komşu duvarların öbür uçları: oraya yapışmaz
+        q = None
+        en = 2 * self.pay
+        for x in self.isk.duvarlar:
+            for n in (x.a, x.b):
+                if n != eski and n not in karsi and math.dist(n, p) <= en:
+                    en, q = math.dist(n, p), n
+        if q is None:
+            for x in list(self.isk.duvarlar):
+                if x in komsu:
+                    continue
+                t, d, L, izd = _izdusum(p, x.a, x.b)
+                if 2 * self.pay < t < L - 2 * self.pay and d <= self.pay:
+                    self._bol(x, izd)
+                    q = izd
+                    break
+        q = q or p
+        for x in komsu:
+            if x.a == eski:
+                x.a = q
+            if x.b == eski:
+                x.b = q
+        if any(x.boy_px < self.pay for x in komsu):
+            self.isk, self.atamalar, self.mesafeler, self.kalinlik_yazili, self._n, self._uzayan = self._yigin.pop()
+            raise ValueError("duvar çok kısa olur")
+
+    def acik_uclar(self) -> list[tuple[float, float]]:
+        """Yalnız bir duvarın kullandığı (hiçbir köşeye ya da duvara bağlı olmayan) uçlar."""
+        sayi = {}
+        for w in self.isk.duvarlar:
+            for u in (w.a, w.b):
+                sayi[u] = sayi.get(u, 0) + 1
+        return sorted(u for u, n in sayi.items() if n == 1)
 
     def _ustundeki_uclar(self, w: Duvar) -> None:
         """Daha önce çizilmiş bir duvarın ucu yeni duvarın üstüne düşüyorsa (T birleşiminde kol önce çizilmiş): uç
@@ -227,9 +370,17 @@ class Oturum:
         self.isk.duvar(w1), self.isk.duvar(w2)
         self.mesafeler.append(Mesafe(w1, w2, float(deger)))
 
-    def cizim_tamam(self) -> None:
+    def cizim_tamam(self, acik_uc_kabul: bool = False) -> None:
+        """Bağlı olmayan köşe varsa (kullanıcı bilerek kabul etmedikçe) ya da hiç kapalı oda yoksa bitmez."""
         self._cizim_asamasi()
-        self.isk.odalar = odalar(self.isk, self.h)
+        acik = self.acik_uclar()
+        if acik and not acik_uc_kabul:
+            raise ValueError(f"{len(acik)} köşe bağlı değil (kırmızı daire): ucu sürükleyip köşeye bağlayın ya da "
+                             "eksik duvarı çizin")
+        oda = odalar(self.isk, self.h)
+        if not oda:
+            raise ValueError("Hiç kapalı oda yok: odanın bütün duvarları çizilip köşeler bağlanmalı")
+        self.isk.odalar = oda
         self.asama = "denetim"
 
     # --- kısıtlar ve çözüm ---

@@ -23,6 +23,7 @@ from mimarlik.faz3.asama1.iskelet_bul import iskelet_bul
 from mimarlik.faz3.asama2.akis import Yer
 from mimarlik.faz3.asama2.cozucu import parca_bolutleri
 from mimarlik.faz3.iskelet import karakter_yuksekligi, koyuluk
+from mimarlik.faz3.oneri import oneri_duvarlari
 from mimarlik.faz3.oturum import Oturum
 
 SAYFA = Path(__file__).with_name("sayfa.html")
@@ -51,7 +52,7 @@ def _sayi(v) -> float | None:
 
 
 def uygulama(foto: Path, okuma: dict, cikti: Path, kayit_kok: Path, ad: str = "kroki",
-             asama1: bool = True) -> FastAPI:
+             asama1: bool = True, rehber: dict | None = None) -> FastAPI:
     app = FastAPI()
     # yalnız yerel adla erişim (DNS rebinding ile müşteri fotoğrafı okunamasın); testte "testserver"
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
@@ -65,8 +66,8 @@ def uygulama(foto: Path, okuma: dict, cikti: Path, kayit_kok: Path, ad: str = "k
     oneri_duvar = []
     if asama1:                               # Aşama 1: yalnız soluk öneri
         try:
-            oneri_duvar = [{"a": w.a, "b": w.b} for w in iskelet_bul(bgr, [y.kutu for y in yerler], h, ad).duvarlar
-                           if w.cizgi != "yok"]
+            ham = [(w.a, w.b) for w in iskelet_bul(bgr, [y.kutu for y in yerler], h, ad).duvarlar if w.cizgi != "yok"]
+            oneri_duvar = [{"a": a, "b": b} for a, b in oneri_duvarlari(ham, h)]
         except Exception:                    # öneri olmadan da çizilebilir
             oneri_duvar = []
     S = {"t": time.time(), "t0": None, "sayac": 0, "oturum": uuid.uuid4().hex[:8], "soru": None, "sonuc": None}
@@ -109,7 +110,9 @@ def uygulama(foto: Path, okuma: dict, cikti: Path, kayit_kok: Path, ad: str = "k
                 "atamalar": [{"P": x.P, "Q": x.Q, "deger": x.deger, "kaynak": x.kaynak, "yer": x.yer}
                              for x in ot.atamalar],
                 "mesafeler": [{"w1": m.w1, "w2": m.w2, "deger": m.deger} for m in ot.mesafeler],
-                "oneri_duvarlar": oneri_duvar if ot.asama == "cizim" else [],
+                "oneri_duvarlar": [o for o in oneri_duvar if ot._cakisan(o["a"], o["b"]) is None]
+                if ot.asama == "cizim" else [],
+                "acik_uclar": ot.acik_uclar() if ot.asama == "cizim" else [],
                 "odalar": [o.ad for o in ot.isk.odalar],
                 "soru": None if q is None else {
                     "id": q.id, "tur": q.tur, "metin": q.metin, "hedef": q.hedef,
@@ -145,11 +148,31 @@ def uygulama(foto: Path, okuma: dict, cikti: Path, kayit_kok: Path, ad: str = "k
     def duvar(g: dict):
         cizim()
         try:
-            w = ot.duvar_ekle(_nokta(g.get("a")), _nokta(g.get("b")), otur=bool(g.get("otur", True)))
+            w = ot.duvar_ekle(_nokta(g.get("a")), _nokta(g.get("b")), otur=bool(g.get("otur", True)),
+                              uzat=bool(g.get("oneri1")))
         except ValueError as e:
             raise HTTPException(422, str(e))
         islem("duvar_ekle", id=w.id, tik=[g.get("a"), g.get("b")], oneri1=bool(g.get("oneri1")))
         return durum(son=w.id, oneri=oneri_json(w.a, w.b))
+
+    @app.post("/duvar/uc")
+    def uc(g: dict):
+        cizim()
+        try:
+            ot.uc_tasi(g.get("id"), g.get("uc"), _nokta(g.get("p")))
+        except (ValueError, StopIteration) as e:
+            raise HTTPException(422, str(e) or "duvar yok")
+        islem("uc_tasi", id=g["id"], uc=g["uc"])
+        return durum()
+
+    @app.get("/rehber")
+    def rehber_ver():
+        return rehber or {"adimlar": []}
+
+    @app.post("/rehber/olay")
+    def rehber_olay(g: dict):
+        olay("rehber", adim=str(g.get("adim"))[:40])
+        return {"ok": True}
 
     @app.post("/duvar/sil")
     def sil(g: dict):
@@ -221,7 +244,11 @@ def uygulama(foto: Path, okuma: dict, cikti: Path, kayit_kok: Path, ad: str = "k
         cizim()
         if not ot.isk.duvarlar:
             raise HTTPException(422, "önce duvar çizin")
-        ot.cizim_tamam()
+        try:
+            ot.cizim_tamam(acik_uc_kabul=bool(g.get("acik_uc_kabul")))
+        except ValueError as e:
+            olay("cizim_tamam_red", neden=str(e))
+            raise HTTPException(422, str(e))
         islem("cizim_tamam", duvar=len(ot.isk.duvarlar), oda=len(ot.isk.odalar), atama=len(ot.atamalar))
         sonraki_soru()
         return durum()
