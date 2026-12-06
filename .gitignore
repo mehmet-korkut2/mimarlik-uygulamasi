@@ -40,3 +40,6 @@ yuklenen/
 
 # Faz 3 prototip: doğru iskelet kontrol görselleri (fotoğraf üstüne çizim; depoya girmez)
 deneyler/faz3_prototip/gorseller/
+
+# Aşama 1 veri seti (sentetik + ileride gerçek, müşteri işi): git dışı
+dataset/

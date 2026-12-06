@@ -11,7 +11,7 @@ import sys
 GORSEL = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp", ".heic", ".gif",
           ".pdf",            # bazı PDF'lerde kroki fotoğrafı var
           ".dwg", ".dxf")    # çizimler (müşteri işi olabilir); output/ zaten tamamen yasak
-KLASORLER = ("kayitlar/", "veri/ekran/", "veri/okuma_v3/", "yuklenen/", "ornekler/", "output/")
+KLASORLER = ("kayitlar/", "veri/ekran/", "veri/okuma_v3/", "yuklenen/", "ornekler/", "output/", "dataset/")
 SERBEST_GORSEL = ("docs/gorseller/",)   # yalnız programın ürettiği sentetik demo dosyaları
 
 
