@@ -38,7 +38,7 @@ def dik_cevaplari(kod, isk) -> tuple[dict[str, bool], int]:
     """Kâhin gibi: sapması soru bandında olan duvarlara doğru cevabı ver. → (dik sözlüğü, açı sorusu sayısı)"""
     sp = sapmalar(isk)
     soru = {w: sp[w] > YAKALAMA_DERECE and sp[w] <= SORU_BANDI for w in sp}
-    return {w: (w not in EGIK[kod]) for w in sp if sp[w] <= SORU_BANDI}, sum(soru.values())
+    return {w: (w not in EGIK[kod]) for w in sp if soru[w]}, sum(soru.values())
 
 
 def kisitlar(kod: str, isk, olcu) -> tuple[list[Kisit], dict[str, float]]:

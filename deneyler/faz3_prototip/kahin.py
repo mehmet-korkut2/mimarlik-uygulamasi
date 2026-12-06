@@ -53,19 +53,42 @@ class Kahin:
     def _boy(self, q):
         return self.dogru_deger((q.hedef, None))
 
-    def _baglama(self, q):
-        degerler = q.baglam or []
-        en, en_fark = None, None
-        for t in q.secenekler:
-            if t is None:
-                continue
-            v = self.dogru_deger(t)
+    def _yazili(self):
+        """[(yazılı değer cm, program hedefi | None)] doğru ölçünün sayılarından (birim m ise ×100)."""
+        from deneyler.faz3_prototip.asama2_dogru import BIRIM_M, deger
+        from deneyler.faz3_prototip.asama2_dogru import parca_esle
+        from mimarlik.faz3.asama2.cozucu import parcalar
+        par = parcalar(self.program_iskeleti)
+        out = []
+        for yazilan, hedef, *_ in self.olcu["sayilar"]:
+            v = deger(yazilan, self.kod)
             if v is None:
                 continue
+            t = None
+            if isinstance(hedef, str) and hedef in self.eslesme:
+                t = (self.eslesme[hedef], None)
+            elif isinstance(hedef, tuple) and hedef[0] not in ("t", "mesafe") and hedef[0] in self.eslesme:
+                pw = self.eslesme[hedef[0]]
+                k = parca_esle(self.olcu["duvarlar"][hedef[0]], par.get(pw, [])).get(hedef[1])
+                t = None if k is None else (pw, k)
+            out.append((v, t))
+        return out
+
+    def _bul(self, degerler):
+        """Okuma yerinin olası değerlerinden (alternatifler) krokide yazılı olanı: en yakın (≤ %3, en az 2 cm)."""
+        en = None
+        for v, t in self._yazili():
             fark = min((abs(v - x) for x in degerler), default=1e9)
-            if fark <= max(2.0, 0.03 * v) and (en_fark is None or fark < en_fark):
-                en, en_fark = t, fark
+            if fark <= max(2.0, 0.03 * v) and (en is None or fark < en[2]):
+                en = (v, t, fark)
         return en
 
+    def _baglama(self, q):
+        """Bu sayının doğru ölçüdeki hedefi seçeneklerde varsa o; yoksa None (hiçbiri / ölçü değil)."""
+        b = self._bul(q.baglam or [])
+        return b[1] if b and b[1] in q.secenekler else None
+
     def _okuma(self, q):
-        return self.dogru_deger(q.baglam) if q.baglam is not None else None
+        """Yerde yazılı değer (kullanıcı fotoğrafta okur): alternatiflerden krokide yazılı olan; yoksa None."""
+        b = self._bul(q.secenekler or [])
+        return None if b is None else b[0]

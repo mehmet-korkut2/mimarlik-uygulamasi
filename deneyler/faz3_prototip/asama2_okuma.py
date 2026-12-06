@@ -33,16 +33,17 @@ def calistir(kod: str) -> dict:
     t0 = time.perf_counter()
     a = Aşama2(isk, okuma_yerleri(kod), h, kalinliklar(isk))
     a.ara()
-    once = geometri_olc(a.coz(a.secim).ic_boy, olcu)
+    c0 = a.coz(a.secim)
+    once = geometri_olc(c0.ic_boy, olcu, belirsiz=c0.belirsiz)
     ilk_sorular = Counter(q.tur for q in a.sorular())
     k = Kahin(kod)
     c, kayit = a.akis(k.cevapla)
-    sonra = geometri_olc(c.ic_boy, olcu)
+    sonra = geometri_olc(c.ic_boy, olcu, belirsiz=c.belirsiz)
     return {"yer": len(a.yerler), "birim": a.birim, "ilk_soru": dict(ilk_sorular),
             "soru": len(kayit), "soru_tur": dict(Counter(q.tur for q, _ in kayit)),
             "bilinmez_cevap": k.bilinmez_cevap, "once": {x: once[x] for x in ("ayni", "duvar", "mae_cm")},
             "sonra": {x: sonra[x] for x in ("ayni", "duvar", "eksik", "mae_cm", "en_buyuk_cm")},
-            "hatalar": sonra["hatalar"], "belirsiz_kalan": c.belirsiz, "sure_s": round(time.perf_counter() - t0, 1)}
+            "hatalar": sonra["hatalar"], "belirsiz_kalan": c.belirsiz, "dogrulanamadi": c.dogrulanamadi, "sure_s": round(time.perf_counter() - t0, 1)}
 
 
 def main(argv):

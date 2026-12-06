@@ -39,13 +39,16 @@ class Cozum:
     nokta: dict[int, tuple[float, float]]
     boy: dict[str, float]                    # orta çizgi boyu (cm)
     ic_boy: dict[str, float]                 # iç ölçü (cm)
-    parca_boy: dict[str, list[float]]
+    parca_boy: dict[str, list[float]]        # orta çizgi
     artik: list[tuple[Kisit, float]]         # (kısıt, yazılan − çözülen)
     kapanma: dict[str, tuple[float, float]]  # oda → fark vektörü (cm)
     belirsiz: list[str]
     olcek: float | None
     yon: dict[str, tuple[float, float]] = field(default_factory=dict)
     dugum: dict[str, list[int]] = field(default_factory=dict)   # duvar → a'dan b'ye düğüm sırası
+    parca_ic: dict[str, list[float]] = field(default_factory=dict)   # iç ölçü (uç düğüm düzeltmeli)
+    parca_belirsiz: set = field(default_factory=set)                 # {(duvar, parça)}
+    dogrulanamadi: list[str] = field(default_factory=list)           # fazla kısıtı olmayan (kapanması denetlenemeyen) oda
 
 
 def _baskin_eksen(isk: Iskelet) -> float:
@@ -106,7 +109,7 @@ def _dugumler(isk: Iskelet, tol: float):
     uc = {w.id: (kim[2 * i], kim[2 * i + 1]) for i, w in enumerate(isk.duvarlar)}
     sira = {}
     for w in isk.duvarlar:
-        L = w.boy_px
+        L = max(w.boy_px, 1e-6)
         ux, uy = (w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L
         ara = []
         for j, q in enumerate(pts):
@@ -120,7 +123,7 @@ def _dugumler(isk: Iskelet, tol: float):
     acik = {}
     for o in isk.acikliklar:
         w = isk.duvar(o.duvar)
-        L = w.boy_px
+        L = max(w.boy_px, 1e-6)
         ux, uy = (w.b[0] - w.a[0]) / L, (w.b[1] - w.a[1]) / L
         ids = []
         for p in (o.a, o.b):
@@ -132,7 +135,7 @@ def _dugumler(isk: Iskelet, tol: float):
                 j = len(pts) - 1
             ids.append((t, j))
         ids.sort()
-        acik.setdefault(w.id, []).append((ids[0][1], ids[1][1]))
+        acik.setdefault(w.id, []).append((ids[0][1], ids[1][1], o.tur))
         s = sira[w.id]
         ts = {j: (pts[j][0] - w.a[0]) * ux + (pts[j][1] - w.a[1]) * uy for j in s}
         ts.update({j: t for t, j in ids})
@@ -146,12 +149,8 @@ def parcalar(isk: Iskelet, tol: float = TOL_PX) -> dict[str, list[tuple[int, int
     _, sira, acik = _dugumler(isk, tol)
     out = {}
     for w in isk.duvarlar:
-        turler = {}
-        for o in isk.acikliklar:
-            if o.duvar == w.id:
-                for a, b in acik.get(w.id, []):
-                    turler.setdefault((a, b), o.tur)
-        acik_j = {j for ab in acik.get(w.id, []) for j in ab}
+        turler = {(a, b): t for a, b, t in acik.get(w.id, [])}
+        acik_j = {j for a, b, _ in acik.get(w.id, []) for j in (a, b)}
         cizgili = {j for v in isk.duvarlar if v.id != w.id and v.cizgi != "yok" for j in sira[v.id]}
         s = [j for i, j in enumerate(sira[w.id]) if i in (0, len(sira[w.id]) - 1) or j in acik_j or j in cizgili]
         out[w.id] = [(a, b, turler.get((a, b), turler.get((b, a), "duvar"))) for a, b in zip(s, s[1:])]
@@ -166,12 +165,12 @@ def parca_bolutleri(isk: Iskelet, tol: float = TOL_PX) -> dict[str, list[tuple[t
 
 def _acik_dugumler(isk: Iskelet, tol: float) -> set[int]:
     _, _, acik = _dugumler(isk, tol)
-    return {j for v in acik.values() for ab in v for j in ab}
+    return {j for v in acik.values() for a, b, _ in v for j in (a, b)}
 
 
 def _yari_kalinlik(isk, w_id, j, sira, kalinlik, acik_dugum) -> float:
     """w'nin j düğümünde birleşen diğer (çizgili) duvarların en büyük yarım kalınlığı; açıklık ucunda 0."""
-    if j in acik_dugum:
+    if j in acik_dugum.get(w_id, ()):
         return 0.0
     return max([kalinlik.get(v.id, 0.0) / 2 for v in isk.duvarlar if v.id != w_id and j in sira[v.id]] or [0.0])
 
@@ -181,7 +180,7 @@ def cozu(isk: Iskelet, kisitlar: list[Kisit], kalinlik: dict[str, float] | None 
     kalinlik = kalinlik or {}
     pts, sira, acik = _dugumler(isk, tol)
     parca = parcalar(isk, tol)
-    acik_dugum = {j for v in acik.values() for ab in v for j in ab}
+    acik_dugum = {w: {j for a, b, _ in v for j in (a, b)} for w, v in acik.items()}
     yon = yonler(isk, dik)
     n = len(pts)
     satir_sert, b_sert, satir_say, b_say, kis_satir = [], [], [], [], []
@@ -286,6 +285,15 @@ def cozu(isk: Iskelet, kisitlar: list[Kisit], kalinlik: dict[str, float] | None 
     ic = {w.id: boy[w.id] - _yari_kalinlik(isk, w.id, sira[w.id][0], sira, kalinlik, acik_dugum)
           - _yari_kalinlik(isk, w.id, sira[w.id][-1], sira, kalinlik, acik_dugum) for w in isk.duvarlar}
     pb = {w.id: [boy_of(w.id, i) for i in range(len(parca[w.id]))] for w in isk.duvarlar}
+    pic, pbel = {}, set()
+    for w in isk.duvarlar:
+        pic[w.id] = []
+        for i, (j0, j1, _) in enumerate(parca[w.id]):
+            pic[w.id].append(pb[w.id][i] - _yari_kalinlik(isk, w.id, j0, sira, kalinlik, acik_dugum)
+                             - _yari_kalinlik(isk, w.id, j1, sira, kalinlik, acik_dugum))
+            g, _ = uzunluk_satiri(w.id, i)
+            if bos.size and np.abs(bos @ g).max() > 1e-6:
+                pbel.add((w.id, i))
     artik = []
     for k, r, bb in zip(kis_satir, satir_say, b_say):
         artik.append((k, float(bb - r @ x)))
@@ -310,4 +318,6 @@ def cozu(isk: Iskelet, kisitlar: list[Kisit], kalinlik: dict[str, float] | None 
         else:                                                     # çok odalı: oda kısıtlarının en büyük artığı
             ek = [abs(e) for k, e in artik if all(h[0] in o.duvarlar for h in k.hedefler)]
             kapanma[o.ad] = (round(max(ek or [0.0]), 1), 0.0)
-    return Cozum(P, boy, ic, pb, artik, kapanma, belirsiz, olcek, yon, sira)
+    dogrulanamadi = [o.ad for o in isk.odalar
+                     if any(w not in olculen for w in o.duvarlar if isk.duvar(w).cizgi != "yok")]
+    return Cozum(P, boy, ic, pb, artik, kapanma, belirsiz, olcek, yon, sira, pic, pbel, dogrulanamadi)

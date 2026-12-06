@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faz 3 prototip</title>
+<style>
+ :root { --metin:#1f2328; --zemin:#fafaf7; --duvar:#0072b2; --yeni:#e69f00; --kenar:#d0d7de; }
+ body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--metin); background:var(--zemin); }
+ main { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:16px; padding:16px; }
+ @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+ #sahne { position:relative; border:1px solid var(--kenar); background:#fff; }
+ #sahne img, #sahne svg { width:100%; display:block; }
+ #sahne svg { position:absolute; inset:0; height:100%; }
+ aside { border:1px solid var(--kenar); background:#fff; padding:12px 14px; }
+ button { font:inherit; padding:6px 12px; margin:4px 4px 0 0; border:1px solid #8c959f; background:#f6f8fa; cursor:pointer; }
+ input { font:inherit; padding:5px; width:120px; }
+ .kucuk { color:#57606a; font-size:13px; }
+</style></head>
+<body><main>
+ <div id="sahne"><img id="foto" src="/foto" alt="kroki"><svg id="cizim"></svg></div>
+ <aside>
+  <h2 id="baslik">1. İskelet</h2>
+  <div id="panel"></div>
+  <p class="kucuk" id="sayac"></p>
+ </aside>
+</main>
+<script>
+let D = null, ilk = null;
+const svg = document.getElementById('cizim');
+async function al(yol, govde) {
+  const r = await fetch(yol, govde ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(govde)} : {});
+  D = await r.json(); ciz();
+}
+function ciz() {
+  svg.setAttribute('viewBox', `0 0 ${D.boyut[0]} ${D.boyut[1]}`);
+  svg.innerHTML = D.duvarlar.map(w => `<line data-id="${w.id}" x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}"
+     stroke="${w.cizgi==='yok' ? 'var(--yeni)' : 'var(--duvar)'}" stroke-width="${D.boyut[0]/250}" stroke-linecap="round"
+     ${w.cizgi==='yok' ? 'stroke-dasharray="8 6"' : ''} style="cursor:pointer"/>`).join('');
+  const p = document.getElementById('panel'), b = document.getElementById('baslik');
+  document.getElementById('sayac').textContent = `Düzeltme / cevap sayısı: ${D.sayac}`;
+  if (D.asama === 'iskelet') {
+    b.textContent = '1. İskelet';
+    p.innerHTML = `<p>Mavi çizgiler programın bulduğu duvarlar. Yanlış olana <b>tıklayın</b> (silinir). Eksik duvar için
+      fotoğrafta <b>iki noktaya</b> tıklayın.</p><button id="tamam">İskelet tamam</button>`;
+    document.getElementById('tamam').onclick = () => al('/iskelet/tamam', {});
+  } else if (D.asama === 'sorular' && D.soru) {
+    b.textContent = '2. Sorular';
+    const q = D.soru;
+    const giris = (q.tur === 'okuma' || q.tur === 'boy')
+      ? `<input id="deger" inputmode="decimal" placeholder="cm"> <button id="gonder">Tamam</button>
+         ${q.secenekler.map(s => `<button class="sec" data-v="${s}">${s}</button>`).join('')}
+         <button class="sec" data-v="">Ölçü değil / bilmiyorum</button>`
+      : q.secenekler.map(s => `<button class="sec" data-v="${s}">${s === 'None' ? 'Hiçbiri' : s === 'True' ? 'Dik' : s === 'False' ? 'Eğik' : s}</button>`).join('');
+    p.innerHTML = `<p>${q.metin}</p>${giris}`;
+    p.querySelectorAll('.sec').forEach(x => x.onclick = () => al('/cevap', {id:q.id, cevap:x.dataset.v}));
+    const g = document.getElementById('gonder');
+    if (g) g.onclick = () => al('/cevap', {id:q.id, cevap:document.getElementById('deger').value});
+  } else if (D.asama === 'bitti') {
+    b.textContent = '3. Plan';
+    const k = Object.entries(D.sonuc.kapanma || {}).map(([o, v]) => `<li>${o}: ${Math.hypot(v[0], v[1]).toFixed(1)} cm</li>`).join('');
+    p.innerHTML = `<p><img src="/dosya/png" style="width:100%"></p><p>Oda kapanma farkı:</p><ul>${k}</ul>
+      <p><a href="/dosya/dxf">DXF indir</a>${D.sonuc.dwg ? ' · <a href="/dosya/dwg">DWG indir</a>' : ''}</p>`;
+  }
+}
+svg.addEventListener('click', e => {
+  if (!D || D.asama !== 'iskelet') return;
+  if (e.target.tagName === 'line') { al('/iskelet/sil', {id:e.target.dataset.id}); ilk = null; return; }
+  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * D.boyut[0], y = (e.clientY - r.top) / r.height * D.boyut[1];
+  if (!ilk) { ilk = [x, y]; } else { al('/iskelet/ekle', {a:ilk, b:[x, y]}); ilk = null; }
+});
+al('/durum');
+</script></body></html>

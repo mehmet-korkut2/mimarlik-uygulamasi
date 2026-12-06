@@ -141,10 +141,11 @@ class Aşama2:
                                     f"'{y.deger}' hangi duvarın ölçüsü?", [v for v, _ in self.alt[y.id]]))
                     continue
                 if s is not None and len(self.aday[y.id]) > 1:
-                    p0, p1 = self.aday[y.id][0][1], self.aday[y.id][1][1]
-                    if p1 - p0 < 1.0 and self.aday[y.id][1][0] != s[1]:
+                    puan = dict(self.aday[y.id])
+                    diger = [(t, p) for t, p in self.aday[y.id] if t != s[1]]
+                    if diger and abs(diger[0][1] - puan.get(s[1], diger[0][1])) < 1.0:
                         alt = dict(secim)
-                        alt[y.id] = (s[0], self.aday[y.id][1][0], s[2])
+                        alt[y.id] = (s[0], diger[0][0], s[2])
                         if self.maliyet(alt) - self.maliyet(secim) < 2.0:
                             out.append(Soru(f"baglama:{y.id}", "baglama", y.id,
                                             [t for t, _ in self.aday[y.id][:3]] + [None], 30.0,
@@ -173,9 +174,9 @@ class Aşama2:
         alt = {k: v for k, v in self.secim.items() if k != y.id}
         c = self.coz(alt)
         w, p = s[1]
-        if w in c.belirsiz:
+        if w in c.belirsiz if p is None else (w, p) in c.parca_belirsiz:
             return False
-        tahmin = c.ic_boy[w] if p is None else c.parca_boy[w][p]
+        tahmin = c.ic_boy[w] if p is None else c.parca_ic[w][p]
         return abs(tahmin - s[0]) <= _sigma(s[0])
 
     def cevapla(self, q: Soru, cevap):
@@ -186,9 +187,7 @@ class Aşama2:
         elif q.tur == "baglama":
             d.hedef[q.hedef] = cevap
         elif q.tur == "okuma":
-            d.deger[q.hedef] = cevap
-            if cevap is not None and q.baglam is not None:      # cevap o hedef için verildi: hedef de sabit
-                d.hedef[q.hedef] = q.baglam
+            d.deger[q.hedef] = cevap                             # yazılı değer; bağlama ayrıca sorulabilir
         elif q.tur == "boy":
             d.boy[q.hedef] = cevap
 

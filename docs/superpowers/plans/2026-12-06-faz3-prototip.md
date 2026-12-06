@@ -352,3 +352,15 @@ mimar_evi: fotoğraf yok (2026-12-06); gelince okuma v3 verisi çıktısına bak
 - Görev 6–7 (birlikte, tek modül `asama1/iskelet_bul.py`; Ruling: planın 6 dosyası tek modülde — küçük prototip):
   sentetik testler 3/3; gerçek 03–07 ilk ölçüm duvar F1 0,21–0,35, oda 0 → Aşama 1 ZAYIF. 1. deneme (soluk kâğıt
   çizgisi ayırma) kötüleştirdi (F1 0,28 → 0,14), geri alındı (kodda not). Karar Görev 7 sonunda: B planı.
+- Görev 4 bağımsız inceleme (taze alt ajan): 5 hata + 6 ölçüm geçerliliği bulgusu. Düzeltilenler: parça iç boyu
+  (doğrulama orta çizgiyle yapılıyordu), açıklık türü (pencere kapı oluyordu), açıklık düğümü yalnız kendi
+  duvarında, bağlama eşitlik karşılaştırması, parça belirsizliği, sıfır boy koruması; kâhin artık yazılı değeri ve
+  doğru ölçüdeki hedefi veriyor (önce programın bağladığı hedefin doğru boyunu veriyordu: iyimser), okuma cevabı
+  hedefi sabitlemiyor; asama2_dogru açı cevabı yalnız soru bandında; geometri_olc belirsiz duvarı saymıyor; oda
+  "doğrulanamadı" listesi; çalışma zamanı sızıntı testi (audit hook). Ertelenen (küçük): aynı duvara iki sayı →
+  kapanmada sonuncusu; ölçek iç/orta çizgi oranı; kâhin parca_esle duvar yönü (Aşama 1 eşlemesinde); asama2_dogru
+  çok sayılı metin; dar açıklığın iki ucu aynı düğüm. Testler 48/48.
+- Görev 7 kararı: Aşama 1 ZAYIF (başarı kümesi duvar F1 0,25 < 0,80; oda duyarlılığı 0,04 < 0,70; 9 krokide < 0,5)
+  → B PLANI: iskelet ekranda kullanıcıya gösterilir (duvar ekle / sil, iskelet tamam); ölçümde her düzeltme sayılır.
+- Görev 8: ekran (`mimarlik/faz3/ekran/`, port 8001, iskelet düzeltme + sorular + DWG, JSONL kayıt; test), uçtan
+  uca ölçüm `uctan_uca.py` (iskelet düzeltmesi = Aşama 1 FP + FN + açıklık FP + FN + oda onayı; + Aşama 2 soruları).

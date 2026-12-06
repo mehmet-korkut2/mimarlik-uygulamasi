@@ -115,7 +115,8 @@ def asama1_olc(bulunan: Iskelet, dogru: Iskelet, h: float, sekil: tuple[int, int
     return out
 
 
-def geometri_olc(boylar: dict[str, float], olcu: dict, eslesme: dict[str, str] | None = None) -> dict:
+def geometri_olc(boylar: dict[str, float], olcu: dict, eslesme: dict[str, str] | None = None,
+                 belirsiz: list[str] = ()) -> dict:
     """boylar: {bulunan duvar id: iç boy cm}; eslesme: {doğru id: bulunan id} (None: aynı adlar)."""
     from deneyler.faz3_prototip.dogru_olcu import B, sayi
     hatalar = {}
@@ -123,8 +124,8 @@ def geometri_olc(boylar: dict[str, float], olcu: dict, eslesme: dict[str, str] |
         if any(isinstance(p[0], B) for p in ps):
             continue
         bid = d if eslesme is None else eslesme.get(d)
-        if bid is None or bid not in boylar:
-            hatalar[d] = None
+        if bid is None or bid not in boylar or bid in belirsiz:
+            hatalar[d] = None                    # eşi yok ya da boyu sayıyla belirlenmedi (piksel ipucu)
             continue
         hatalar[d] = round(abs(boylar[bid] - sum(sayi(p[0]) for p in ps)), 1)
     olculen = [v for v in hatalar.values() if v is not None]
