@@ -23,7 +23,13 @@
   "i04_taslak.json": "1b3b5eb74165fa5c0e813ceb608b76095248a56579091719a809e94a5da7b7ca",
   "i05_taslak.json": "29cdc99bb47944637885518c30d8789b4fddb5aab5a4e8a72c3b3f1f78b7261a"
  },
- "degisiklikler": [],
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-06",
+   "dosya": "dogru_olcu/egik.py (yeni)",
+   "sebep": "Görev 3: 8–20° sapan duvarlar için 'dik mi eğik mi' sorusu gerekti (01'in D7'si 8,6°, 03'ün eğik duvarı 9,8°); kâhinin cevabı için gerçekten eğik duvar listesi eklendi. Aşama 1 yazılmadan önce; kullanıcı onayı bekliyor."
+  }
+ ],
  "ozet": "sha256, satır sonu \n'e çevrilerek (Windows CRLF dönüşümünden etkilenmesin)",
  "olcu_dosyalari": {
   "o01.py": "1dee1416790fee86a8dd2525dd2151173570fee347eb08689d4d3328fda806ae",
@@ -35,7 +41,8 @@
   "o07.py": "fbfb7853985eaa7bf79ba0b0c536a31c2531dab3145499ef0079e192d2e3a70d",
   "oi03.py": "af5056259e7a087cad211a4363e381142dd19aec435b0bb99346181a86312514",
   "oi04.py": "dae088d8b44c1ac297a53ea623607e149ff0bdacc339bc741355f791c08e4576",
-  "oi05.py": "b86d66f840807882161945183b4e5e84645138d08df366ec2c10fb93b6967c57"
+  "oi05.py": "b86d66f840807882161945183b4e5e84645138d08df366ec2c10fb93b6967c57",
+  "egik.py": "2de492510b89a280f0f861770dca2b617231f73f90b4104222902b4d820226c7"
  },
  "olcu_durum": "kullanıcı onayı bekliyor (2026-12-06; kullanıcı durmadan devam etmeyi istedi, en makul seçimle donduruldu)"
 }

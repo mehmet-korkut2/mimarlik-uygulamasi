@@ -336,3 +336,10 @@ mimar_evi: fotoğraf yok (2026-12-06); gelince okuma v3 verisi çıktısına bak
   boy hatası ölçümüne girmez (ölçeksiz oran tahmini) — yanlışsa ölçülen duvar azalır. Ruling: açıklık parçası yalnız
   genişlik yazılıysa — test gevşetildi.
 - Görev 2: complete. mimarlik/faz3/iskelet.py, olc.py (asama1_olc, geometri_olc, --kendisi hepsi 1,00), kahin.py iskeleti, sızıntı testi; 29 test.
+- Görev 3: complete. `mimarlik/faz3/asama2/cozucu.py` (düğüm konumları en küçük kareler; yön sert; sayılar iç ölçü;
+  oran ipucu yalnız sıfır uzayında), `kalinlik.py`, `asama2_dogru.py` → sonuclar/asama2_dogru.json. 01 kapanma 66,3
+  (40/53 ✓), 02 76,8 (48/60 ✓), 03 0, i05 MAE 0,4. Ruling: değişkenler duvar boyu değil düğüm konumu — kısmi ortak
+  duvar / T birleşimi / döngü doğal — planla fark, sonuç aynı arayüz. Ruling: 8–20° sapan duvar için açı sorusu
+  (SORU_BANDI); doğru cevap eki `dogru_olcu/egik.py` (dondurma.json degisiklikler'e yazıldı). Ruling: parça sınırı =
+  açıklık ucu + çizgili duvar birleşimi; zincir ölçü (i03, 06) düğümle hizalanmazsa kısıt olamıyor (i03 2/32) —
+  bilinen sınır, rapora. Ruling: kapanma vektörü yalnız ortak duvarsız odada; çok odalıda en büyük artık.
