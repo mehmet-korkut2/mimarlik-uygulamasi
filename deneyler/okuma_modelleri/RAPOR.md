@@ -143,3 +143,65 @@ Değerlendirme:
   ölçüm v2'den sonra, örnek sayısı en az ~1000'e yaklaşınca anlamlı.
 - 4 GB ekran kartında 0,9B modelin LoRA eğitimi sınırda (fp16, küçük grup); gerekirse bulutta eğitim — ama o zaman
   kesitler dışarı gider: gizlilik kararı gerekir.
+
+## 5. Okuma v3 (karar 2026-12-06): Florence yeri bulur, GLM-OCR kesiti okur
+
+**Karar (kullanıcı):** A/B kararının yerine okuma v3. Kural: Florence karolu okuma yerleri bulur; her yerde GLM-OCR
+kesiti okur (3 × kutu, en az 192 px, yazı yönüne döndürülmüş); **GLM tek sayı okursa değer onun, değilse Florence'ın
+1. adayı; GLM'nin okuduğu diğer sayılar aday** (ekranda en çok 3); **Florence'ın 1. adayı ve GLM aynı tek sayıyı
+okursa "emin"**, başka hiçbir durumda emin değil. Kod: `okuma_v3.py` (testler `test_okuma_v3.py`); ürün kodu ve
+ekranın davranışı değişmedi.
+
+**Bellek (GTX 1650, 4 GB):** iki model birlikte yükleniyor (Florence 1,45 GB, + GLM 3,55 GB) ve çalışıyor; tepe
+**3,88 GB / 4,0 GB**, hız düşmüyor (Florence karo 5,8 s, GLM kesit 1,5 s). Pay ~0,1 GB: daha büyük bir görselde ya da
+ekranı kullanan başka bir programla taşabilir. **Sırayla çalıştırılıyor** (önce bütün Florence okumaları, model
+bırakılır, sonra GLM); ek maliyet yalnız bir kez model yükleme (~7 s).
+
+**Ekrana veri:** ekran yalnız A/B kaynağı ve çapraz düzeni (her krokide A ve B eşit kişi) kabul ediyor. Ekranı
+değiştirmemek için mimarın krokilerinin v3 okuması `veri/ekran/<kod>_A.json` ve `_B.json`'a **aynı içerikle** yazılır:
+ölçüm v2'de **A = B = okuma v3** (ayarlar dosyasındaki A/B ayrımının anlamı kalmaz; analizde A/B karşılaştırması
+yapılmaz). Komut: `okuma_v3.py mimar_evi` (`ornekler/mimar_evi/m01_*.jpg` …). Ham okumalar `veri/okuma_v3/`
+(.gitignore ve gizlilik kontrolünde).
+
+**Uçtan uca doğrulama, 03–07** (`okuma_v3.py dogrula`; kayıtlı Florence karo okuması, yeni GLM kesitleri; aynı 136 yer):
+
+| | Doğru /147 | Fazla | Emin | Emin doğru | "?" sayıda | Emin yanlış | Soru |
+|---|---|---|---|---|---|---|---|
+| Ekran A (v1'de kullanılan) | 65 | 77 | 50 | 34 | 5 | 11 | 86 |
+| **Okuma v3** | **72** | **69** | 29 | 20 | 4 | **5** | **107** |
+
+- Kazanç kesit testinden (bölüm 2b) **çok daha küçük**: +7 doğru, −8 fazla. Sebep: kesit testinde yerler doğru
+  sayıların yeriydi; burada yerler Florence kümeleri (bir kısmı sayı değil, bir kısmı iki sayıyı tek yer sayıyor) ve
+  147 sayının 77'si ekranda hiçbir yerin değeri olarak görünmüyor (bölüm 6). Okuma iyileşti, **yer bulma** asıl darboğaz.
+- "Emin" daha seyrek ama daha az yanlış (kesin yanlış 11 → 5); **soru 86 → 107** (+21): düzeltme ekranında daha çok
+  soru, ölçüm v2'de süreye yansır.
+- Adaylarda doğru değer: v3'te 104/147 (03 10/13, 04 19/26, 05 24/30, 06 28/44, 07 23/34).
+- GLM süresi kroki başına 22–62 s (1,3–1,7 s/yer).
+
+## 6. Deney: "program şu sayıları da gördü, yerini bulamadı" ipucu listesi (2. aşama)
+
+`ipucu.py` (model çağırmaz; ekrana eklenmedi). **Eksik** = doğru listesindeki ama ekranda hiçbir yerin değerinde
+görünmeyen sayılar (kullanıcının 2. aşamada eklemesi gerekenler; çoklu küme). **İpucu** = GLM'nin okuduğu değerler −
+ekranda gösterilen değerler. 03–07'de ekran = okuma v3, 02'de canlı akış. 02 için GLM tam ve karo okuması bu deneyde
+yapıldı (58 s ve 7,5 dk).
+
+**Süzgeç** (gürültü görüldükten SONRA eklendi): GLM tekrar döngüsüne giriyor (05'te bir karo "3, 6, 3, 6…" × 490;
+06 tam görselde aynı 10 sayılık dizi defalarca). Bir okumada bir değer ≥ 3 kez geçiyorsa o okumada her değer 1
+sayılır; 10'dan küçük tam sayılar atılır (02–07 listelerinde yok). Süzgeçsiz gürültü tam görselde 249, karoda 932.
+
+| GLM okuması (süzgeçli) | Eksikten kapsanan | İpucu listesinde fazla | Liste uzunluğu | Süre/kroki |
+|---|---|---|---|---|
+| tam görsel | 26 / 77 (%34) | 28 | 54 | ~1 dk |
+| karo (konumsuz) | 58 / 77 (%75) | 360 | 418 | ~7 dk |
+| **karo, destek ≥ 2** | **52 / 77 (%68)** | 126 | 178 | ~7 dk |
+| tam ∪ karo ≥ 2 | 54 / 77 (%70) | 139 | 193 | ~8 dk |
+
+Kroki başına (karo ≥ 2): 02 2/2 (+2), 03 6/7 (+14), 04 10/13 (+14), 05 9/12 (+17), **06 16/27 (+49)**, 07 9/16 (+30).
+
+- **Kapsam iyi, liste gürültülü.** Karo ≥ 2 eksiklerin üçte ikisini içeriyor ama listedeki her ~3,4 sayıdan yalnız
+  biri gerçekten eksik; 06'da 65 sayılık liste. Tam görsel kısa ve yarı yarıya isabetli (54 sayıda 26), ama eksiklerin
+  yalnız üçte birini içeriyor.
+- İpucu sayının **yerini** vermiyor: kullanıcı yine fotoğrafta bulup bir duvara bağlamalı. Kazanç yazma süresi değil,
+  "neyi unuttum" hatırlatması; ölçüm v1'de eksik ekleme yapılmamıştı (RAPOR_v1), asıl sorun bu olabilir.
+- Öneri (ekrana eklemeden önce karar): ilk sürümde **tam görsel listesi** (kısa, ~1 dk) ya da karo ≥ 2'nin değer
+  bazında en çok desteklenen ilk ~15'i; ölçüm v2'den sonra, eksik ekleme davranışı görüldükten sonra.

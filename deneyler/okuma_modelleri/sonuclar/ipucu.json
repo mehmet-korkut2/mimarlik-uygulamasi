@@ -1,0 +1,310 @@
+{
+ "v3": {
+  "tam": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 2,
+    "kapsam": 2,
+    "gurultu": 0
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 6,
+    "kapsam": 4,
+    "gurultu": 2
+   },
+   "04": {
+    "eksik": 13,
+    "ipucu": 7,
+    "kapsam": 3,
+    "gurultu": 4
+   },
+   "05": {
+    "eksik": 12,
+    "ipucu": 11,
+    "kapsam": 7,
+    "gurultu": 4
+   },
+   "06": {
+    "eksik": 27,
+    "ipucu": 238,
+    "kapsam": 9,
+    "gurultu": 229
+   },
+   "07": {
+    "eksik": 16,
+    "ipucu": 14,
+    "kapsam": 4,
+    "gurultu": 10
+   }
+  },
+  "karo": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 9,
+    "kapsam": 2,
+    "gurultu": 7
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 43,
+    "kapsam": 7,
+    "gurultu": 36
+   },
+   "04": {
+    "eksik": 13,
+    "ipucu": 62,
+    "kapsam": 10,
+    "gurultu": 52
+   },
+   "05": {
+    "eksik": 12,
+    "ipucu": 586,
+    "kapsam": 12,
+    "gurultu": 574
+   },
+   "06": {
+    "eksik": 27,
+    "ipucu": 195,
+    "kapsam": 17,
+    "gurultu": 178
+   },
+   "07": {
+    "eksik": 16,
+    "ipucu": 96,
+    "kapsam": 11,
+    "gurultu": 85
+   }
+  },
+  "karo≥2": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 4,
+    "kapsam": 2,
+    "gurultu": 2
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 23,
+    "kapsam": 6,
+    "gurultu": 17
+   },
+   "04": {
+    "eksik": 13,
+    "ipucu": 28,
+    "kapsam": 10,
+    "gurultu": 18
+   },
+   "05": {
+    "eksik": 12,
+    "ipucu": 520,
+    "kapsam": 9,
+    "gurultu": 511
+   },
+   "06": {
+    "eksik": 27,
+    "ipucu": 115,
+    "kapsam": 17,
+    "gurultu": 98
+   },
+   "07": {
+    "eksik": 16,
+    "ipucu": 43,
+    "kapsam": 9,
+    "gurultu": 34
+   }
+  },
+  "tam∪karo≥2": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 4,
+    "kapsam": 2,
+    "gurultu": 2
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 24,
+    "kapsam": 6,
+    "gurultu": 18
+   },
+   "04": {
+    "eksik": 13,
+    "ipucu": 30,
+    "kapsam": 10,
+    "gurultu": 20
+   },
+   "05": {
+    "eksik": 12,
+    "ipucu": 523,
+    "kapsam": 10,
+    "gurultu": 513
+   },
+   "06": {
+    "eksik": 27,
+    "ipucu": 331,
+    "kapsam": 18,
+    "gurultu": 313
+   },
+   "07": {
+    "eksik": 16,
+    "ipucu": 48,
+    "kapsam": 10,
+    "gurultu": 38
+   }
+  }
+ },
+ "A": {
+  "tam": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 2,
+    "kapsam": 2,
+    "gurultu": 0
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 6,
+    "kapsam": 4,
+    "gurultu": 2
+   },
+   "04": {
+    "eksik": 15,
+    "ipucu": 8,
+    "kapsam": 4,
+    "gurultu": 4
+   },
+   "05": {
+    "eksik": 14,
+    "ipucu": 12,
+    "kapsam": 8,
+    "gurultu": 4
+   },
+   "06": {
+    "eksik": 28,
+    "ipucu": 238,
+    "kapsam": 9,
+    "gurultu": 229
+   },
+   "07": {
+    "eksik": 18,
+    "ipucu": 15,
+    "kapsam": 5,
+    "gurultu": 10
+   }
+  },
+  "karo": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 9,
+    "kapsam": 2,
+    "gurultu": 7
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 43,
+    "kapsam": 7,
+    "gurultu": 36
+   },
+   "04": {
+    "eksik": 15,
+    "ipucu": 63,
+    "kapsam": 13,
+    "gurultu": 50
+   },
+   "05": {
+    "eksik": 14,
+    "ipucu": 588,
+    "kapsam": 14,
+    "gurultu": 574
+   },
+   "06": {
+    "eksik": 28,
+    "ipucu": 195,
+    "kapsam": 18,
+    "gurultu": 177
+   },
+   "07": {
+    "eksik": 18,
+    "ipucu": 97,
+    "kapsam": 13,
+    "gurultu": 84
+   }
+  },
+  "karo≥2": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 4,
+    "kapsam": 2,
+    "gurultu": 2
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 23,
+    "kapsam": 6,
+    "gurultu": 17
+   },
+   "04": {
+    "eksik": 15,
+    "ipucu": 30,
+    "kapsam": 12,
+    "gurultu": 18
+   },
+   "05": {
+    "eksik": 14,
+    "ipucu": 521,
+    "kapsam": 10,
+    "gurultu": 511
+   },
+   "06": {
+    "eksik": 28,
+    "ipucu": 116,
+    "kapsam": 18,
+    "gurultu": 98
+   },
+   "07": {
+    "eksik": 18,
+    "ipucu": 45,
+    "kapsam": 12,
+    "gurultu": 33
+   }
+  },
+  "tam∪karo≥2": {
+   "02": {
+    "eksik": 2,
+    "ipucu": 4,
+    "kapsam": 2,
+    "gurultu": 2
+   },
+   "03": {
+    "eksik": 7,
+    "ipucu": 24,
+    "kapsam": 6,
+    "gurultu": 18
+   },
+   "04": {
+    "eksik": 15,
+    "ipucu": 32,
+    "kapsam": 12,
+    "gurultu": 20
+   },
+   "05": {
+    "eksik": 14,
+    "ipucu": 524,
+    "kapsam": 11,
+    "gurultu": 513
+   },
+   "06": {
+    "eksik": 28,
+    "ipucu": 332,
+    "kapsam": 19,
+    "gurultu": 313
+   },
+   "07": {
+    "eksik": 18,
+    "ipucu": 49,
+    "kapsam": 12,
+    "gurultu": 37
+   }
+  }
+ }
+}

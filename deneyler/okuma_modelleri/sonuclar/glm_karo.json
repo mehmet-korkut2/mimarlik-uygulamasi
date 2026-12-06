@@ -34014,5 +34014,1014 @@
   "sure_s": 19.0,
   "cagri": 4,
   "kesik": 0
+ },
+ "02": {
+  "tespitler": [
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "0",
+    "karo": 0
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "90",
+    "karo": 0
+   },
+   {
+    "metin": "-96",
+    "kutu": null,
+    "aci": "90",
+    "karo": 0
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "180",
+    "karo": 0
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "270",
+    "karo": 0
+   },
+   {
+    "metin": "-900",
+    "kutu": null,
+    "aci": "270",
+    "karo": 0
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 1
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "0",
+    "karo": 1
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "90",
+    "karo": 1
+   },
+   {
+    "metin": "-96",
+    "kutu": null,
+    "aci": "90",
+    "karo": 1
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "180",
+    "karo": 1
+   },
+   {
+    "metin": "-9%",
+    "kutu": null,
+    "aci": "180",
+    "karo": 1
+   },
+   {
+    "metin": "15 300 -90",
+    "kutu": null,
+    "aci": "270",
+    "karo": 1
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 2
+   },
+   {
+    "metin": "-45 45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 2
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "90",
+    "karo": 2
+   },
+   {
+    "metin": "45 45",
+    "kutu": null,
+    "aci": "90",
+    "karo": 2
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "180",
+    "karo": 2
+   },
+   {
+    "metin": "45 45",
+    "kutu": null,
+    "aci": "180",
+    "karo": 2
+   },
+   {
+    "metin": "300 45 45",
+    "kutu": null,
+    "aci": "270",
+    "karo": 2
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "-40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 3
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "-96",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "+40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "-200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 3
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 3
+   },
+   {
+    "metin": "55",
+    "kutu": null,
+    "aci": "180",
+    "karo": 3
+   },
+   {
+    "metin": "0h",
+    "kutu": null,
+    "aci": "180",
+    "karo": 3
+   },
+   {
+    "metin": "15",
+    "kutu": null,
+    "aci": "180",
+    "karo": 3
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "180",
+    "karo": 3
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "270",
+    "karo": 3
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "270",
+    "karo": 3
+   },
+   {
+    "metin": "-40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 3
+   },
+   {
+    "metin": "-45",
+    "kutu": null,
+    "aci": "270",
+    "karo": 3
+   },
+   {
+    "metin": "-200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 3
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 3
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "-40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 4
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "-96",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "-40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 4
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "90",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 4
+   },
+   {
+    "metin": "15 300",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "-90",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "-40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 4
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "0",
+    "karo": 5
+   },
+   {
+    "metin": "45 45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 5
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "0",
+    "karo": 5
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 5
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "90",
+    "karo": 5
+   },
+   {
+    "metin": "45 45",
+    "kutu": null,
+    "aci": "90",
+    "karo": 5
+   },
+   {
+    "metin": "-240",
+    "kutu": null,
+    "aci": "90",
+    "karo": 5
+   },
+   {
+    "metin": "300",
+    "kutu": null,
+    "aci": "180",
+    "karo": 5
+   },
+   {
+    "metin": "45 45",
+    "kutu": null,
+    "aci": "180",
+    "karo": 5
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "180",
+    "karo": 5
+   },
+   {
+    "metin": "300 -45 -45 -240",
+    "kutu": null,
+    "aci": "270",
+    "karo": 5
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 6
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 6
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 6
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 6
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "0",
+    "karo": 6
+   },
+   {
+    "metin": "u5",
+    "kutu": null,
+    "aci": "90",
+    "karo": 6
+   },
+   {
+    "metin": "-200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 6
+   },
+   {
+    "metin": "u0",
+    "kutu": null,
+    "aci": "90",
+    "karo": 6
+   },
+   {
+    "metin": "u0_",
+    "kutu": null,
+    "aci": "90",
+    "karo": 6
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "90",
+    "karo": 6
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "180",
+    "karo": 6
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 6
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 6
+   },
+   {
+    "metin": "55",
+    "kutu": null,
+    "aci": "180",
+    "karo": 6
+   },
+   {
+    "metin": "162",
+    "kutu": null,
+    "aci": "270",
+    "karo": 6
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 7
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "90",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 7
+   },
+   {
+    "metin": "162",
+    "kutu": null,
+    "aci": "90",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 7
+   },
+   {
+    "metin": "45",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 7
+   },
+   {
+    "metin": "15",
+    "kutu": null,
+    "aci": "270",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 7
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "270",
+    "karo": 7
+   },
+   {
+    "metin": "162",
+    "kutu": null,
+    "aci": "270",
+    "karo": 7
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 7
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "0",
+    "karo": 8
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "0",
+    "karo": 8
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 8
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "90",
+    "karo": 8
+   },
+   {
+    "metin": "40",
+    "kutu": null,
+    "aci": "90",
+    "karo": 8
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 8
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 8
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "180",
+    "karo": 8
+   },
+   {
+    "metin": "240",
+    "kutu": null,
+    "aci": "270",
+    "karo": 8
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 8
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "0",
+    "karo": 9
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "0",
+    "karo": 9
+   },
+   {
+    "metin": "162",
+    "kutu": null,
+    "aci": "90",
+    "karo": 9
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "90",
+    "karo": 9
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "180",
+    "karo": 9
+   },
+   {
+    "metin": "102",
+    "kutu": null,
+    "aci": "180",
+    "karo": 9
+   },
+   {
+    "metin": "162",
+    "kutu": null,
+    "aci": "270",
+    "karo": 9
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "270",
+    "karo": 9
+   },
+   {
+    "metin": "102 200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 10
+   },
+   {
+    "metin": "162 200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 10
+   },
+   {
+    "metin": "102 200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 10
+   },
+   {
+    "metin": "102 200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 10
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "0",
+    "karo": 11
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "90",
+    "karo": 11
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "180",
+    "karo": 11
+   },
+   {
+    "metin": "200",
+    "kutu": null,
+    "aci": "270",
+    "karo": 11
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "0",
+    "karo": 12
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "90",
+    "karo": 12
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "180",
+    "karo": 12
+   },
+   {
+    "metin": "GIPTA",
+    "kutu": null,
+    "aci": "270",
+    "karo": 12
+   },
+   {
+    "metin": "```markdown",
+    "kutu": null,
+    "aci": "0",
+    "karo": 13
+   },
+   {
+    "metin": "```",
+    "kutu": null,
+    "aci": "0",
+    "karo": 13
+   },
+   {
+    "metin": "---",
+    "kutu": null,
+    "aci": "90",
+    "karo": 13
+   },
+   {
+    "metin": "```markdown",
+    "kutu": null,
+    "aci": "180",
+    "karo": 13
+   },
+   {
+    "metin": "```",
+    "kutu": null,
+    "aci": "180",
+    "karo": 13
+   },
+   {
+    "metin": "---",
+    "kutu": null,
+    "aci": "270",
+    "karo": 13
+   },
+   {
+    "metin": "---",
+    "kutu": null,
+    "aci": "0",
+    "karo": 14
+   },
+   {
+    "metin": "---",
+    "kutu": null,
+    "aci": "90",
+    "karo": 14
+   },
+   {
+    "metin": "```markdown",
+    "kutu": null,
+    "aci": "180",
+    "karo": 14
+   },
+   {
+    "metin": "```",
+    "kutu": null,
+    "aci": "180",
+    "karo": 14
+   },
+   {
+    "metin": "---",
+    "kutu": null,
+    "aci": "270",
+    "karo": 14
+   }
+  ],
+  "sure_s": 448.7,
+  "cagri": 60,
+  "kesik": 0
  }
 }
