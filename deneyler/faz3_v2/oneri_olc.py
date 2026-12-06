@@ -24,7 +24,9 @@ KLASOR = Path(__file__).resolve().parent
 
 
 def _tutar(a, v):
-    return abs(a - v) <= max(2.0, 0.03 * v)
+    """Kullanıcı fotoğraftaki sayıyı okur: öneri ancak yazılı değerin kendisiyse doğru (v1 kâhinindeki %3 tolerans
+    410 yazılı yerde 400'ü kabul ediyordu)."""
+    return abs(a - v) <= 0.5
 
 
 def hedefler(kod, isk, olcu):
