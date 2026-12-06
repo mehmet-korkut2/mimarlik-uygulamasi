@@ -1,0 +1,72 @@
+{
+ "01": {
+  "kabul": 5,
+  "sec": 2,
+  "yaz": 3,
+  "yakinda_okunmus": 9,
+  "hedef": 10
+ },
+ "02": {
+  "kabul": 11,
+  "sec": 1,
+  "yaz": 2,
+  "yakinda_okunmus": 13,
+  "hedef": 14
+ },
+ "03": {
+  "kabul": 3,
+  "sec": 2,
+  "yaz": 6,
+  "yakinda_okunmus": 7,
+  "hedef": 11
+ },
+ "04": {
+  "kabul": 3,
+  "sec": 6,
+  "yaz": 6,
+  "yakinda_okunmus": 11,
+  "hedef": 15
+ },
+ "05": {
+  "kabul": 7,
+  "sec": 6,
+  "yaz": 6,
+  "yakinda_okunmus": 15,
+  "hedef": 19
+ },
+ "06": {
+  "kabul": 2,
+  "sec": 5,
+  "yaz": 5,
+  "yakinda_okunmus": 8,
+  "hedef": 12
+ },
+ "i03": {
+  "kabul": 0,
+  "sec": 1,
+  "yaz": 1,
+  "yakinda_okunmus": 1,
+  "hedef": 2
+ },
+ "i04": {
+  "kabul": 1,
+  "sec": 2,
+  "yaz": 10,
+  "yakinda_okunmus": 3,
+  "hedef": 13
+ },
+ "i05": {
+  "kabul": 10,
+  "sec": 3,
+  "yaz": 2,
+  "yakinda_okunmus": 13,
+  "hedef": 15
+ },
+ "07": {
+  "kabul": 5,
+  "sec": 3,
+  "yaz": 0,
+  "yakinda_okunmus": 8,
+  "hedef": 8
+ }
+}
