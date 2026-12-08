@@ -62,7 +62,51 @@ birleştirme). Fotoğraf / sayfa kenarında yanlış şerit (dolgu ve kenar göl
 
 ## Açık / sonraki
 
-- ResNet18 (ImageNet) karşılaştırması: yapılmadı (ikinci 130 dk eğitim toplamı 3 saatin üstüne çıkarır; kullanıcıya
-  soruldu). Yalnız karşılaştırma içindir, ürüne girmez.
+- ResNet18 (ImageNet) karşılaştırması: yapıldı (aşağıda). Yalnız karşılaştırma içindir, ürüne girmez.
 - Sentetiğe: duvara paralel, tikli, aynı kalemli ölçü çizgisi (i06, i09 gibi) ve kâğıt/fotoğraf kenarı örnekleri.
 - A4: maske → iskelet (duvar orta çizgileri) ve duvar F1; çok ölçekli tahmin.
+
+## Ek: ResNet18-UNet karşılaştırması (2026-12-08 gecesi)
+
+Kullanıcı 3 saat sınırını yalnız bu eğitim için kaldırdı. **Yalnız karşılaştırma:** kodlayıcı torchvision ResNet18
+ImageNet ağırlıklarıyla başlatıldı (`IMAGENET1K_V1`); bu ağırlıklar ürüne girmez. Gerçek test krokilerinde ve m01'de
+çalıştırılmadı.
+
+Aynı veri, aynı süre (130 dk), aynı kayıp, toplu 4, fp32, lr 1e-3, süreye bağlı takvim (`lr_sure`). ResNet18 kodlayıcı
+ilk katmanda 4 kat küçülttüğü için adım başına daha hızlı: 20 244 adım (unet24 15 424). En iyi checkpoint son tur (21).
+Doğrulama seyri (300 örnek): IoU 0,60 (6 dk) → 0,84 (96 dk) → 0,848 (130 dk); unet24 aynı noktalarda 0,57 → 0,77.
+
+| Model | Parametre | Küme | IoU | Dice | Kesinlik | Duyarlılık | Görüntü başına IoU ort. |
+|---|---|---|---|---|---|---|---|
+| unet24 (sıfırdan) | 4,4 M | Doğrulama (1 059) | 0,786 | 0,880 | 0,863 | 0,898 | 0,737 |
+| resnet18 (ImageNet) | 14,4 M | Doğrulama (1 059) | **0,857** | **0,923** | 0,921 | 0,925 | 0,811 |
+| unet24 (sıfırdan) | 4,4 M | Test (944) | 0,778 | 0,875 | 0,858 | 0,893 | 0,737 |
+| resnet18 (ImageNet) | 14,4 M | Test (944) | **0,848** | **0,918** | 0,914 | 0,921 | 0,806 |
+
+Sentetikte ResNet18 belirgin üstün (+0,07 IoU), hem kesinlik hem duyarlılık artıyor. Not: unet24'ün ilk eğitiminde
+lr takvimi hatası vardı (son ~20 dk kazanç yok); ResNet18 düzeltilmiş takvimle eğitildi. Fark bu yüzden biraz
+abartılı olabilir, ama ilk turdan itibaren ResNet18 önde.
+
+### Geliştirme seti, yan yana (gözle; doğru cevap yok)
+
+Görseller `gorseller/a3/karsilastirma/<kroki>_{1024,1536}.jpg` (sol fotoğraf, orta unet24, sağ resnet18; kırmızı ≥ 0,5,
+sarı 0,3–0,5).
+
+| Kroki | resnet18, unet24'e göre |
+|---|---|
+| i01 | **1024'te ince duvarların çok daha fazlasını buluyor** (ölçek hassasiyeti azalmış); ama sayfanın dışındaki kumaş desende ve sağ sayfa kenarında **büyük yanlış lekeler** (1536'da daha çok) |
+| i02 | sayfa kenarı şeritleri yok (iyi); ama **ince dış duvarların çoğunu kaçırıyor** (sol, sağ ve üst dış duvar) |
+| i06 | benzer; ölçü çizgisi hatası sürüyor (alt zincir ölçü çizgisi daha çok duvar sanılmış) |
+| i07 | **eğik cumba duvarları daha eksiksiz**; diğerleri benzer |
+| i08 | **kâğıt/arsa çerçevesi büyük ölçüde duvar sanılmıyor** (unet24'ün en büyük hatası); taralı duvarların dolgusu daha az, bazı iç duvarlar kesik |
+| i09 | ölçü/uzatma çizgisi hatası benzer (üst ve alt ölçü çizgileri); sağ kenar şeridi yok |
+
+**Özet:** ResNet18 sentetikte açıkça iyi ve gerçek fotoğrafta bazı zor durumları (ince kalem 1024'te, eğik duvar,
+kâğıt çerçevesi) daha iyi çözüyor; ama **sayfa dışındaki dokulu arka planda yanlış pozitif** üretiyor ve i02'de ince
+dış duvarları kaçırıyor. **Ölçü çizgisi hatası iki modelde de aynı**: bu bir model kapasitesi değil, veri sorunu
+(sentetikte duvarla aynı kalemli uzun ölçü çizgisi negatifleri az). Ürün için ImageNet ağırlığı kullanılamaz; ResNet18
+sonucu "daha büyük/önceden eğitimli kodlayıcı kazanç sağlar" bilgisini veriyor (seçenek: lisansı uygun, kendi
+sentetiğimizle ön eğitim ya da daha geniş sıfırdan model).
+
+Sonraki adım hocayla görüşmeden sonra seçilecek: (a) sentetiğe aynı kalemli uzun ölçü/uzatma çizgisi ve kâğıt/arsa
+çerçevesi negatifleri ekleyip yeniden eğitmek, ya da (b) A4 (maskeden duvar çizgisi, çok ölçekli tahmin).

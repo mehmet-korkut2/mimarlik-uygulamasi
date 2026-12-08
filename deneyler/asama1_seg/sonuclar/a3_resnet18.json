@@ -1,0 +1,26 @@
+{
+ "dogrulama": {
+  "ornek": 1059,
+  "iou": 0.8568990064913742,
+  "dice": 0.922935499987683,
+  "kesinlik": 0.9210102827891741,
+  "duyarlilik": 0.9248687827318095,
+  "iou_goruntu_ort": 0.8109417910670226,
+  "model": "resnet18",
+  "kume": "dogrulama",
+  "checkpoint_tur": 21,
+  "sure_s": 113.8
+ },
+ "test": {
+  "ornek": 944,
+  "iou": 0.8476507241061292,
+  "dice": 0.9175443313467292,
+  "kesinlik": 0.9138164961202047,
+  "duyarlilik": 0.9213027059175468,
+  "iou_goruntu_ort": 0.806370748597999,
+  "model": "resnet18",
+  "kume": "test",
+  "checkpoint_tur": 21,
+  "sure_s": 103.3
+ }
+}
