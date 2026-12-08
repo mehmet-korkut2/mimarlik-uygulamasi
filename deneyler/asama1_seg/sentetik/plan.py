@@ -15,7 +15,8 @@ import numpy as np
 AYAR = {
     "boyut_h": ((22, 60), (18, 48)),       # planın genişlik / yükseklik aralığı (h cinsinden)
     "oda": (1, 8), "en_az_oda_h": 5.0,
-    "hizali_kesim": 0.4, "l_bicimi": 0.25, "girinti": 0.25, "cumba": 0.15, "pah": 0.2,
+    "hizali_kesim": 0.4, "l_bicimi": 0.35, "girinti": 0.45, "ikinci_girinti": 0.35, "cumba": 0.15, "pah": 0.2,
+    "koridor": 0.35, "koridor_h": (2.4, 4.0),      # geliştirme seti (i01, i02, i07): orta koridor, kademeli dış hat
     "kapi_ic": 0.6, "kapi_dis": 0.3, "pencere_dis": 0.55, "kapi_h": (2.2, 3.8), "pencere_h": (2.0, 4.5),
     "kolon": 0.12,
     "yogunluk": {"seyrek": 0.25, "orta": 0.45, "kalabalik": 0.30},
@@ -57,6 +58,24 @@ def _bsp(rng, x0, y0, x1, y1, n, en_az, hizali):
         odalar += [(o[0], o[1], c, o[3]), (c, o[1], o[2], o[3])] if eks == "x" else \
                   [(o[0], o[1], o[2], c), (o[0], c, o[2], o[3])]
     return odalar
+
+
+def _koridor_bsp(rng, W, H, n, en_az, hizali):
+    """Planı uzun eksen boyunca dar bir koridor şeridiyle ikiye ayırır, iki yanı ayrı bölünür.
+    Dönüş: (odalar, koridor odası)."""
+    k = rng.uniform(*AYAR["koridor_h"])
+    yatay = W >= H                                     # koridor uzun kenara paralel
+    D = H if yatay else W
+    c = rng.uniform(en_az, D - en_az - k)
+    n1 = max(1, (n - 1) // 2)
+    n2 = max(1, n - 1 - n1)
+    if yatay:
+        kor = (0.0, c, W, c + k)
+        odalar = _bsp(rng, 0.0, 0.0, W, c, n1, en_az, hizali) + _bsp(rng, 0.0, c + k, W, H, n2, en_az, hizali)
+    else:
+        kor = (c, 0.0, c + k, H)
+        odalar = _bsp(rng, 0.0, 0.0, c, H, n1, en_az, hizali) + _bsp(rng, c + k, 0.0, W, H, n2, en_az, hizali)
+    return odalar + [kor], kor
 
 
 def _kenarlar(odalar):
@@ -190,14 +209,21 @@ def plan_uret(tohum: int) -> dict:
     W = rng.uniform(*AYAR["boyut_h"][0])
     H = rng.uniform(*AYAR["boyut_h"][1])
     n = int(rng.integers(AYAR["oda"][0], AYAR["oda"][1] + 1))
-    odalar = _bsp(rng, 0.0, 0.0, W, H, n, AYAR["en_az_oda_h"], AYAR["hizali_kesim"])
     p = {"oda_hedef": n}
+    kor = None
+    if n >= 3 and min(W, H) >= 2 * AYAR["en_az_oda_h"] + AYAR["koridor_h"][1] and rng.random() < AYAR["koridor"]:
+        odalar, kor = _koridor_bsp(rng, W, H, n, AYAR["en_az_oda_h"], AYAR["hizali_kesim"])
+        p["koridor"] = True
+    else:
+        odalar = _bsp(rng, 0.0, 0.0, W, H, n, AYAR["en_az_oda_h"], AYAR["hizali_kesim"])
     if rng.random() < AYAR["l_bicimi"]:
         odalar, p["l_bicimi"] = _kose_odasi_sil(rng, odalar, 0, 0, W, H), True
     merkez = (W / 2, H / 2)
     duvarlar = [{"a": a, "b": b, "dis": k == 1, "merkez": merkez} for a, b, k in _kenarlar(odalar)]
     if rng.random() < AYAR["girinti"]:
         duvarlar, p["girinti"] = _girinti(rng, duvarlar)
+        if p["girinti"] and rng.random() < AYAR["ikinci_girinti"]:
+            duvarlar, p["ikinci_girinti"] = _girinti(rng, duvarlar)
     if rng.random() < AYAR["cumba"]:
         duvarlar, p["cumba"] = _cumba(rng, duvarlar), True
     if rng.random() < AYAR["pah"]:
@@ -251,6 +277,11 @@ def plan_uret(tohum: int) -> dict:
     etiketler = []
     for x0, y0, x1, y1 in odalar:
         c = ((x0 + x1) / 2, (y0 + y1) / 2)
+        if kor is not None and (x0, y0, x1, y1) == kor:
+            if rng.random() < AYAR["etiket"]:
+                etiketler.append({"metin": "Koridor" if rng.random() < 0.6 else "Hol", "yer": c,
+                                  "boy": rng.uniform(0.9, 1.3), "tur": "oda"})
+            continue
         if rng.random() < AYAR["etiket"]:
             liste = ODA_YABANCI if rng.random() < AYAR["yabanci"] else ODA_TR
             etiketler.append({"metin": liste[int(rng.integers(len(liste)))], "yer": c, "boy": rng.uniform(1.0, 1.8),

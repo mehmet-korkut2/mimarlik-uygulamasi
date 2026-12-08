@@ -19,12 +19,12 @@ import numpy as np
 PALET = {
     "mavi": [(170, 85, 30), (150, 65, 25), (185, 110, 45), (135, 55, 20), (160, 95, 55)],
     "koyu_mavi": [(110, 40, 15), (95, 35, 25)],
-    "siyah": [(40, 38, 38), (55, 50, 50), (30, 30, 35)],
+    "siyah": [(30, 28, 28), (38, 34, 34), (22, 22, 26)],
     "kursun": [(105, 105, 108), (90, 90, 95), (120, 118, 118)],
     "kirmizi": [(45, 45, 195), (50, 30, 165), (60, 60, 210)],
     "yesil": [(70, 125, 45)],
 }
-DUVAR_KALEMI = {"mavi": 0.58, "siyah": 0.18, "koyu_mavi": 0.12, "kursun": 0.12}
+DUVAR_KALEMI = {"mavi": 0.61, "koyu_mavi": 0.18, "siyah": 0.15, "kursun": 0.06}   # soluk (kurşun + ince açık) ≈ %10
 OLCU_KALEMI = {"ayni": 0.62, "kirmizi": 0.28, "mavi": 0.05, "yesil": 0.05}   # "ayni": duvarla aynı kalem
 
 
@@ -35,12 +35,14 @@ def _sec(rng, d):
 
 
 class Kalem:
-    def __init__(self, renk_adi, renk, kalinlik, yogunluk, kursun=False):
+    def __init__(self, renk_adi, renk, kalinlik, yogunluk, kursun=False, soluk=False):
         self.renk_adi, self.renk, self.kalinlik, self.yogunluk, self.kursun = renk_adi, renk, kalinlik, yogunluk, kursun
+        self.soluk = soluk or kursun
 
     def parametreler(self):
         return {"renk": self.renk_adi, "bgr": list(self.renk), "kalinlik": round(self.kalinlik, 2),
-                "yogunluk": round(self.yogunluk, 2)}
+                "yogunluk": round(self.yogunluk, 2),
+                "soluk": bool(self.soluk)}
 
 
 def kalem_sec(rng, h, renk_adi=None, kalin_kat=1.0) -> Kalem:
@@ -48,9 +50,12 @@ def kalem_sec(rng, h, renk_adi=None, kalin_kat=1.0) -> Kalem:
     tonlar = PALET[renk_adi]
     renk = tonlar[int(rng.integers(len(tonlar)))]
     kursun = renk_adi == "kursun"
+    soluk = kursun or rng.random() < 0.03                             # ince, açık tükenmez (az)
     kal = max(1.2, rng.uniform(0.08, 0.22) * h * kalin_kat)          # tükenmez ~0,1 h; keçeli / bastırılmış kalın
-    yog = rng.uniform(0.55, 0.8) if kursun else rng.uniform(0.75, 1.0)
-    return Kalem(renk_adi, renk, kal, yog, kursun)
+    if not soluk:
+        kal = max(kal, 1.8, 0.1 * h * kalin_kat)                     # koyu tükenmez: ince de olsa belirgin
+    yog = rng.uniform(0.55, 0.8) if soluk else rng.uniform(0.88, 1.0)
+    return Kalem(renk_adi, renk, kal, yog, kursun, soluk)
 
 
 class Murekkep:

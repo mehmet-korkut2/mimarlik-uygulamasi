@@ -128,3 +128,24 @@ def test_acili_duvar_ve_aciklik_var():
             a = abs(math.degrees(math.atan2(w["b"][1] - w["a"][1], w["b"][0] - w["a"][0]))) % 90
             egik += 10 < a < 80
     assert aciklik >= 45 and egik >= 10
+
+
+def test_soluk_murekkep_azinlik():
+    """Kullanıcı isteği (2026-12-08): soluk / gri çizim ~%10; çoğunluk koyu tükenmez."""
+    from deneyler.asama1_seg.sentetik.kalem import kalem_sec
+    rng = np.random.default_rng(0)
+    k = [kalem_sec(rng, 20) for _ in range(4000)]
+    soluk = np.mean([x.soluk for x in k])
+    assert 0.06 <= soluk <= 0.12
+    assert np.mean([x.yogunluk >= 0.88 for x in k if not x.soluk]) == 1.0
+
+
+def test_duzensiz_geometri_koridor_girinti():
+    """Kullanıcı isteği (2026-12-08): koridor ve girinti daha sık (geliştirme seti i01, i02, i07)."""
+    kor = gir = duzensiz = 0
+    for t in range(300):
+        p = plan_uret(t)["parametreler"]
+        kor += bool(p.get("koridor"))
+        gir += bool(p.get("girinti"))
+        duzensiz += any(p.get(k) for k in ("koridor", "girinti", "l_bicimi", "cumba", "pah"))
+    assert kor >= 50 and gir >= 90 and duzensiz / 300 >= 0.7
