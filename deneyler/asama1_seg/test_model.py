@@ -30,3 +30,9 @@ def test_kesit_boyut_ve_ikili_hedef(tmp_path):
     x, y = ds[0]
     assert x.shape == (3, 256, 256) and y.shape == (1, 256, 256)
     assert set(np.unique(y.numpy())) <= {0.0, 1.0} and 0 <= float(x.min()) and float(x.max()) <= 1
+
+
+def test_lr_sure_isinma_kosinus_sonda_sifir_degil():
+    from deneyler.asama1_seg.egit import lr_sure
+    assert lr_sure(1.0, 0.0) < 0.1 and abs(lr_sure(1.0, 0.03) - 1.0) < 1e-6
+    assert lr_sure(1.0, 0.5) < lr_sure(1.0, 0.2) and abs(lr_sure(1.0, 1.0) - 0.01) < 1e-6

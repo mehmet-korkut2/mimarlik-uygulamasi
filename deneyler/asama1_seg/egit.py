@@ -1,4 +1,7 @@
-"""A3: duvar segmentasyonu eğitimi ve sentetik ölçüm (.venv-deney, GTX 1650, karışık hassasiyet).
+"""A3: duvar segmentasyonu eğitimi ve sentetik ölçüm (.venv-deney, GTX 1650).
+
+Karışık hassasiyet (`--amp`) bu kartta YAVAŞ (ölçüm 2026-12-08, unet16 toplu 8, 512: fp16 1,67 s/adım, fp32 0,69;
+GTX 1650'de tensör çekirdeği yok): varsayılan fp32.
 
 Hedef: maske == 1 (duvar); kapı, pencere, kolon ve arka plan = 0. Kayıp: BCE + Dice. Eğitim 512 × 512 rastgele
 kesitle (kayıtlı görüntü uzun kenarı 1024); doğrulama ve test bütün görüntüde (32'nin katına beyaz dolgu).
@@ -74,6 +77,16 @@ class Kesitler(Dataset):
         return _rgb01(g), torch.from_numpy(np.ascontiguousarray(m)).float()[None]
 
 
+def lr_sure(lr, oran, isinma=0.03, en_az=0.01):
+    """Geçen sürenin toplam süreye oranı → öğrenme oranı. (unet24 ilk eğitiminde adım tahminli OneCycle, ilk 50
+    adımın yavaşlığı yüzünden ~%82'de sıfıra inmişti; süreye bağlamak bunu önler.)"""
+    oran = min(max(oran, 0.0), 1.0)
+    if oran < isinma:
+        return lr * max(oran / isinma, 0.05)
+    k = (oran - isinma) / (1 - isinma)
+    return lr * (en_az + (1 - en_az) * 0.5 * (1 + np.cos(np.pi * k)))
+
+
 def kayip(logit, hedef):
     bce = F.binary_cross_entropy_with_logits(logit, hedef)
     p = torch.sigmoid(logit)
@@ -83,13 +96,13 @@ def kayip(logit, hedef):
 
 
 @torch.no_grad()
-def tahmin(model, g_bgr, cihaz="cuda"):
+def tahmin(model, g_bgr, cihaz="cuda", amp=False):
     """BGR görüntü → duvar olasılığı (H × W, float32). 32'nin katına beyaz dolgu."""
     H, W = g_bgr.shape[:2]
     Hp, Wp = (H + 31) // 32 * 32, (W + 31) // 32 * 32
     g = cv2.copyMakeBorder(g_bgr, 0, Hp - H, 0, Wp - W, cv2.BORDER_CONSTANT, value=(255, 255, 255))
     x = _rgb01(g)[None].to(cihaz)
-    with torch.autocast("cuda", dtype=torch.float16, enabled=cihaz == "cuda"):
+    with torch.autocast("cuda", dtype=torch.float16, enabled=amp and cihaz == "cuda"):
         p = torch.sigmoid(model(x).float())
     return p[0, 0, :H, :W].cpu().numpy()
 
@@ -110,7 +123,7 @@ def olc(model, d, ids, cihaz="cuda"):
             "iou_goruntu_ort": float(np.mean(iou_g))}
 
 
-def egit(ad, veri, sure_dk, toplu=8, lr=2e-3, dogrulama_n=300, adim_tur=500, isci=4):
+def egit(ad, veri, sure_dk, toplu=4, lr=1e-3, dogrulama_n=300, adim_tur=1000, isci=4, amp=False):
     torch.backends.cudnn.benchmark = False   # Windows + GTX 1650: algoritma araması CPU yükünde takılıyor
     out = MODELLER / ad
     out.mkdir(parents=True, exist_ok=True)
@@ -119,15 +132,14 @@ def egit(ad, veri, sure_dk, toplu=8, lr=2e-3, dogrulama_n=300, adim_tur=500, isc
     dg_alt = dg[:: max(1, len(dg) // dogrulama_n)][:dogrulama_n]
     model = model_kur(ad).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
-    olcek = torch.amp.GradScaler("cuda")
+    olcek = torch.amp.GradScaler("cuda", enabled=amp)
     yukle = DataLoader(Kesitler(veri, eg), batch_size=toplu, shuffle=True, num_workers=isci, drop_last=True,
                        persistent_workers=True, pin_memory=True)
-    toplam_adim_tahmini = None
     t0 = time.time()
     adim, tur, en_iyi = 0, 0, -1.0
     gunluk = (out / "gunluk.jsonl").open("a", encoding="utf-8")
     bilgi = {"ad": ad, "parametre": parametre_sayisi(model), "egitim": len(eg), "dogrulama": len(dg),
-             "dogrulama_alt": len(dg_alt), "toplu": toplu, "lr": lr, "sure_dk": sure_dk, "veri": str(veri)}
+             "dogrulama_alt": len(dg_alt), "toplu": toplu, "lr": lr, "amp": amp, "sure_dk": sure_dk, "veri": str(veri)}
     gunluk.write(json.dumps({"basla": bilgi}) + "\n")
     print(bilgi, flush=True)
     bitti = False
@@ -136,21 +148,15 @@ def egit(ad, veri, sure_dk, toplu=8, lr=2e-3, dogrulama_n=300, adim_tur=500, isc
         kayiplar = []
         for x, y in yukle:
             gecen = (time.time() - t0) / 60
-            if toplam_adim_tahmini is None and adim == 50:
-                toplam_adim_tahmini = int(50 / max(1e-6, gecen) * sure_dk)
-                sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=toplam_adim_tahmini + 10,
-                                                          pct_start=0.05)
-                for _ in range(50):
-                    sch.step()
+            for g in opt.param_groups:                    # süreye bağlı: %3 ısınma, sonra kosinüs (doğrulama dahil)
+                g["lr"] = lr_sure(lr, gecen / sure_dk)
             x, y = x.cuda(non_blocking=True), y.cuda(non_blocking=True)
-            with torch.autocast("cuda", dtype=torch.float16):
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                 L = kayip(model(x).float(), y)
             opt.zero_grad(set_to_none=True)
             olcek.scale(L).backward()
             olcek.step(opt)
             olcek.update()
-            if toplam_adim_tahmini is not None and adim < toplam_adim_tahmini + 9:
-                sch.step()
             kayiplar.append(float(L))
             adim += 1
             if adim % adim_tur == 0 or gecen >= sure_dk:
@@ -200,11 +206,12 @@ if __name__ == "__main__":
     p.add_argument("ad")
     p.add_argument("--veri", default="dataset/sentetik_v3_10k")
     p.add_argument("--sure-dk", type=float, default=120)
-    p.add_argument("--toplu", type=int, default=8)
-    p.add_argument("--lr", type=float, default=2e-3)
+    p.add_argument("--toplu", type=int, default=4)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--amp", action="store_true")
     p.add_argument("--kume", default="dogrulama")
     a = p.parse_args()
     if a.is_ == "egit":
-        egit(a.ad, a.veri, a.sure_dk, a.toplu, a.lr)
+        egit(a.ad, a.veri, a.sure_dk, a.toplu, a.lr, amp=a.amp)
     else:
         olc_kume(a.ad, a.veri, a.kume)
