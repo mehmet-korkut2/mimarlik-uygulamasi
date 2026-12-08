@@ -1,4 +1,4 @@
-"""A2: sentetik üretici ve veri seti yazıcısı testleri."""
+"""A2 sürüm 2: sentetik üretici ve veri seti testleri (.venv-deney: Pillow gerekli)."""
 
 import math
 
@@ -7,74 +7,124 @@ import pytest
 
 from deneyler.asama1_seg import veri_seti
 from deneyler.asama1_seg.sentetik import SINIFLAR, uret
+from deneyler.asama1_seg.sentetik.maske import maske_ciz
+from deneyler.asama1_seg.sentetik.plan import ODA_TR, ODA_YABANCI, plan_uret
+
+ORNEKLER = [(p, 0) for p in range(6)] + [(0, 1), (0, 2)]
 
 
-@pytest.mark.parametrize("tohum", [0, 3, 6])
-def test_ayni_tohum_ayni_ornek(tohum):
-    a, b = uret(tohum), uret(tohum)
-    assert np.array_equal(a["goruntu"], b["goruntu"]) and np.array_equal(a["maske"], b["maske"])
+@pytest.fixture(scope="module")
+def ornekler():
+    return {k: uret(*k) for k in ORNEKLER}
 
 
-@pytest.mark.parametrize("tohum", range(8))
-def test_maske_gorunutuyle_ayni_boyda_ve_siniflar_gecerli(tohum):
-    o = uret(tohum)
-    assert o["goruntu"].shape[:2] == o["maske"].shape
-    assert set(np.unique(o["maske"])) <= set(SINIFLAR)
-    assert (o["maske"] == 1).mean() > 0.002                   # duvar var
+def test_ayni_tohum_ayni_ornek(ornekler):
+    a = uret(3, 0)
+    assert np.array_equal(a["goruntu"], ornekler[(3, 0)]["goruntu"]) and np.array_equal(a["maske"], ornekler[(3, 0)]["maske"])
 
 
-@pytest.mark.parametrize("tohum", range(8))
-def test_etiketteki_duvar_orta_cizgisi_maskede_duvar(tohum):
-    """Etiket koordinatları son görüntüyle hizalı: orta çizgi noktalarının çoğu duvar (ya da açıklık) maskesinde."""
-    o = uret(tohum)
-    m = o["maske"]
-    H, W = m.shape
-    ic, top = 0, 0
-    for w in o["etiket"]["duvarlar"]:
-        for t in np.linspace(0.1, 0.9, 15):
-            x = int(round(w["a"][0] + (w["b"][0] - w["a"][0]) * t))
-            y = int(round(w["a"][1] + (w["b"][1] - w["a"][1]) * t))
-            if 0 <= x < W and 0 <= y < H:
-                top += 1
-                ic += m[max(0, y - 2):y + 3, max(0, x - 2):x + 3].max() > 0
-    assert ic / top >= 0.9
+def test_ayni_plan_farkli_gorunum(ornekler):
+    a, b = ornekler[(0, 1)], ornekler[(0, 2)]
+    assert a["etiket"]["parametreler"]["plan"] == b["etiket"]["parametreler"]["plan"]
+    assert len(a["etiket"]["duvarlar"]) == len(b["etiket"]["duvarlar"])
+    assert a["goruntu"].shape != b["goruntu"].shape or not np.array_equal(a["goruntu"], b["goruntu"])
 
 
-@pytest.mark.parametrize("tohum", range(8))
-def test_sayilar_duvar_maskesinde_degil(tohum):
-    """Sayılar karıştırıcı: kutularının büyük kısmı arka plan (duvara değen sayılar hariç, ortalama)."""
-    o = uret(tohum)
-    m = o["maske"]
-    oran = []
-    for s in o["etiket"]["sayilar"]:
-        x0, y0, x1, y1 = (int(v) for v in s["kutu"])
-        bolge = m[max(0, y0):y1 + 1, max(0, x0):x1 + 1]
-        if bolge.size:
-            oran.append((bolge == 0).mean())
-    assert not oran or np.mean(oran) >= 0.7
+def test_maske_boyut_sinif_ve_duvar(ornekler):
+    for o in ornekler.values():
+        assert o["goruntu"].shape[:2] == o["maske"].shape
+        assert set(np.unique(o["maske"])) <= set(SINIFLAR)
+        assert (o["maske"] == 1).mean() > 0.001
 
 
-def test_zorluk_listesi_cesitliligi():
-    """İstenen zorluklar örneklerde görülüyor (60 örnek): üç duvar stili, dört kâğıt türü, dört zemin, açıklık,
-    açılı duvar, ölçü sayısı."""
-    stil, kagit, zemin, egik, aciklik = set(), set(), set(), 0, 0
-    for t in range(60):
-        e = uret(t)["etiket"]
-        stil.add(e["duvar_stili"]), kagit.add(e["kagit"]), zemin.add(e["zemin"])
-        aciklik += bool(e["acikliklar"])
+def test_maske_ortak_tanimla_ayni(ornekler):
+    """Üreticinin maskesi, etiketten ortak tanımla çizilen maskeyle birebir aynı (eğitim = test kuralı)."""
+    for o in ornekler.values():
+        e = o["etiket"]
+        m = maske_ciz(o["maske"].shape, e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
+        assert np.array_equal(m, o["maske"])
+
+
+def test_orta_cizgi_maskede(ornekler):
+    """Etiket koordinatları son görüntüyle hizalı: duvar orta çizgisi (açıklıklar hariç) maskede duvar."""
+    for o in ornekler.values():
+        m, e = o["maske"], o["etiket"]
+        ic = top = 0
         for w in e["duvarlar"]:
-            a = abs(math.degrees(math.atan2(w["b"][1] - w["a"][1], w["b"][0] - w["a"][0]))) % 90
-            egik += 15 < a < 75
-    assert stil == {"tek", "cift", "tarali"} and kagit == {"duz", "cizgili", "kareli", "noktali"}
-    assert zemin == {"ahsap", "kumas", "koyu", "acik_masa"} and aciklik >= 40 and egik >= 5
+            for t in np.linspace(0.05, 0.95, 25):
+                x = int(round(w["a"][0] + (w["b"][0] - w["a"][0]) * t))
+                y = int(round(w["a"][1] + (w["b"][1] - w["a"][1]) * t))
+                if 0 <= y < m.shape[0] and 0 <= x < m.shape[1]:
+                    top += 1
+                    ic += m[y, x] in (1, 2, 3, 4)
+        assert ic / top >= 0.98
 
 
-def test_veri_seti_yaz_oku(tmp_path):
-    d = veri_seti.sentetik_uret("deneme", 3, tohum=10, kok=tmp_path)
-    assert sorted(p.name for p in d.iterdir()) == ["annotations", "cad", "images", "masks"]
+def test_sayilar_cogunlukla_arka_plan(ornekler):
+    oran = []
+    for o in ornekler.values():
+        for s in o["etiket"]["sayilar"]:
+            x0, y0, x1, y1 = (int(v) for v in s["kutu"])
+            b = o["maske"][max(0, y0):y1 + 1, max(0, x0):x1 + 1]
+            if b.size:
+                oran.append((b == 0).mean())
+    assert np.mean(oran) >= 0.75
+
+
+def test_dagilimlar_kullanici_istekleri():
+    """40 plan × 1 görünüm: çözünürlük çoğunlukla 1500–4000, düşük azınlık; plan kâğıdın %40–90'ı; kâğıt rengi gerçekçi;
+    oda adları ağırlıkla Türkçe; mavi mürekkep baskın; üç duvar stili."""
+    uz, kap, renk, mur, stil = [], [], set(), [], set()
+    for p in range(100, 140):
+        e = uret(p, 0)["etiket"]["parametreler"]
+        uz.append(e["fotograf"]["cikis_uzun_kenar"])
+        kap.append(e["cizim"]["plan_kaplama"])
+        renk.add(e["kagit"]["renk"])
+        mur.append(e["cizim"]["duvar_kalemi"]["renk"])
+        stil.add(e["cizim"]["duvar_stili"])
+    uz = np.array(uz)
+    assert ((uz >= 1500) & (uz <= 4000)).mean() >= 0.65 and (uz < 1100).mean() > 0
+    assert min(kap) >= 0.4 and max(kap) <= 0.9
+    assert renk <= {"beyaz", "krem", "sararmis"}
+    mavi_aile = (mur.count("mavi") + mur.count("koyu_mavi")) / len(mur)   # mavi tükenmez tonları ağırlıklı
+    assert mavi_aile >= 0.5 and stil == {"tek", "cift", "tarali"}
+    tr = yab = 0
+    for p in range(300):
+        for et in plan_uret(p)["etiketler"]:
+            if et["tur"] == "oda":
+                tr += et["metin"] in ODA_TR
+                yab += et["metin"] in ODA_YABANCI
+    assert tr / (tr + yab) >= 0.8
+
+
+def test_kume_plan_duzeyinde_ve_sabit():
+    assert veri_seti.kume(42) == veri_seti.kume(42)
+    kumeler = [veri_seti.kume(p) for p in range(2000)]
+    assert abs(kumeler.count("egitim") / 2000 - 0.8) < 0.04 and kumeler.count("test") > 100
+
+
+def test_veri_seti_yaz_oku_olcekle(tmp_path):
+    d = veri_seti.sentetik_uret("deneme", 2, gorunum=2, tohum=10, kok=tmp_path, uzun_kenar=512)
+    assert {p.name for p in d.iterdir()} >= {"annotations", "cad", "images", "masks", "bolunme.csv", "istatistik.json"}
     ids = veri_seti.kimlikler(d)
-    assert ids == ["s000010", "s000011", "s000012"]
+    assert ids == ["p000010_g0", "p000010_g1", "p000011_g0", "p000011_g1"]
+    b = veri_seti.bolunme(d)
+    assert b["p000010_g0"] == b["p000010_g1"] == veri_seti.kume(10)     # aynı plan aynı kümede
     o = veri_seti.oku(d, ids[0])
-    assert np.array_equal(o["maske"], uret(10)["maske"]) and o["etiket"]["tohum"] == 10
+    assert max(o["goruntu"].shape[:2]) == 512 and o["goruntu"].shape[:2] == o["maske"].shape
+    e = o["etiket"]
+    m = maske_ciz(o["maske"].shape, e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
+    assert np.array_equal(m, o["maske"]) and e["plan_tohumu"] == 10 and "parametreler" in e
     with pytest.raises(ValueError):
         veri_seti.yaz(d, "bozuk", np.zeros((10, 10, 3), np.uint8), np.zeros((9, 10), np.uint8), {})
+
+
+def test_acili_duvar_ve_aciklik_var():
+    egik = aciklik = 0
+    for p in range(60):
+        pl = plan_uret(p)
+        aciklik += bool(pl["acikliklar"])
+        for w in pl["duvarlar"]:
+            a = abs(math.degrees(math.atan2(w["b"][1] - w["a"][1], w["b"][0] - w["a"][0]))) % 90
+            egik += 10 < a < 80
+    assert aciklik >= 45 and egik >= 10
