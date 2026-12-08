@@ -124,8 +124,24 @@ def _bir(arg):
             "zemin": p["sahne"]["zemin"], "asil_uzun_kenar": p["fotograf"]["cikis_uzun_kenar"],
             "dusuk_cozunurluk": p["fotograf"]["dusuk_cozunurluk"], "yogunluk": p["plan"]["yogunluk"],
             "oda": p["plan"]["oda"], "sayi": len(e["sayilar"]), "yazi": len(e["yazilar"]),
-            "plan_kaplama": p["cizim"]["plan_kaplama"],
+            "plan_kaplama": p["cizim"]["plan_kaplama"], "negatif": _negatif_ozet(p),
             "sinif_payi": (np.bincount(m.ravel(), minlength=5) / m.size).round(5).tolist()}
+
+
+def _negatif_ozet(p: dict) -> dict:
+    """Sürüm 3 negatifleri (sürüm 2 örneklerinde hepsi yok)."""
+    from deneyler.asama1_seg.sentetik.sahne import DOKULU_ZEMINLER
+    n = p["cizim"].get("negatif", p.get("negatif", {}))
+    cephe = bool(n.get("cephe_kenarlari"))
+    return {"cephe_olcu": cephe, "cephe_ayni_kalem": cephe and bool(n.get("ayni_kalem")),
+            "cephe_zincir_toplam": cephe and n.get("sira", 0) >= 2,
+            "olcu_yakin": bool(n.get("yakin")), "uzatma": bool(n.get("uzatma")),
+            "duvar_olcu_ayni_kalinlik": bool(n.get("tek_olcu_ayni_kalinlik")),
+            "kagit_cercevesi": bool(n.get("kagit_cercevesi")),
+            "cift_cerceve": bool(n.get("kagit_cercevesi")) and bool(n.get("cift_cerceve")),
+            "arsa": bool(n.get("arsa")), "sayfa_kenari": bool(p["sahne"].get("sayfa_kenari")),
+            "kirpik": bool(p["sahne"].get("kirpik")), "dokulu_zemin": p["sahne"]["zemin"] in DOKULU_ZEMINLER,
+            "herhangi": cephe or bool(n.get("kagit_cercevesi")) or bool(n.get("arsa"))}
 
 
 def sentetik_uret(ad: str, plan_sayisi: int, gorunum: int = 1, tohum: int = 0, kok: Path = KOK,
@@ -162,6 +178,8 @@ def istatistik(satirlar: list[dict], sure_s: float) -> dict:
             "sayi_ort": round(float(np.mean([s["sayi"] for s in satirlar])), 1),
             "sayi_aralik": [int(min(s["sayi"] for s in satirlar)), int(max(s["sayi"] for s in satirlar))],
             "plan_kaplama_ort": round(float(np.mean([s["plan_kaplama"] for s in satirlar])), 2),
+            "negatif": {k: round(float(np.mean([s["negatif"][k] for s in satirlar])), 3)
+                        for k in satirlar[0]["negatif"]},
             "sinif_payi_ort": dict(zip(["arka", "duvar", "kapi", "pencere", "kolon"], pay.mean(0).round(4).tolist()))}
 
 

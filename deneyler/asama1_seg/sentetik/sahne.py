@@ -4,6 +4,10 @@ Zemin: ahşap, dantel / örtü, renkli masa, kumaş, koyu, açık masa, defter c
 kalem / telefon; ekran görüntüsü siyah bantları. Kâğıt kadrajın %68–97'si (doğrusal); hafif perspektif ve döndürme; ışık eğimi,
 gölge, kenar kararması, beyaz dengesi, gürültü, odak bulanıklığı, JPEG. Çözünürlük (kullanıcı, 2026-12-08): asıl girdi
 telefon fotoğrafı → %80 uzun kenar 1500–4000 px; %20 düşük (350–1100 px, internetten indirilmiş gibi).
+
+Sürüm 3 (2026-12-09, A3 geliştirme seti: i01 dokulu kumaşta yanlış leke, i02 / i09 kenarda yanlış şerit): dokulu
+kabartmalı örtü ve desenli (çizgili / ekose / kıvrımlı) kumaş zeminler; sayfa kenarı çizgileri (alttaki sayfaların
+kenarları, kenar gölgesi); kâğıdın bir kenarı kadrajın dışına taşar (kırpık).
 """
 
 import math
@@ -11,8 +15,11 @@ import math
 import cv2
 import numpy as np
 
-ZEMIN = {"ahsap": 0.25, "ortu": 0.13, "renkli_masa": 0.12, "kumas": 0.13, "koyu": 0.1, "acik_masa": 0.15,
-         "defter": 0.12}
+ZEMIN = {"ahsap": 0.19, "ortu": 0.1, "renkli_masa": 0.08, "kumas": 0.1, "koyu": 0.07, "acik_masa": 0.1,
+         "defter": 0.08, "dokulu": 0.14, "desenli": 0.14}
+DOKULU_ZEMINLER = ("ortu", "kumas", "dokulu", "desenli")
+SAYFA_KENARI = 0.3
+KIRPIK = 0.15
 IC_CERCEVE = 2400                                       # iç çerçeve uzun kenarı (px); daha büyük çıkış büyütülür
 
 
@@ -49,6 +56,45 @@ def zemin_uret(rng, W, H):
         img = np.ones((H, W, 3), np.float32) * rng.uniform(12, 50)
     elif tur == "acik_masa":
         img = np.ones((H, W, 3), np.float32) * (rng.uniform(165, 215) + rng.uniform(-6, 6, 3)).astype(np.float32)
+    elif tur == "dokulu":                                # kabartmalı / dokulu açık örtü (i01 gibi)
+        taban = np.array([rng.uniform(175, 225)] * 3, np.float32) + np.array([-rng.uniform(5, 25), 0, 8], np.float32)
+        aci = rng.uniform(0, np.pi)
+        lam = rng.uniform(4, 12)
+        faz = (xx * math.cos(aci) + yy * math.sin(aci)) / lam + rng.uniform(1, 4) * np.sin(
+            yy / rng.uniform(30, 120) + xx / rng.uniform(40, 160))
+        desen = np.sin(faz)
+        kabarti = np.gradient(desen, axis=1) * rng.uniform(15, 40)
+        ince = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), rng.uniform(0.7, 1.5))
+        img = taban + (kabarti + 8 * ince + rng.uniform(4, 12) * desen)[..., None]
+    elif tur == "desenli":                               # çizgili / ekose / kıvrımlı kumaş: çizgiye benzeyen desen
+        taban = rng.uniform(90, 235, 3).astype(np.float32)
+        cizgi_rengi = np.clip(taban * rng.uniform(0.2, 0.7) + rng.uniform(-30, 30, 3), 0, 255).astype(np.float32)
+        img = np.ones((H, W, 3), np.float32) * taban
+        a = np.zeros((H, W), np.float32)
+        bicim = int(rng.integers(3))
+        adim = rng.uniform(12, 70)
+        kal = int(rng.integers(1, 5))
+        if bicim in (0, 1):                              # çizgili (0) / ekose (1)
+            aci = rng.choice([0.0, 90.0]) + rng.normal(0, 8)
+            for yon in ([aci] if bicim == 0 else [aci, aci + 90]):
+                c, s = math.cos(math.radians(yon)), math.sin(math.radians(yon))
+                for d in np.arange(-max(W, H) * 1.5, max(W, H) * 1.5, adim):
+                    p = (W / 2 + c * d - s * 3 * max(W, H), H / 2 + s * d + c * 3 * max(W, H))
+                    q = (W / 2 + c * d + s * 3 * max(W, H), H / 2 + s * d - c * 3 * max(W, H))
+                    cv2.line(a, (int(p[0]), int(p[1])), (int(q[0]), int(q[1])), 1.0, kal, cv2.LINE_AA)
+        else:                                            # kıvrımlı / çiçekli: rastgele eğriler ve halkalar
+            for _ in range(int(W * H / adim ** 2 / 3)):
+                c0 = rng.uniform(0, [W, H])
+                r = rng.uniform(0.3, 1.2) * adim
+                if rng.random() < 0.5:
+                    cv2.ellipse(a, (int(c0[0]), int(c0[1])), (int(r), int(r * rng.uniform(0.4, 1))),
+                                rng.uniform(0, 180), 0, rng.uniform(120, 360), 1.0, kal, cv2.LINE_AA)
+                else:
+                    t_ = np.linspace(0, 1, 12)
+                    pts = np.stack([c0[0] + t_ * r * 3, c0[1] + np.sin(t_ * rng.uniform(3, 9)) * r], 1)
+                    cv2.polylines(a, [pts.astype(np.int32)], False, 1.0, kal, cv2.LINE_AA)
+        a *= rng.uniform(0.5, 1.0)
+        img = img * (1 - a[..., None]) + cizgi_rengi * a[..., None]
     else:                                                # defter cildi
         img = np.ones((H, W, 3), np.float32) * np.array([(30, 30, 30), (90, 40, 30), (40, 70, 120), (50, 50, 110)]
                                                          [int(rng.integers(4))], np.float32)
@@ -71,6 +117,12 @@ def sahne_kur(rng, kagit_bgr, kagit_rengi, dolu):
     oyna = rng.uniform(0, 0.05)
     kose = np.array([[0, 0], [Wp, 0], [Wp, Hp], [0, Hp]], np.float32)
     mx, my = FW / 2 + rng.uniform(-0.05, 0.05) * FW, FH / 2 + rng.uniform(-0.05, 0.05) * FH
+    kirpik = rng.random() < KIRPIK
+    if kirpik:                                           # kâğıdın bir kenarı kadrajın dışına taşar
+        if rng.random() < 0.5:
+            mx = FW / 2 + rng.choice([-1, 1]) * ((FW - Wp) / 2 + rng.uniform(0.02, 0.08) * Wp)
+        else:
+            my = FH / 2 + rng.choice([-1, 1]) * ((FH - Hp) / 2 + rng.uniform(0.02, 0.08) * Hp)
     hedef = []
     for x, y in kose:
         dx, dy = x - Wp / 2, y - Hp / 2
@@ -83,6 +135,18 @@ def sahne_kur(rng, kagit_bgr, kagit_rengi, dolu):
         kay = (hedef[1] - hedef[0]) * (1 if rng.random() < 0.5 else -1)
         cv2.fillPoly(foto, [np.round(hedef + kay).astype(np.int32)], (np.array(kagit_rengi, np.float32) * 0.97).tolist(),
                      cv2.LINE_AA)
+    sayfa_kenari = rng.random() < SAYFA_KENARI
+    if sayfa_kenari:                                     # alttaki sayfaların kenarları / kenar gölgesi
+        merk = hedef.mean(0)
+        for i in sorted(rng.choice(4, int(rng.integers(1, 3)), replace=False)):
+            p, q = hedef[i], hedef[(i + 1) % 4]
+            v = (p + q) / 2 - merk
+            n_ = v / (np.linalg.norm(v) + 1e-9)
+            ton = np.array(kagit_rengi, np.float32) * rng.uniform(0.35, 0.85)
+            for j in range(int(rng.integers(1, 5))):
+                o = (j + 1) * rng.uniform(1.5, 6.0)
+                cv2.line(foto, tuple(np.round(p + n_ * o).astype(int)), tuple(np.round(q + n_ * o).astype(int)),
+                         (ton * rng.uniform(0.8, 1.1)).tolist(), int(rng.integers(1, 4)), cv2.LINE_AA)
     k_foto = cv2.warpPerspective(kagit_bgr, M, (FW, FH), flags=cv2.INTER_LINEAR).astype(np.float32)
     k_alfa = cv2.warpPerspective(np.full((Hp, Wp), 255, np.uint8), M, (FW, FH)).astype(np.float32)[..., None] / 255
     foto = foto * (1 - k_alfa) + k_foto * k_alfa
@@ -125,7 +189,8 @@ def sahne_kur(rng, kagit_bgr, kagit_rengi, dolu):
     foto *= np.array([1 - sicak, 1.0, 1 + sicak], np.float32) * rng.uniform(0.94, 1.04)
     return foto, M, {"zemin": zemin, "kagit_dolulugu": round(dolu, 2), "egim_derece": round(aci, 2),
                      "perspektif": round(oyna, 3), "yan_sayfa": bool(yan), "spiral": bool(spiral),
-                     "nesne": bool(nesne), "golge": bool(golge)}
+                     "nesne": bool(nesne), "golge": bool(golge), "sayfa_kenari": bool(sayfa_kenari),
+                     "kirpik": bool(kirpik)}
 
 
 def fotograf_bitir(rng, foto, M):

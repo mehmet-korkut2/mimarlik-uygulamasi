@@ -79,8 +79,8 @@ class ResNet18UNet(nn.Module):
 
 
 def model_kur(ad: str) -> nn.Module:
-    if ad.startswith("unet"):
-        return HafifUNet(int(ad[4:] or 24))
+    if ad.startswith("unet"):                              # "unet24", "unet24_v4" (ek: yalnız ad)
+        return HafifUNet(int(ad[4:].split("_")[0] or 24))
     if ad == "resnet18":
         return ResNet18UNet(True)
     raise ValueError(ad)

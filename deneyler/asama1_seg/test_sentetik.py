@@ -149,3 +149,89 @@ def test_duzensiz_geometri_koridor_girinti():
         gir += bool(p.get("girinti"))
         duzensiz += any(p.get(k) for k in ("koridor", "girinti", "l_bicimi", "cumba", "pah"))
     assert kor >= 50 and gir >= 90 and duzensiz / 300 >= 0.7
+
+
+def test_negatif_secim_paylari():
+    """Sürüm 3: cephe ölçüsü çoğunlukla duvar kalemiyle; yakın ölçü, uzatma, çerçeve, arsa azınlık ama var."""
+    from deneyler.asama1_seg.sentetik import negatif as ng
+    rng = np.random.default_rng(5)
+    s = [ng.secim(rng) for _ in range(4000)]
+    cephe = [x for x in s if x["cephe_kenarlari"]]
+    assert 0.45 <= len(cephe) / len(s) <= 0.65
+    assert np.mean([x["ayni_kalem"] for x in cephe]) >= 0.55
+    assert all(x["sira"] in (1, 2, 3) for x in cephe)
+    assert np.mean([x["sira"] >= 2 for x in cephe]) >= 0.6          # zincir + toplam
+    assert 0.2 <= np.mean([x["yakin"] for x in s]) <= 0.4
+    assert 0.18 <= np.mean([x["kagit_cercevesi"] for x in s]) <= 0.32   # istenen; yer yoksa çizilmez
+    assert 0.22 <= np.mean([x["arsa"] for x in s]) <= 0.38
+
+
+HEPSI = {"cephe_kenarlari": ["ust", "alt", "sol", "sag"], "ayni_kalem": True, "yakin": True, "sira": 3,
+         "uzatma": True, "tek_olcu_ayni_kalinlik": True, "kagit_cercevesi": True, "cift_cerceve": True, "arsa": True,
+         "arsa_cift": True, "arsa_kesikli": False}
+
+
+@pytest.mark.parametrize("plan", [0, 6, 7])
+def test_negatifler_maskede_arka_plan(plan):
+    """Zorlanmış negatifler: ölçü, uzatma ve çerçeve çizgileri çizildi, etikette var ve maskede arka plan."""
+    o = uret(plan, 0, negatif=HEPSI)
+    m, e = o["maske"], o["etiket"]
+    turler = {c["tur"] for c in e["olcu_cizgileri"]} | {c["tur"] for c in e["cerceve_cizgileri"]}
+    assert {"cephe_olcu", "uzatma"} <= turler
+    assert ("arsa" in turler) == e["parametreler"]["negatif"]["arsa"]
+    assert ("kagit_cercevesi" in turler) == e["parametreler"]["negatif"]["kagit_cercevesi"]
+    assert e["parametreler"]["negatif"]["cephe_cizgi"] >= 4
+
+    def arka_pay(cizgiler):
+        ic = top = 0
+        for c in cizgiler:
+            for t in np.linspace(0.1, 0.9, 20):
+                x = int(round(c["a"][0] + (c["b"][0] - c["a"][0]) * t))
+                y = int(round(c["a"][1] + (c["b"][1] - c["a"][1]) * t))
+                if 0 <= y < m.shape[0] and 0 <= x < m.shape[1]:
+                    top += 1
+                    ic += m[y, x] == 0
+        return ic / max(1, top)
+    assert arka_pay([c for c in e["olcu_cizgileri"] if c["tur"] != "uzatma"]) >= 0.97
+    assert arka_pay([c for c in e["olcu_cizgileri"] if c["tur"] == "uzatma"]) >= 0.8   # duvara değen uç duvar
+    if e["cerceve_cizgileri"]:
+        assert arka_pay(e["cerceve_cizgileri"]) >= 0.95
+
+
+def test_negatif_cizgiler_goruntude_murekkep():
+    """Cephe ölçü çizgisi gerçekten çizildi: çizgi boyunca görüntü çevresinden koyu."""
+    o = uret(3, 0, negatif=HEPSI)
+    g = o["goruntu"].astype(np.float32).mean(2)
+    fark = []
+    for c in o["etiket"]["olcu_cizgileri"]:
+        if c["tur"] != "cephe_olcu":
+            continue
+        for t in np.linspace(0.2, 0.8, 10):
+            x = int(round(c["a"][0] + (c["b"][0] - c["a"][0]) * t))
+            y = int(round(c["a"][1] + (c["b"][1] - c["a"][1]) * t))
+            if 3 <= y < g.shape[0] - 3 and 3 <= x < g.shape[1] - 3:
+                fark.append(np.median(g[y - 3:y + 4, x - 3:x + 4]) - g[y - 3:y + 4, x - 3:x + 4].min())
+    assert np.mean(fark) > 15
+
+
+def test_sahne_dokulu_zemin_sayfa_kenari():
+    from deneyler.asama1_seg.sentetik import sahne as sh
+    assert sum(sh.ZEMIN[z] for z in sh.DOKULU_ZEMINLER) / sum(sh.ZEMIN.values()) >= 0.4
+    turler = set()
+    for i in range(60):
+        rng = np.random.default_rng(i)
+        img, tur = sh.zemin_uret(rng, 160, 120)
+        assert img.shape == (120, 160, 3) and np.isfinite(img).all()
+        turler.add(tur)
+        if tur in ("dokulu", "desenli"):
+            assert img.std() > 3
+    assert {"dokulu", "desenli"} <= turler
+
+
+def test_istatistik_negatif_paylari(tmp_path):
+    d = veri_seti.sentetik_uret("v", 3, kok=tmp_path, uzun_kenar=512)
+    import json
+    s = json.loads((d / "istatistik.json").read_text(encoding="utf-8"))
+    for k in ("cephe_olcu", "cephe_ayni_kalem", "olcu_yakin", "uzatma", "kagit_cercevesi", "arsa", "sayfa_kenari",
+              "kirpik", "dokulu_zemin"):
+        assert k in s["negatif"] and 0 <= s["negatif"][k] <= 1
