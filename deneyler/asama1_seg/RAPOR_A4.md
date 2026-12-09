@@ -95,3 +95,114 @@ Bulunan tarafın bu kısa parçaları da üretmesi gerekiyor. Üretemezse F1 dü
   eşikler (kâhin ≥ 0,97, yalın ≥ 0,95, temiz ≥ 0,90) bununla. Sonuca göre değiştirilmez.
 - **İkincil ölçüt (`duvar_2h`):** iki tarafta da yalnız ≥ 2 h parçalar, aynı eşleşme. Kısa parçaların (kapı ve T arası)
   etkisini ayırmak için; karar vermek için kullanılmaz.
+
+### 2.1 Yöntem (Görev 3–4)
+
+- **Morfoloji (`a4/morfoloji.py`):** önce eşik 0,5, sonra sırasıyla açma, yatay ve dikey kapama, küçük bileşen silme ve
+  delik doldurma. İskelet için iki yöntem var: Zhang (`cv2.ximgproc`) ve Lee (skimage). İsteğe bağlı aydınlık
+  düzeltmesi: gri görüntü, kendi kapamasına bölünür.
+- **İskeletten çizgilere (`a4/cizgi.py`):**
+  1. İskelet düğüm ve dallara ayrılır; sakallar budanır.
+  2. Serbest uç, maskenin o noktadaki yarıçapı kadar uzatılır. İskelet uçta bu kadar kısalır; uzatılmazsa tam 1 h'lik
+     parçalar kaybolur.
+  3. `approxPolyDP` ile kırık çizgiye çevrilir, doğrudaş parçalar birleştirilir.
+  4. **Bölme doğru taraftakiyle aynı işlevle yapılır (`dogru.bol`).** Ürün kodundaki `iskelet_bul.grafik`
+     kullanılmadı, çünkü 1,5 h'den kısa sarkan ucu taşma sayıp siliyor. Doğru taraf bu parçaları tuttuğu için kâhin
+     F1 `grafik` ile 0,886, `dogru.bol` ile 0,972. (A5'te ürüne geçerken bu fark not edilmeli.)
+- **Kısa parça eşiği:** bulunan tarafta yöntem ayarı (aramada seçilen 1 h); doğru tarafta sabit 1 h. Üretici açıklığı
+  duvar ucundan tam 1 h uzağa koyabiliyor; bu yüzden doğru parçaların %3'ü [1, 1,05) h aralığında.
+- **Ölçüm (`a4/olc.py`):**
+  - `duvar` (ana) ve `duvar_2h` (ikincil);
+  - ince duvar kovaları: duvar kaleminin model girişindeki kalınlığı, `kalem_px · 1536/2048`;
+  - yanlış pozitif nedeni: etiketteki negatif çizgilere göre.
+
+### 2.2 Kâhin maske (doğru maske → yöntem; modelden bağımsız tavan)
+
+| Doğrulama, 300 plan | Ana F1 | Kesinlik | Duyarlılık | `duvar_2h` F1 |
+|---|---|---|---|---|
+| yalın = temiz (maske aynı) | **0,972** | 0,993 | 0,945 | 0,991 |
+
+Beklenen ≥ 0,97 tuttu. Yani maskeden çizgiye geçiş ve ölçüm birimi doğru çalışıyor.
+
+### 2.3 Seçilen ayar (doğrulama, yalın + temiz, seviye başına ilk 100 plan) ve adımların etkisi
+
+Arama süresini 3 saatin altında tutmak için seviye başına 100 plan kullanıldı (300 planla ~4,4 saat sürerdi).
+Seçilen ayar `a4/ayarlar.json`'da; test ölçülmeden önce commit'lendi (05d41ec).
+
+| Adım | Seçenekler → ortalama F1 (yalın ile temizin ortalaması) |
+|---|---|
+| Ölçek (morfoloji ve çizgi varsayılan) | 1024: 0,717 · 1536: 0,655 · 2048: 0,526 · 1024+1536 ort: 0,703 / **max: 0,725** · 1024+1536+2048 max: 0,673 |
+| Ön işlem | aydınlık düzeltmesi = yok (temiz kâğıtta beklendiği gibi etkisiz) |
+| Morfoloji | yok 0,725 → küçük bileşen 0,5 h² 0,741 → kapama 0,3 h 0,746 → **açma 0,1 + kapama 0,6 + küçük bileşen 0,5: 0,773** |
+| Çizgi (en iyiye göre tek tek) | zhang 0,7985 / lee 0,790 · dp 0,2 ≈ 0,4 · sakal 0,5 h 0,7985 / 1 h 0,794 · birleştirme boşluğu 1,5 h 0,7985 / 0,5 h 0,793 · kısa parça 1 h **0,7985** / 0,75 h 0,777 / 2 h 0,739 |
+
+Seçilen ayar: 1024+1536 max, ön işlem yok, açma 0,1 h, kapama 0,6 h, küçük bileşen 0,5 h², Zhang, dp 0,2 h,
+sakal 0,5 h, birleştirme boşluğu 1,5 h, kısa parça 1 h.
+
+**Büyük ölçek zarar veriyor.** 2048'de F1 0,53'e düşüyor. Model 1024'te eğitildi: duvar kalınlığı ve h ona göre
+öğrenildi. 2048'de çizgiler iki kat kalın görünüyor ve model çift duvarın gövdesini parçalıyor.
+
+### 2.4 Test (300 plan, seçilen ayar)
+
+| Seviye | Ana F1 (ort.) | Kesinlik | Duyarlılık | `duvar_2h` F1 | Beklenen | Doğrulama (300) |
+|---|---|---|---|---|---|---|
+| yalın | **0,890** | 0,873 | 0,899 | 0,915 | ≥ 0,95 ✗ | 0,890 |
+| temiz | **0,722** | 0,624 | 0,861 | 0,752 | ≥ 0,90 ✗ | 0,706 |
+
+**İnce duvar duyarlılığı (test, model girişindeki kalem kalınlığı):**
+
+| Kova | yalın | temiz |
+|---|---|---|
+| < 1,5 px | — (yok) | — |
+| 1,5–2,5 px (889 duvar) | 0,90 | 0,87 |
+| 2,5–4 px (2338 duvar) | 0,93 | 0,89 |
+| ≥ 4 px (4109 duvar) | 0,88 | 0,84 |
+
+İnce kalemde belirgin bir düşüş yok. Bu seviyelerde < 1,5 px ve soluk kalem bulunmuyor (el kapalı); asıl ince ve
+soluk kalem testi Aşama 3'te (`el`, `gercekci`).
+
+**Yanlış pozitif nedenleri (test):**
+
+- **Yalın:** 958 yanlış pozitifin 954'ü `diger`.
+- **Temiz:** 3813 yanlış pozitif:
+  - `diger` 1766;
+  - `duvar_olcu` 738;
+  - `cephe_olcu` 509;
+  - `kagit_cercevesi` 351;
+  - `uzatma` 292;
+  - `arsa` 126;
+  - `kenar` 31.
+
+### 2.5 Tanı (plan Görev 5 Step 6: "tutmazsa dur ve tanıla")
+
+Kâhin iyi (0,97) ama model kötü. Planın ayrımına göre bu, **modelin temiz görüntüde zayıf** olduğu anlamına gelir;
+çizgi çıkarma sorunu değil. En kötü örnekler (görsel, git dışı) iki ayrı nedeni gösteriyor:
+
+1. **Yalın, 0,89 (içerik yok):** model çift çizgili duvarın içini (gövdesini) yer yer boş bırakıyor ve eğik duvarları
+   (cumba) parçalıyor. Parçalanan bölümler kısa, zikzaklı sahte duvarlara dönüşüyor (`diger`). Pencere sembolünün
+   bulunduğu yerde gövde kopuyor.
+2. **Temiz, 0,72:**
+   - Yalındaki sorunlara ek olarak model ince siyah düz çizgileri duvar sanıyor: kâğıt çerçevesi, duvar ve cephe ölçü
+     çizgileri, uzatma ve arsa. Bunların toplamı yanlış pozitiflerin %53'ü.
+   - Yazı ve semboller de etkili: `diger` yanlış pozitif sayısı yalında 954, temizde 1766.
+   - v4 eğitim verisinde negatif çizgiler vardı, ama kâğıt, renk ve el titremesiyle birlikte. Hepsinin birebir
+     siyah, düz ve aynı kalınlıkta olduğu görüntüler hiç yoktu. Bu, planda öngörülen **alan farkı**.
+   - Not: Aynı kalemle çizilmiş tek çizgili bir ölçü çizgisi ile tek çizgili ince bir duvar görüntüde ayırt
+     edilemeyebilir; kullanıcının önceden belirttiği ve bu sonucu kısmen açıklayan bir sınır. Ayrım ancak bağlamdan
+     yapılabilir: tik işaretleri, sayı, duvara paralel kayma. Tek başına morfoloji ya da Canny bunu çözemez.
+
+### 2.6 Öneri (uygulanmadı; kullanıcı kararı)
+
+Plan gereği yeniden eğitilmedi. Öneri: eğitim verisine **temiz ve yalın seviyeden örnekler** eklenip `unet24` aynı
+takvimle yeniden eğitilir (~130 dk, fp32).
+
+- **Ne katar:** model siyah, düz ve aynı kalemdeki negatifleri ve çift duvar gövdesini temiz koşulda görür.
+- **Ne kadar:** v4 + %20–30 temiz / yalın / el / kâğıt seviyesi (eğitim kümesi planları).
+- **Artısı:** alan farkını doğrudan hedefler; kolaydan zora sırasına uyar; test seviyeleri ayrı plan tohumlarında
+  kaldığı için sızıntı yok.
+- **Eksisi:** ~2,5 saat (veri üretimi + eğitim). Gerçekçi seviyede küçük bir gerileme riski var (Aşama 3'te
+  `gercekci` ile ölçülür). Aynı kalemli ölçü çizgisi sınırı kalabilir; o durumda Aşama 3 sonrasında planlanan ayrı
+  ölçü çizgisi sınıfı denenir.
+- **Alternatif:** yeniden eğitmeden Aşama 3'e geçmek (el, kâğıt, foto ve gerçekçi seviyeler, geliştirme seti). Gerçek
+  krokiler `gercekci`ye daha yakın olduğu için asıl soru oradaki F1. Temizdeki düşüklük gerçek kullanımı ne kadar
+  etkiliyor, Aşama 3 gösterir.
