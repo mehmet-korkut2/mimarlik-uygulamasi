@@ -86,3 +86,12 @@ Bulunan tarafın bu kısa parçaları da üretmesi gerekiyor. Üretemezse F1 dü
 - **Temiz seviyede kalan küçük sapmalar:** yazılarda küçük açı ve sayı yerinde ±%5 kayma var (içerik akışında).
   Temiz seviye "yazı da kusursuz" değil, "kalem ve kâğıt kusursuz" demek.
 - **`kahin_maske_f1` Görev 4'e taşındı:** maske → çizgi boru hattı orada yazılıyor.
+
+## 2. Aşama 2: temiz görüntüde yöntem (Görev 3–5)
+
+### 2.0 Ölçüt (sonuçlardan önce yazıldı, 2026-12-09)
+
+- **Ana ölçüt:** bütün parçalarla duvar F1 (§1.3 birimi; `asama1_olc`, ≤ 3 h, ≤ 10°). Ayar araması ve beklenen
+  eşikler (kâhin ≥ 0,97, yalın ≥ 0,95, temiz ≥ 0,90) bununla. Sonuca göre değiştirilmez.
+- **İkincil ölçüt (`duvar_2h`):** iki tarafta da yalnız ≥ 2 h parçalar, aynı eşleşme. Kısa parçaların (kapı ve T arası)
+  etkisini ayırmak için; karar vermek için kullanılmaz.

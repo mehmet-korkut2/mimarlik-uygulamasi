@@ -200,6 +200,10 @@ kırpılır, (4) 1 h'den kısa parçalar atılır (kapı yanı kırpıntıları;
   `ayar["en_kisa_h"]`·h kalır); `maske_iskelet(m, h, ayar) -> Iskelet` (parçalar → `_C` → `grafik`);
   `duvar_olc(bulunan: Iskelet, dogru: Iskelet, h, sekil, etiket) -> dict` (`asama1_olc["duvar"]` + aşağıdakiler).
 - `duvar_olc` ekleri (kararlar):
+  - **ikincil ölçüt (kullanıcı kararı 2026-12-09, sonuçlardan ÖNCE yazıldı):** ana ölçüt AYNEN kalır (bütün
+    parçalarla duvar F1; ayar araması ve beklenen eşikler bununla). Yanına yalnız ≥ 2 h uzunluktaki parçalarla duvar
+    F1 raporlanır (`duvar_2h`): doğru tarafta < 2 h parçalar çıkarılır, bulunan tarafta da < 2 h parçalar çıkarılır,
+    sonra aynı eşleşme (≤ 3 h, ≤ 10°). Amaç kısa parçaların etkisini ayırmak; ana ölçüt sonuca göre değiştirilmez.
   - **ince duvar duyarlılığı:** doğru duvarlar modele giren çözünürlükteki çizgi kalınlığına göre kovalara ayrılır:
     < 1,5 px, 1,5–2,5, 2,5–4, ≥ 4 px; ayrıca `soluk` kalem; her kovada duyarlılık. (i02 ve mimarın ince kalemli
     krokileri için.)
