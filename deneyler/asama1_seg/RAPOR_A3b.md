@@ -88,7 +88,7 @@ kırmızı ≥ 0,5, sarı 0,3–0,5). (ResNet18 karşılaştırması artık `kar
 |---|---|
 | **i09** (ölçü çizgisi) | **iyileşti:** üstteki 7 m ve alttaki 3,5 m ölçü çizgileri büyük ölçüde artık duvar değil; soldaki uzatma çizgileri azaldı; görüntünün sağ kenarındaki yanlış şerit yok. Alt duvarın sağa uzantısı (X simgesine kadar) iki modelde de duvar |
 | **i06** (ölçü çizgisi) | **karışık:** sağdaki dikey ölçüler (415 / 180 / 910) büyük ölçüde temizlendi; ama üstteki 750 ve üst zincir tikleri hâlâ duvar, **alt zincir ölçü çizgisi eskisinden daha çok duvar**; Ch1 içindeki oda içi ölçü çizgisi (320) yeni bir yanlış pozitif |
-| **i08** (çerçeve) | **değişmedi:** dış çift çizgi hâlâ duvar. Not: alt kenarında iki kanatlı bir kapı (bahçe kapısı) var; bu çizgi **gerçek bir çevre (bahçe) duvarı** olabilir: hata mı, değil mi mimara sorulmalı. Taralı duvarların dolgusu biraz daha iyi |
+| **i08** (çerçeve) | **değişmedi:** dış çift çizgi hâlâ duvar; **belirsiz (bahçe duvarı olabilir)**. Not: alt kenarında iki kanatlı bir kapı (bahçe kapısı) var; bu çizgi **gerçek bir çevre (bahçe) duvarı** olabilir: hata mı, değil mi mimara sorulmalı. Taralı duvarların dolgusu biraz daha iyi |
 | i01 (kareli, ince kalem) | **iyileşti:** 1024 px'te ince duvarların daha fazlası bulunuyor; kumaş zeminde yanlış leke yok |
 | i02 (kareli, mavi) | **karışık:** sağ kenardaki yanlış şerit yok; ama ince dış duvarlar (sol, sağ) daha çok kaçıyor |
 | i07 (çift duvar, eğik cumba) | **iyileşti:** eğik cumba duvarları daha eksiksiz; cumbadaki pencereler kısmen duvar sanılıyor |
@@ -139,3 +139,11 @@ güçlü gerekçe Aşama 2 bağlaması için ölçü çizgisi bulmak; bu karar o
 - A4: maske → duvar orta çizgileri, duvar F1, çok ölçekli tahmin (hocanın görüşünden sonra karar).
 - Hangi modelin A4/A5'e gideceği: sentetikte ve geliştirme setinde genel olarak `unet24_v4` (öneri), ama i02'deki ince
   dış duvar kaybı A4'te F1 ile kontrol edilmeli.
+
+## 7. Kararlar (kullanıcı, 2026-12-09)
+
+- **`unet24_v4` bundan sonra temel model.**
+- Ölçü çizgisi ayrı sınıf: A4'ten sonra ayrı deney.
+- i02'deki ince dış duvar kaybı takip edilecek; ince duvar duyarlılığı ayrıca raporlanacak (mimarın bazı krokileri
+  ince kalemle).
+- i08 dış çizgisi: **belirsiz (bahçe duvarı olabilir)**; hata sayılmaz, mimara sorulacak.
