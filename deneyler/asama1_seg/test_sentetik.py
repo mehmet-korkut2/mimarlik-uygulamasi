@@ -209,8 +209,8 @@ def test_negatif_cizgiler_goruntude_murekkep():
         for t in np.linspace(0.2, 0.8, 10):
             x = int(round(c["a"][0] + (c["b"][0] - c["a"][0]) * t))
             y = int(round(c["a"][1] + (c["b"][1] - c["a"][1]) * t))
-            if 3 <= y < g.shape[0] - 3 and 3 <= x < g.shape[1] - 3:
-                fark.append(np.median(g[y - 3:y + 4, x - 3:x + 4]) - g[y - 3:y + 4, x - 3:x + 4].min())
+            if 12 <= y < g.shape[0] - 12 and 12 <= x < g.shape[1] - 12:   # arka plan geniş pencereden (kalın kalem
+                fark.append(np.median(g[y - 12:y + 13, x - 12:x + 13]) - g[y - 3:y + 4, x - 3:x + 4].min())  # 7×7'yi doldurur)
     assert np.mean(fark) > 15
 
 
@@ -247,3 +247,90 @@ def test_olcekle_negatif_cizgileri():
         for c0, c1 in zip(o["etiket"][ad], k["etiket"][ad]):
             assert np.allclose(c1["a"], np.array(c0["a"]) * f) and np.allclose(c1["b"], np.array(c0["b"]) * f)
     assert k["etiket"]["cizgiler_olcekli"] is True
+
+
+# ---- A4 Görev 1: zorluk seviyeleri (eşli veri) ----
+SEVIYE_ADLARI = ("yalin", "temiz", "el", "kagit", "foto", "gercekci")
+
+
+@pytest.fixture(scope="module")
+def seviyeli():
+    return {(p, s): uret(p, 0, seviye=s) for p in range(3) for s in SEVIYE_ADLARI}
+
+
+def test_seviyeler_ayni_dogru_cevap(seviyeli):
+    """Aynı plan, her seviyede aynı doğru cevap: duvarların kâğıt koordinatı ve açıklıklar; fotoğrafsız seviyelerde
+    maske birebir aynı."""
+    for p in range(3):
+        ref = seviyeli[(p, "temiz")]["etiket"]
+        for s in SEVIYE_ADLARI:
+            e = seviyeli[(p, s)]["etiket"]
+            assert e["seviye"] == s
+            assert [(w["id"], w["a"], w["b"], w["cizgi"], w["kalinlik_px"]) for w in e["duvarlar_kagit"]] == \
+                [(w["id"], w["a"], w["b"], w["cizgi"], w["kalinlik_px"]) for w in ref["duvarlar_kagit"]]
+            assert [(o["duvar"], o["tur"]) for o in e["acikliklar"]] == [(o["duvar"], o["tur"]) for o in ref["acikliklar"]]
+        for s in ("yalin", "el", "kagit"):
+            assert np.array_equal(seviyeli[(p, s)]["maske"], seviyeli[(p, "temiz")]["maske"])
+
+
+def test_temiz_seviye_bozulmasiz(seviyeli):
+    import cv2
+    for p in range(3):
+        o = seviyeli[(p, "temiz")]
+        g = o["goruntu"].astype(int)
+        assert (g[..., 0] == g[..., 1]).all() and (g[..., 1] == g[..., 2]).all()      # yalnız gri: siyah kalem
+        murekkep = (g[..., 0] < 250).astype(np.uint8)
+        uzak = cv2.dilate(murekkep, np.ones((7, 7), np.uint8)) == 0
+        assert (g[..., 0][uzak] == 255).all()                                        # kâğıt düz beyaz
+        y = seviyeli[(p, "yalin")]["etiket"]
+        assert y["sayilar"] == [] and y["olcu_cizgileri"] == [] and y["cerceve_cizgileri"] == [] and y["yazilar"] == []
+        assert o["etiket"]["sayilar"]                                                # temizde içerik var
+
+
+def test_seviye_yalniz_kendi_bozulmasi(seviyeli):
+    for p in range(3):
+        par = {s: seviyeli[(p, s)]["etiket"]["parametreler"]["seviye"] for s in SEVIYE_ADLARI}
+        assert par["el"] == {"icerik": True, "el": True, "kagit": False, "foto": False}
+        assert par["kagit"] == {"icerik": True, "el": False, "kagit": True, "foto": False}
+        assert par["foto"] == {"icerik": True, "el": False, "kagit": False, "foto": True}
+        assert par["gercekci"] == {"icerik": True, "el": True, "kagit": True, "foto": True}
+        for s in ("el", "temiz"):                                                    # kâğıt ve foto yok: beyaz kenar
+            g = seviyeli[(p, s)]["goruntu"]
+            assert seviyeli[(p, s)]["goruntu"].shape[:2] == seviyeli[(p, "temiz")]["goruntu"].shape[:2]
+        gk = seviyeli[(p, "kagit")]["goruntu"].astype(int)
+        assert not ((gk[..., 0] == gk[..., 1]) & (gk[..., 1] == gk[..., 2])).all()   # kâğıt rengi / deseni var
+        # el kapalı: tek çizgili duvarın mürekkebi orta çizgisinden < 1,5 px sapar (titreme yok)
+        e = seviyeli[(p, "kagit")]["etiket"]
+        if e["parametreler"]["cizim"]["duvar_stili"] == "tek":
+            g = seviyeli[(p, "temiz")]["goruntu"][..., 0]
+            for w in e["duvarlar"][:3]:
+                (xa, ya), (xb, yb) = w["a"], w["b"]
+                if abs(ya - yb) < 1e-6 and abs(xb - xa) > 40:                        # yatay duvar
+                    x = int((xa + xb) / 2)
+                    kol = np.nonzero(g[int(ya) - 8:int(ya) + 9, x] < 128)[0]
+                    if kol.size:
+                        assert abs(kol.mean() - 8 - (ya - int(ya))) < 1.5
+
+
+def test_kagit_koseleri(seviyeli):
+    import cv2
+    for p in range(3):
+        for s in ("foto", "gercekci", "temiz"):
+            o = seviyeli[(p, s)]
+            k = np.array(o["etiket"]["kagit_koseleri"], np.float32)
+            assert k.shape == (4, 2)
+            H, W = o["maske"].shape
+            if s == "temiz":
+                assert np.allclose(k, [[0, 0], [W, 0], [W, H], [0, H]], atol=1)
+            m = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(m, [np.round(k).astype(np.int32)], 1)
+            assert (o["maske"][m == 0] == 0).all()                                   # duvarlar kâğıdın içinde
+
+
+def test_olcekle_yeni_alanlar(seviyeli):
+    from deneyler.asama1_seg.veri_seti import olcekle
+    o = seviyeli[(0, "foto")]
+    f = 1024 / max(o["goruntu"].shape[:2])
+    k = olcekle(o, 1024)["etiket"]
+    assert np.allclose(k["kagit_koseleri"], np.array(o["etiket"]["kagit_koseleri"]) * f)
+    assert np.isclose(k["duvarlar"][0]["kalem_px"], o["etiket"]["duvarlar"][0]["kalem_px"] * f)

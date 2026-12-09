@@ -64,6 +64,8 @@ def olcekle(ornek: dict, uzun_kenar: int | None) -> dict:
     S = lambda p: [p[0] * f, p[1] * f]  # noqa: E731
     for w in e["duvarlar"]:
         w["a"], w["b"], w["kalinlik_px"] = S(w["a"]), S(w["b"]), w["kalinlik_px"] * f
+        if "kalem_px" in w:                               # sürüm 4
+            w["kalem_px"] *= f
     for o in e["acikliklar"]:
         o["a"], o["b"] = S(o["a"]), S(o["b"])
     for k in e["kolonlar"]:
@@ -72,6 +74,8 @@ def olcekle(ornek: dict, uzun_kenar: int | None) -> dict:
         y["kutu"] = [v * f for v in y["kutu"]]
     for c in e.get("olcu_cizgileri", []) + e.get("cerceve_cizgileri", []):
         c["a"], c["b"] = S(c["a"]), S(c["b"])
+    if "kagit_koseleri" in e:                             # sürüm 4 (duvarlar_kagit kâğıt px'te kalır)
+        e["kagit_koseleri"] = [S(q) for q in e["kagit_koseleri"]]
     e["cizgiler_olcekli"] = True                          # sentetik_v4_10k bundan önce üretildi: çizgiler asıl boyutta
     e["boyut_asil"], e["boyut"], e["h"] = e["boyut"], [g2.shape[1], g2.shape[0]], e["h"] * f
     m = maske_ciz(g2.shape[:2], e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
@@ -114,10 +118,10 @@ def bolunme(d: Path) -> dict[str, str]:
 
 
 def _bir(arg):
-    plan, gorunum, d, uzun = arg
+    plan, gorunum, d, uzun, *sv = arg                    # sv: [seviye] (A4 seviye veri setleri)
     from deneyler.asama1_seg.sentetik import uret
     kid = kimlik(plan, gorunum)
-    o = olcekle(uret(plan, gorunum), uzun)
+    o = olcekle(uret(plan, gorunum, seviye=sv[0]) if sv else uret(plan, gorunum), uzun)
     yaz(Path(d), kid, o["goruntu"], o["maske"], o["etiket"])
     e, m = o["etiket"], o["maske"]
     p = e["parametreler"]

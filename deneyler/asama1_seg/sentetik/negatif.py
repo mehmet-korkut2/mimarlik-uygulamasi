@@ -69,22 +69,24 @@ def kenar_duvari_mi(a, b, kutu, kenar, h) -> bool:
     return abs(a[0] - x) < e and abs(b[0] - x) < e
 
 
-def _cerceve_ciz(rng, mur, kalem, koseler, h, kesik=False):
+def _cerceve_ciz(rng, mur, kalem, koseler, h, kesik=False, rg=None):
     """Kapalı dörtgen; cetvelle çizilmiş gibi az titrek. → çizgi listesi [(a, b)]."""
+    rg = rng if rg is None else rg                         # görünüm akışı (çizim); seçimler rng
     out = []
     for i in range(4):
         p, q = koseler[i], koseler[(i + 1) % 4]
         if kesik:
-            kl.kesikli(rng, mur, kalem, p, q, h, 0.02)
+            kl.kesikli(rg, mur, kalem, p, q, h, 0.02)
         else:
-            kl.cizgi(rng, mur, kalem, kl.el_cizgisi(rng, p, q, h, rng.uniform(0, 0.04), rng.normal(0, 0.05),
+            kl.cizgi(rg, mur, kalem, kl.el_cizgisi(rg, p, q, h, rng.uniform(0, 0.04), rng.normal(0, 0.05),
                                                     (rng.uniform(-0.2, 0.8) * h, rng.uniform(-0.2, 0.8) * h)), h)
         out.append((tuple(p), tuple(q)))
     return out
 
 
-def cerceveler(rng, mur, kd, ko, sec, kagit_wh, plan_kutu, h) -> list:
+def cerceveler(rng, mur, kd, ko, sec, kagit_wh, plan_kutu, h, rg=None) -> list:
     """Kâğıt çerçevesi ve arsa sınırı (kâğıt koordinatları). → [(a, b, tur)]."""
+    rg = rng if rg is None else rg                         # görünüm akışı (çizim); seçimler rng
     Wp, Hp = kagit_wh
     bx0, by0, bx1, by1 = plan_kutu
     cizgiler = []
@@ -97,7 +99,7 @@ def cerceveler(rng, mur, kd, ko, sec, kagit_wh, plan_kutu, h) -> list:
         for j in range(2 if sec["cift_cerceve"] else 1):
             ee = e + j * rng.uniform(0.25, 0.9) * h
             k = [(ee, ee), (Wp - ee, ee), (Wp - ee, Hp - ee), (ee, Hp - ee)]
-            cizgiler += [(a, b, "kagit_cercevesi") for a, b in _cerceve_ciz(rng, mur, kalem, k, h)]
+            cizgiler += [(a, b, "kagit_cercevesi") for a, b in _cerceve_ciz(rng, mur, kalem, k, h, rg=rg)]
     e = 0.012 * min(Wp, Hp) + 0.8 * h                      # arsa kâğıdın içinde kalsın (çift çizgi payıyla)
     bos = np.array([bx0 - e, by0 - e, Wp - e - bx1, Hp - e - by1])   # sol, üst, sağ, alt boşluk
     if sec["arsa"] and bos.min() < 1.2 * h:
@@ -109,12 +111,12 @@ def cerceveler(rng, mur, kd, ko, sec, kagit_wh, plan_kutu, h) -> list:
              (bx1 + m[2] + oy(), by1 + m[3] + oy()), (bx0 - m[0] + oy(), by1 + m[3] + oy())]
 
         kalem = kd if rng.random() < 0.6 else ko
-        cizgiler += [(a, b, "arsa") for a, b in _cerceve_ciz(rng, mur, kalem, k, h, sec["arsa_kesikli"])]
+        cizgiler += [(a, b, "arsa") for a, b in _cerceve_ciz(rng, mur, kalem, k, h, sec["arsa_kesikli"], rg=rg)]
         if sec["arsa_cift"]:
             g = rng.uniform(0.25, 0.8) * h
             k2 = [(k[0][0] - g, k[0][1] - g), (k[1][0] + g, k[1][1] - g), (k[2][0] + g, k[2][1] + g),
                   (k[3][0] - g, k[3][1] + g)]
-            cizgiler += [(a, b, "arsa") for a, b in _cerceve_ciz(rng, mur, kalem, k2, h, sec["arsa_kesikli"])]
+            cizgiler += [(a, b, "arsa") for a, b in _cerceve_ciz(rng, mur, kalem, k2, h, sec["arsa_kesikli"], rg=rg)]
     return cizgiler
 
 
@@ -132,8 +134,9 @@ def _noktalar(duvarlar, kenar, h, rng, en_cok=7):
     return out
 
 
-def cephe_olculeri(rng, mur, kd, ko, sec, duvarlar, plan_kutu, k_dis, h, tik_fn, tik, yaz_fn, sayi_fn) -> tuple:
+def cephe_olculeri(rng, mur, kd, ko, sec, duvarlar, plan_kutu, k_dis, h, tik_fn, tik, yaz_fn, sayi_fn, rg=None) -> tuple:
     """Seçilen kenarlarda cephe boyu ölçü sıraları. duvarlar: [(a, b)] kâğıt px. → (çizgiler, sayılar)."""
+    rg = rng if rg is None else rg                         # görünüm akışı (çizim); seçimler rng
     bx0, by0, bx1, by1 = plan_kutu
     kalem = kd if sec["ayni_kalem"] else kl.Kalem(ko.renk_adi, ko.renk, max(1.0, ko.kalinlik * rng.uniform(0.7, 1.0)),
                                                     ko.yogunluk, ko.kursun)
@@ -164,10 +167,10 @@ def cephe_olculeri(rng, mur, kd, ko, sec, duvarlar, plan_kutu, k_dis, h, tik_fn,
             dj = d + j * aralik
             tas = rng.uniform(0.0, 0.8, 2) * h
             p, q = P(sp[0] - tas[0], dj), P(sp[-1] + tas[1], dj)
-            kl.cizgi(rng, mur, kalem, kl.el_cizgisi(rng, p, q, h, rng.uniform(0, 0.06), rng.normal(0, 0.05)), h)
+            kl.cizgi(rg, mur, kalem, kl.el_cizgisi(rg, p, q, h, rng.uniform(0, 0.06), rng.normal(0, 0.05)), h)
             cizgiler.append((p, q, "cephe_olcu"))
             for t in sp:
-                tik_fn(rng, mur, kalem, P(t, dj), u, n, h, tik)
+                tik_fn(rg, mur, kalem, P(t, dj), u, n, h, tik)
             for t0, t1 in zip(sp, sp[1:]):
                 if t1 - t0 < 1.2 * h:
                     continue
@@ -182,7 +185,7 @@ def cephe_olculeri(rng, mur, kd, ko, sec, duvarlar, plan_kutu, k_dis, h, tik_fn,
             for t in pts:
                 if rng.random() < 0.85:
                     p, q = P(t, bas), P(t, son)
-                    kl.cizgi(rng, mur, kalem, kl.el_cizgisi(rng, p, q, h, 0.02), h)
+                    kl.cizgi(rg, mur, kalem, kl.el_cizgisi(rg, p, q, h, 0.02), h)
                     cizgiler.append((p, q, "uzatma"))
     return cizgiler, sayilar
 

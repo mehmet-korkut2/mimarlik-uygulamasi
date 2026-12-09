@@ -34,6 +34,21 @@ def _sec(rng, d):
     return k[int(rng.choice(len(k), p=p / p.sum()))]
 
 
+class GorunumRng:
+    """Görünüm akışı (A4 seviyeleri): numpy Generator'ı sarar; `el` False ise çizim işlevleri el bozulmasını kapatır."""
+
+    def __init__(self, g, el=True):
+        self.g, self.el = g, el
+
+    def __getattr__(self, ad):
+        return getattr(self.g, ad)
+
+
+def duz_kalem(k: "Kalem") -> "Kalem":
+    """El kapalı: siyah, tam yoğunluk, aynı kalınlık (SVG gibi)."""
+    return Kalem("siyah_duz", (0, 0, 0), k.kalinlik, 1.0, False, False)
+
+
 class Kalem:
     def __init__(self, renk_adi, renk, kalinlik, yogunluk, kursun=False, soluk=False):
         self.renk_adi, self.renk, self.kalinlik, self.yogunluk, self.kursun = renk_adi, renk, kalinlik, yogunluk, kursun
@@ -107,10 +122,14 @@ def cizgi(rng, mur: Murekkep, kalem: Kalem, pts, h, kopuk=0.0, leke=0.0):
     s = np.linspace(0, L, max(3, int(L / 2)))
     P = np.stack([np.interp(s, t, pts[:, 0]), np.interp(s, t, pts[:, 1])], 1)
     n = len(P)
-    kal = kalem.kalinlik * np.clip(_yumusak(rng, n, 0.18, 25), 0.6, 1.35)
-    yog = kalem.yogunluk * np.clip(_yumusak(rng, n, 0.12, 15), 0.55, 1.0)
+    el = getattr(rng, "el", True)
+    if el:
+        kal = kalem.kalinlik * np.clip(_yumusak(rng, n, 0.18, 25), 0.6, 1.35)
+        yog = kalem.yogunluk * np.clip(_yumusak(rng, n, 0.12, 15), 0.55, 1.0)
+    else:                                                  # SVG gibi: sabit kalınlık ve yoğunluk
+        kal, yog = np.full(n, kalem.kalinlik), np.full(n, kalem.yogunluk)
     acik = np.ones(n, bool)
-    if rng.random() < kopuk and n > 20:
+    if el and rng.random() < kopuk and n > 20:
         i = int(rng.integers(5, n - 10))
         acik[i:i + max(2, int(rng.uniform(0.15, 0.7) * h / 2))] = False
     pad = int(kal.max() + 3)
@@ -125,9 +144,9 @@ def cizgi(rng, mur: Murekkep, kalem: Kalem, pts, h, kopuk=0.0, leke=0.0):
         p, q = P[i] - (x0, y0), P[i + 1] - (x0, y0)
         cv2.line(a, (int(round(p[0] * 4)), int(round(p[1] * 4))), (int(round(q[0] * 4)), int(round(q[1] * 4))),
                  float(yog[i]), max(1, int(round(kal[i]))), cv2.LINE_AA, shift=2)
-    if kalem.kursun:                                       # kurşun: tanecikli
+    if kalem.kursun and el:                                # kurşun: tanecikli
         a *= rng.uniform(0.7, 1.0, a.shape).astype(np.float32)
-    if rng.random() < leke:
+    if el and rng.random() < leke:
         i = int(rng.choice([0, n - 1, int(rng.integers(0, n))]))
         r = max(1, int(kal[i] * rng.uniform(0.8, 1.6)))
         c = P[i] - (x0, y0)
@@ -140,6 +159,8 @@ def el_cizgisi(rng, p, q, h, titreme, egrilik=0.0, tasma=(0.0, 0.0)):
     L = math.dist(p, q)
     if L < 1:
         return np.array([p, q], np.float32)
+    if not getattr(rng, "el", True):                       # düz çizgi; tasma yalnız yapısal kısım (çağıran verir)
+        titreme, egrilik = 0.0, 0.0
     u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L)
     n = (-u[1], u[0])
     t = np.linspace(-tasma[0], L + tasma[1], max(6, int(L / max(3, h / 3))))
@@ -148,7 +169,8 @@ def el_cizgisi(rng, p, q, h, titreme, egrilik=0.0, tasma=(0.0, 0.0)):
     frek = rng.uniform(0.6, 2.2, 2)
     off = titreme * h * (0.7 * np.sin(frek[0] * np.pi * r + faz[0]) + 0.3 * np.sin(frek[1] * 3 * np.pi * r + faz[1]))
     off += egrilik * h * np.sin(np.pi * r)                 # yay
-    off += rng.normal(0, 0.012 * h + 0.25, t.size)         # el titremesi
+    if getattr(rng, "el", True):
+        off += rng.normal(0, 0.012 * h + 0.25, t.size)     # el titremesi
     return np.stack([p[0] + u[0] * t + n[0] * off, p[1] + u[1] * t + n[1] * off], 1).astype(np.float32)
 
 
