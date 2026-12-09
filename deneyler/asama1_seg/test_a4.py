@@ -143,3 +143,103 @@ def test_on_morfoloji_aydinlik():
     assert bgr[..., 0][alan].std() >= 3 * out[..., 0][alan].std()
     assert out[102, 200, 0] < 100                                   # çizgi koyu kalır
     assert (mf.on_morfoloji(bgr, h, {"on_isleme": "yok"}) == bgr).all()
+
+
+# ---- Görev 4: iskelet → duvar çizgileri, ölçüm ----
+from deneyler.asama1_seg.sentetik.maske import maske_ciz  # noqa: E402
+
+AYAR_C = {"iskelet": "zhang", "dp_h": 0.3, "dal_h": 1.0, "bosluk_h": 0.5, "en_kisa_h": 1.0}
+
+
+def _maske(duvarlar, h=20.0, sekil=(400, 500), acikliklar=()):
+    return (maske_ciz(sekil, duvarlar, h, acikliklar) == 1).astype(np.uint8)
+
+
+def test_maske_iskelet_dikdortgen_oda():
+    from deneyler.asama1_seg.a4.cizgi import maske_iskelet
+    from deneyler.asama1_seg.a4.olc import duvar_olc
+    h = 20.0
+    e = _etiket([_w("w1", (100, 100), (400, 100)), _w("w2", (400, 100), (400, 300)), _w("w3", (400, 300), (100, 300)),
+                 _w("w4", (100, 300), (100, 100))], boyut=(500, 400))
+    e["h"] = h
+    b = maske_iskelet(_maske(e["duvarlar"], h), h, AYAR_C)
+    assert sum(w.cizgi != "yok" for w in b.duvarlar) == 4
+    assert duvar_olc(b, dogru_iskelet(e), h, (400, 500), e)["duvar"]["f1"] == 1.0
+
+
+def test_maske_iskelet_kapi_ve_t():
+    from deneyler.asama1_seg.a4.cizgi import maske_iskelet
+    from deneyler.asama1_seg.a4.olc import duvar_olc
+    h = 20.0
+    ws = [_w("w1", (100, 100), (400, 100)), _w("w2", (400, 100), (400, 300)), _w("w3", (400, 300), (100, 300)),
+          _w("w4", (100, 300), (100, 100)), _w("w5", (250, 100), (250, 300))]
+    ac = [{"duvar": "w3", "tur": "kapi", "a": [300, 300], "b": [360, 300]}]
+    e = _etiket(ws, ac, boyut=(500, 400))
+    e["h"] = h
+    b = maske_iskelet(_maske(ws, h, acikliklar=ac), h, AYAR_C)
+    d = dogru_iskelet(e)
+    assert len(d.duvarlar) == 8
+    assert duvar_olc(b, d, h, (400, 500), e)["duvar"]["f1"] == 1.0
+
+
+def test_maske_iskelet_cift_duvar_orta_cizgi():
+    from deneyler.asama1_seg.a4.cizgi import maske_iskelet
+    h = 20.0
+    w = _w("w1", (100, 200), (400, 200), "cift", 16.0)
+    b = maske_iskelet(_maske([w], h), h, AYAR_C)
+    ws = [x for x in b.duvarlar if x.cizgi != "yok"]
+    assert len(ws) == 1
+    xs = sorted([ws[0].a[0], ws[0].b[0]])
+    assert abs(ws[0].a[1] - 200) <= 1.5 and abs(ws[0].b[1] - 200) <= 1.5
+    assert abs(xs[0] - 100) <= 0.5 * h and abs(xs[1] - 400) <= 0.5 * h
+
+
+def test_bos_tahmin():
+    from deneyler.asama1_seg.a4.cizgi import maske_iskelet
+    from deneyler.asama1_seg.a4.olc import duvar_olc
+    h = 20.0
+    e = _etiket(ODA, boyut=(400, 300))
+    d = dogru_iskelet(e)
+    for m in (np.zeros((300, 400), np.uint8), np.pad(np.ones((1, 1), np.uint8), ((150, 149), (200, 199)))):
+        b = maske_iskelet(m, h, AYAR_C)
+        r = duvar_olc(b, d, h, (300, 400), e)
+        assert r["duvar"]["f1"] == 0.0 and r["duvar_2h"]["f1"] == 0.0
+
+
+def test_duvar_2h_ikincil():
+    from deneyler.asama1_seg.a4.olc import duvar_olc
+    from mimarlik.faz3.iskelet import Duvar, Iskelet
+    e = _etiket(ODA + [_w("k", (300, 50), (315, 50))], boyut=(400, 300))   # 1,5 h'lik kısa doğru parça
+    d = dogru_iskelet(e)
+    b = Iskelet("", [Duvar(w.id, w.a, w.b) for w in d.duvarlar if w.boy_px >= 2 * H])
+    r = duvar_olc(b, d, H, (300, 400), e)
+    assert r["duvar"]["duyarlilik"] == pytest.approx(4 / 5, abs=1e-3)
+    assert r["duvar_2h"]["f1"] == 1.0
+
+
+def test_yp_nedeni_olcu_cizgisi():
+    from deneyler.asama1_seg.a4.olc import duvar_olc
+    from mimarlik.faz3.iskelet import Duvar, Iskelet
+    e = _etiket(ODA, boyut=(400, 300))
+    e["olcu_cizgileri"] = [{"a": [40, 30], "b": [260, 30], "tur": "cephe_olcu"}]
+    e["cerceve_cizgileri"] = []
+    d = dogru_iskelet(e)
+    b = Iskelet("", [Duvar(w.id, w.a, w.b) for w in d.duvarlar] +
+                [Duvar("y1", (60, 31), (200, 31)), Duvar("y2", (150, 120), (200, 160)), Duvar("y3", (395, 20), (395, 280))])
+    r = duvar_olc(b, d, H, (300, 400), e)
+    assert r["yp_nedeni"] == {"cephe_olcu": 1, "diger": 1, "kenar": 1}
+
+
+def test_ince_duvar_kovalari():
+    from deneyler.asama1_seg.a4.olc import duvar_olc
+    from mimarlik.faz3.iskelet import Duvar, Iskelet
+    w1, w2 = _w("a", (50, 50), (250, 50)), _w("b", (50, 150), (250, 150))
+    w1["kalem_px"], w2["kalem_px"] = 1.0, 5.0
+    e = _etiket([w1, w2], boyut=(400, 300))
+    d = dogru_iskelet(e)
+    b = Iskelet("", [Duvar("x", (50, 150), (250, 150))])
+    r = duvar_olc(b, d, H, (300, 400), e)
+    assert r["ince"]["<1.5"] == {"dogru": 1, "bulunan": 0, "duyarlilik": 0.0}
+    assert r["ince"][">=4"] == {"dogru": 1, "bulunan": 1, "duyarlilik": 1.0}
+    r = duvar_olc(b, d, H, (300, 400), e, olcek=0.5)                 # model girişinde yarı kalınlık
+    assert r["ince"]["2.5-4"]["dogru"] == 1 and r["ince"]["<1.5"]["dogru"] == 1

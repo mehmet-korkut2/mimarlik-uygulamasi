@@ -53,12 +53,13 @@ def _kirp(a, u, L, W, H):
     return (t0, t1) if t1 > t0 else None
 
 
-def dogru_iskelet(etiket: dict, en_kisa_h: float = 1.0) -> Iskelet:
-    h = float(etiket["h"])
-    W, H = etiket["boyut"]
-    ws = [w for w in etiket["duvarlar"] if w.get("cizgi", "tek") != "yok"]
+def bol(duvarlar_: list, acikliklar_: list, h: float, boyut, en_kisa_h: float = 1.0) -> tuple[list, list]:
+    """Ortak bölme kuralı (doğru ve bulunan taraf AYNI birim): duvar sözlükleri (id, a, b, cizgi, kalinlik_px,
+    kalem_px) + açıklıklar → (Duvar listesi, Aciklik listesi)."""
+    W, H = boyut
+    ws = [w for w in duvarlar_ if w.get("cizgi", "tek") != "yok"]
     aciklik = {}
-    for o in etiket.get("acikliklar", []):
+    for o in acikliklar_:
         aciklik.setdefault(o["duvar"], []).append(o)
     duvarlar, acikliklar = [], []
     for w in ws:
@@ -103,6 +104,12 @@ def dogru_iskelet(etiket: dict, en_kisa_h: float = 1.0) -> Iskelet:
             if yan:
                 acikliklar.append(Aciklik(f"{w['id']}_a{j}", f"{w['id']}_{yan[0]}", tuple(o["a"]), tuple(o["b"]),
                                           o.get("tur", "kapi")))
+    return duvarlar, acikliklar
+
+
+def dogru_iskelet(etiket: dict, en_kisa_h: float = 1.0) -> Iskelet:
+    h = float(etiket["h"])
+    duvarlar, acikliklar = bol(etiket["duvarlar"], etiket.get("acikliklar", []), h, etiket["boyut"], en_kisa_h)
     kolonlar = []
     for i, c in enumerate(etiket.get("kolonlar", [])):
         xs, ys = [q[0] for q in c["kose"]], [q[1] for q in c["kose"]]

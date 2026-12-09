@@ -1,0 +1,144 @@
+{
+ "yalin:dogrulama": {
+  "ayar": {
+   "iskelet": "zhang",
+   "dp_h": 0.3,
+   "dal_h": 1.0,
+   "bosluk_h": 0.5,
+   "en_kisa_h": 0.75
+  },
+  "ornek": 300,
+  "duvar": {
+   "f1_ort": 0.9719,
+   "kesinlik": 0.9928,
+   "duyarlilik": 0.9452,
+   "f1_toplam": 0.9684
+  },
+  "duvar_2h": {
+   "f1_ort": 0.9911,
+   "kesinlik": 0.9971,
+   "duyarlilik": 0.9836,
+   "f1_toplam": 0.9903
+  },
+  "ince": {
+   "<1.5": {
+    "dogru": 0,
+    "duyarlilik": null
+   },
+   "1.5-2.5": {
+    "dogru": 109,
+    "duyarlilik": 0.9817
+   },
+   "2.5-4": {
+    "dogru": 1587,
+    "duyarlilik": 0.9452
+   },
+   ">=4": {
+    "dogru": 5752,
+    "duyarlilik": 0.9445
+   },
+   "soluk": {
+    "dogru": 0,
+    "duyarlilik": null
+   }
+  },
+  "yp_nedeni": {
+   "diger": 51
+  },
+  "sure_s": 69.3,
+  "en_kotu": [
+   [
+    0.786,
+    "p001320_g0"
+   ],
+   [
+    0.83,
+    "p001669_g0"
+   ],
+   [
+    0.851,
+    "p000854_g0"
+   ],
+   [
+    0.852,
+    "p002189_g0"
+   ],
+   [
+    0.857,
+    "p002630_g0"
+   ]
+  ]
+ },
+ "temiz:dogrulama": {
+  "ayar": {
+   "iskelet": "zhang",
+   "dp_h": 0.3,
+   "dal_h": 1.0,
+   "bosluk_h": 0.5,
+   "en_kisa_h": 0.75
+  },
+  "ornek": 300,
+  "duvar": {
+   "f1_ort": 0.9719,
+   "kesinlik": 0.9928,
+   "duyarlilik": 0.9452,
+   "f1_toplam": 0.9684
+  },
+  "duvar_2h": {
+   "f1_ort": 0.9911,
+   "kesinlik": 0.9971,
+   "duyarlilik": 0.9836,
+   "f1_toplam": 0.9903
+  },
+  "ince": {
+   "<1.5": {
+    "dogru": 0,
+    "duyarlilik": null
+   },
+   "1.5-2.5": {
+    "dogru": 109,
+    "duyarlilik": 0.9817
+   },
+   "2.5-4": {
+    "dogru": 1587,
+    "duyarlilik": 0.9452
+   },
+   ">=4": {
+    "dogru": 5752,
+    "duyarlilik": 0.9445
+   },
+   "soluk": {
+    "dogru": 0,
+    "duyarlilik": null
+   }
+  },
+  "yp_nedeni": {
+   "diger": 43,
+   "duvar_olcu": 7,
+   "cephe_olcu": 1
+  },
+  "sure_s": 73.8,
+  "en_kotu": [
+   [
+    0.786,
+    "p001320_g0"
+   ],
+   [
+    0.83,
+    "p001669_g0"
+   ],
+   [
+    0.851,
+    "p000854_g0"
+   ],
+   [
+    0.852,
+    "p002189_g0"
+   ],
+   [
+    0.857,
+    "p002630_g0"
+   ]
+  ]
+ }
+}
