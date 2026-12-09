@@ -102,8 +102,13 @@ def parcalar(isk_px: np.ndarray, h: float, ayar: dict, maske: np.ndarray | None 
     eps = ayar.get("dp_h", 0.3) * h
     dt = cv2.distanceTransform((maske > 0).astype(np.uint8), cv2.DIST_L2, 5) if maske is not None else None
     out = []
+    YY, XX = np.nonzero(et)
+    LL = et[YY, XX]
+    sira = np.argsort(LL, kind="stable")
+    YY, XX, LL = YY[sira], XX[sira], LL[sira]
+    sinir = np.searchsorted(LL, np.arange(1, n + 1))
     for i in range(1, n):
-        ys, xs = np.nonzero(et == i)
+        ys, xs = YY[sinir[i - 1]:sinir[i]], XX[sinir[i - 1]:sinir[i]]
         px = set(zip(ys.tolist(), xs.tolist()))
         kd = {p: sum((p[0] + dy, p[1] + dx) in px for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx) for p in px}
         uclar = [p for p, c in kd.items() if c <= 1]

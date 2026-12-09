@@ -135,10 +135,10 @@ def _olc_bir(arg):
     return r
 
 
-def degerlendir(model_ad, seviyeler, kume, ayar, surec=8, havuz=None) -> dict:
+def degerlendir(model_ad, seviyeler, kume, ayar, surec=8, havuz=None, n=None) -> dict:
     out = {}
     for s in seviyeler:
-        ids = veri_seti.kimlikler(KOK / f"seviye_{s}", kume)
+        ids = veri_seti.kimlikler(KOK / f"seviye_{s}", kume)[:n]
         isler = [(model_ad, s, k, ayar) for k in ids]
         rs = list(havuz.map(_olc_bir, isler, chunksize=4)) if havuz else [_olc_bir(a) for a in isler]
         out[s] = {**ozet(rs), "en_kotu": sorted(((r["duvar"]["f1"], r["id"]) for r in rs))[:5]}
@@ -149,7 +149,7 @@ def _skor(r):
     return float(np.mean([v["duvar"]["f1_ort"] for v in r.values()]))
 
 
-def ayar_ara(model_ad, seviyeler=("yalin", "temiz"), surec=8) -> tuple[dict, list]:
+def ayar_ara(model_ad, seviyeler=("yalin", "temiz"), surec=8, n=100) -> tuple[dict, list]:
     """Sıralı ızgara: her grupta diğerleri sabit, bütün birleşimler; en iyi F1 (dogrulama) seçilir."""
     import itertools
     ayar, gunluk = dict(TEMEL), []
@@ -166,7 +166,7 @@ def ayar_ara(model_ad, seviyeler=("yalin", "temiz"), surec=8) -> tuple[dict, lis
                     continue
                 gorulen.add(anahtar)
                 t0 = time.time()
-                r = degerlendir(model_ad, seviyeler, "dogrulama", a, havuz=ex)
+                r = degerlendir(model_ad, seviyeler, "dogrulama", a, havuz=ex, n=n)
                 sk = _skor(r)
                 gunluk.append({"grup": grup, **{k: a[k] for k in izgara}, "f1": round(sk, 4),
                                **{f"f1_{s}": v["duvar"]["f1_ort"] for s, v in r.items()},
@@ -202,14 +202,14 @@ if __name__ == "__main__":
     elif g.komut == "tahmin":
         tahmin_doldur(g.model, g.seviye, g.kume)
     elif g.komut == "ayar":
-        ayar, gunluk = ayar_ara(g.model, tuple(g.seviye), g.surec)
-        ayar_yaz(ayar, AYARLAR, {"model": g.model, "kume": "dogrulama", "seviyeler": g.seviye})
+        ayar, gunluk = ayar_ara(g.model, tuple(g.seviye), g.surec, g.n or 100)
+        ayar_yaz(ayar, AYARLAR, {"model": g.model, "kume": "dogrulama", "plan": g.n or 100, "seviyeler": g.seviye})
         _kaydet("ayar_gunlugu", g.model, gunluk)
         print("seçilen", ayar)
     elif g.komut == "olc":
         ayar = ayar_oku()
         with ProcessPoolExecutor(g.surec) as ex:
-            r = degerlendir(g.model, g.seviye, g.kume, ayar, havuz=ex)
+            r = degerlendir(g.model, g.seviye, g.kume, ayar, havuz=ex, n=g.n)
         for s, v in r.items():
             _kaydet(f"olc_{g.model}", f"{s}:{g.kume}", {"ayar": ayar, **v})
             print(s, json.dumps(v, ensure_ascii=False), flush=True)
