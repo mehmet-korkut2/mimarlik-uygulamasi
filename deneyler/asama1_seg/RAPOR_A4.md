@@ -206,3 +206,21 @@ takvimle yeniden eğitilir (~130 dk, fp32).
 - **Alternatif:** yeniden eğitmeden Aşama 3'e geçmek (el, kâğıt, foto ve gerçekçi seviyeler, geliştirme seti). Gerçek
   krokiler `gercekci`ye daha yakın olduğu için asıl soru oradaki F1. Temizdeki düşüklük gerçek kullanımı ne kadar
   etkiliyor, Aşama 3 gösterir.
+
+## Ürüne geçerken yapılacaklar
+
+> Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
+
+- **Bölme işlevi farkı (`grafik` ↔ `dogru.bol`).** A4'te bulunan çizgiler ürünün
+  `mimarlik/faz3/asama1/iskelet_bul.grafik` işleviyle değil, doğru taraftaki `deneyler/asama1_seg/a4/dogru.bol` ile
+  bölündü. `grafik`, T/artı birleşimlerde bölerken 1,5 h'den (`KESISIM_PAYI = 1.5`) kısa sarkan uçları taşma sayıp
+  siliyor; `dogru.bol` bunları tutuyor (yalnız 1 h'den kısa parçaları atıyor; bulunan tarafta eşik `en_kisa_h`
+  ayarı). Kâhin maskede duvar F1: `grafik` 0,886, `dogru.bol` 0,972. A4'ün bütün sayıları `dogru.bol` ile; ürüne
+  alınırken:
+  1. Ya ürünün Aşama 1 çıktısı `dogru.bol` mantığıyla bölünür (kısa sarkan uçlar kalır), ya da `grafik` kullanılacaksa
+     A4 sayıları onunla yeniden ölçülür (aynı fark ölçülmeden ürüne taşınmamalı).
+  2. Kısa sarkan uçların gerçekte duvar mı (girinti, kısa duvar başı) yoksa çizim taşması mı olduğu gerçek krokide
+     farklı olabilir: `grafik`in 1,5 h kuralı taşmayı silmek için konmuştu. Hangisinin doğru olduğu ürün ölçütüyle
+     ("kaç düzeltmede doğru plan") seçilmeli; sentetik F1 tek başına karar vermemeli.
+  3. Serbest ucun maske yarıçapı kadar uzatılması (`a4/cizgi.parcalar`) da ürün tarafına taşınmalı; iskelet uçta
+     yarıçap kadar kısalır.
