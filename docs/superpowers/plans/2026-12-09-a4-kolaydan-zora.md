@@ -94,7 +94,9 @@ bağlam: `deneyler/asama1_seg/RAPOR_A3.md`, `RAPOR_A3b.md`, `VERI_SETI.md`.
 - Produces: `SEVIYELER: dict[str, dict]` (anahtarlar `icerik`, `el`, `kagit`, `foto`, bool); `uret(plan_tohumu,
   gorunum_tohumu=0, negatif=None, seviye="gercekci") -> dict` (etikete `seviye`, `kagit_koseleri` [4 × (x, y)]
   eklenir); `seviye_veri_uret(seviye: str, plan_sayisi_kume: int = 300, uzun_kenar: int = 2048, surec: int = 10) ->
-  Path` (`dataset/seviye_<seviye>/`, yalnız `dogrulama` ve `test` kümesi planları, hepsinde aynı plan tohumları).
+  Path` (`dataset/seviye_<seviye>/`, yalnız `dogrulama` ve `test` kümesi planları, hepsinde aynı plan tohumları). Etikete
+  ayrıca `duvarlar_kagit` (duvarların kâğıt koordinatı; seviyeler arası karşılaştırma); fotoğrafsız seviyelerde
+  `kagit_koseleri` = görüntü köşeleri.
 
 Seviyeler (kararlar):
 
