@@ -230,6 +230,18 @@ def test_yp_nedeni_olcu_cizgisi():
     assert r["yp_nedeni"] == {"cephe_olcu": 1, "diger": 1, "kenar": 1}
 
 
+def test_yp_nedeni_yazi():
+    """Orta noktası bir yazı ya da sayı kutusunda (0,5 h genişletilmiş) olan sahte duvar `yazi`."""
+    from deneyler.asama1_seg.a4.olc import yp_nedeni
+    from mimarlik.faz3.iskelet import Duvar
+    e = _etiket(ODA, boyut=(400, 300))
+    e["yazilar"] = [{"metin": "SALON", "kutu": [100, 100, 160, 120]}]
+    e["sayilar"] = [{"metin": "250", "kutu": [100, 150, 130, 165]}]
+    assert yp_nedeni(Duvar("a", (105, 110), (150, 110)), e, H) == "yazi"
+    assert yp_nedeni(Duvar("b", (100, 160), (120, 168)), e, H) == "yazi"
+    assert yp_nedeni(Duvar("c", (180, 110), (220, 110)), e, H) == "diger"
+
+
 def test_ince_duvar_kovalari():
     from deneyler.asama1_seg.a4.olc import duvar_olc
     from mimarlik.faz3.iskelet import Duvar, Iskelet
@@ -294,3 +306,19 @@ def test_ayar_json_yuvarlak(tmp_path):
     f = tmp_path / "a.json"
     ayar_yaz(a, f, {"not": "x"})
     assert ayar_oku(f) == a
+
+
+def test_karisik_planlar_egitim_ve_dengeli():
+    """v5 ek verisi: yalnız eğitim kümesi planları, seviye başına eşit, her plan bir kez."""
+    from deneyler.asama1_seg.seviye_veri import karisik_planlar
+    from deneyler.asama1_seg.veri_seti import kume
+    sv = ("yalin", "temiz", "el", "kagit")
+    ps = karisik_planlar(25, sv)
+    assert len(ps) == 100 and len({p for p, _ in ps}) == 100
+    assert all(kume(p) == "egitim" for p, _ in ps)
+    assert {s: sum(1 for _, x in ps if x == s) for s in sv} == {s: 25 for s in sv}
+
+
+def test_karisik_kimlik_cakismaz():
+    from deneyler.asama1_seg.seviye_veri import karisik_kimlik
+    assert karisik_kimlik(12, "temiz") == "p000012_g0_temiz"

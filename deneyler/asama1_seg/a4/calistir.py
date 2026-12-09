@@ -194,13 +194,18 @@ if __name__ == "__main__":
     a.add_argument("--kume", default="dogrulama")
     a.add_argument("--n", type=int)
     a.add_argument("--surec", type=int, default=8)
+    a.add_argument("--secili", action="store_true", help="tahmin: yalnız ayarlar.json'daki ön işlem ve ölçekler")
     g = a.parse_args()
     if g.komut == "kahin":
         r = kahin(g.seviye, g.kume, surec=g.surec, n=g.n)
         for s, v in r.items():
             _kaydet("kahin", f"{s}:{g.kume}", {"ayar": VARSAYILAN_CIZGI, **v})
     elif g.komut == "tahmin":
-        tahmin_doldur(g.model, g.seviye, g.kume)
+        if g.secili:
+            sa = ayar_oku()
+            tahmin_doldur(g.model, g.seviye, g.kume, (sa["on_isleme"],), tuple(sa["uzunlar"]))
+        else:
+            tahmin_doldur(g.model, g.seviye, g.kume)
     elif g.komut == "ayar":
         ayar, gunluk = ayar_ara(g.model, tuple(g.seviye), g.surec, g.n or 100)
         ayar_yaz(ayar, AYARLAR, {"model": g.model, "kume": "dogrulama", "plan": g.n or 100, "seviyeler": g.seviye})

@@ -5,7 +5,8 @@
 - `ince`: doğru duvarların model girişindeki kalem kalınlığına göre (kalem_px · olcek) duyarlılık kovaları; `soluk`
   kalemli örnekte bütün duvarlar ayrıca `soluk` kovasına.
 - `yp_nedeni`: eşleşmeyen bulunan duvarın iki ucu bir negatif çizgiye (ölçü, uzatma, çerçeve, arsa) ≤ 1,5 h ve açı
-  ≤ 10° ise o tür; değilse kâğıt / görüntü kenarına ≤ 1 h ise `kenar`; değilse `diger`.
+  ≤ 10° ise o tür; değilse orta noktası bir yazı / sayı kutusunda (0,5 h genişletilmiş) ise `yazi`; değilse kâğıt /
+  görüntü kenarına ≤ 1 h ise `kenar`; değilse `diger`.
 """
 
 import math
@@ -16,6 +17,7 @@ from mimarlik.faz3.iskelet import Iskelet
 KOVALAR = (("<1.5", 0.0, 1.5), ("1.5-2.5", 1.5, 2.5), ("2.5-4", 2.5, 4.0), (">=4", 4.0, math.inf))
 YP_ESIK_H = 1.5
 KENAR_ESIK_H = 1.0
+YAZI_PAY_H = 0.5
 ACI_ESIK = 10.0
 IKINCIL_H = 2.0
 
@@ -51,6 +53,12 @@ def yp_nedeni(w, etiket: dict, h: float) -> str:
         if _af(_aci(w.a, w.b), _aci(c["a"], c["b"])) <= ACI_ESIK and \
                 max(_nokta_parca(r, c["a"], c["b"]) for r in (w.a, w.b)) <= YP_ESIK_H * h:
             return c["tur"]
+    m = ((w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2)
+    p = YAZI_PAY_H * h
+    for y in etiket.get("yazilar", []) + etiket.get("sayilar", []):
+        x0, y0, x1, y1 = y["kutu"]
+        if x0 - p <= m[0] <= x1 + p and y0 - p <= m[1] <= y1 + p:
+            return "yazi"
     W, H = etiket["boyut"]
     kenarlar = [((0, 0), (W, 0)), ((W, 0), (W, H)), ((W, H), (0, H)), ((0, H), (0, 0))]
     k = etiket.get("kagit_koseleri")
