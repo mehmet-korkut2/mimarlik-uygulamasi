@@ -74,3 +74,72 @@ def test_dogru_iskelet_kendisiyle_f1_bir():
         d = dogru_iskelet(o["etiket"])
         assert d.duvarlar
         assert asama1_olc(d, d, o["etiket"]["h"], o["maske"].shape)["duvar"]["f1"] == 1.0
+
+
+# ---- Görev 3: morfoloji ve iskelet ----
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
+from deneyler.asama1_seg.a4 import morfoloji as mf  # noqa: E402
+
+AYAR0 = {"acma_h": 0.0, "kapama_h": 0.0, "en_kucuk_alan_h2": 0.0, "delik_h2": 0.0}
+
+
+def _say(m):
+    return cv2.connectedComponents(m.astype(np.uint8), connectivity=8)[0] - 1
+
+
+def test_kapama_kirik_duvari_birlestirir():
+    h = 20.0
+    p = np.zeros((100, 300), np.float32)
+    p[45:51, 20:140] = 0.9
+    p[45:51, 146:280] = 0.9                                         # 0,3 h boşluk
+    assert _say(mf.maske_temizle(p, h, AYAR0)) == 2
+    assert _say(mf.maske_temizle(p, h, {**AYAR0, "kapama_h": 0.5})) == 1
+
+
+def test_kucuk_bilesen_silinir():
+    h = 20.0
+    p = np.zeros((100, 300), np.float32)
+    p[45:51, 20:280] = 0.9
+    p[10:13, 100:103] = 0.9                                         # 9 px ≈ 0,02 h²
+    m = mf.maske_temizle(p, h, {**AYAR0, "en_kucuk_alan_h2": 0.2})
+    assert _say(m) == 1 and m[47, 150] == 1 and m[11, 101] == 0
+
+
+def test_esik_yarim():
+    p = np.full((10, 10), 0.49, np.float32)
+    p[5, 5] = 0.51
+    m = mf.maske_temizle(p, 10.0, AYAR0)
+    assert m.sum() == 1 and m.dtype == np.uint8
+
+
+def test_iskelet_tek_piksel_ve_baglanti():
+    h = 20.0
+    m = np.zeros((200, 200), np.uint8)
+    m[40:50, 40:160] = 1
+    m[40:160, 40:50] = 1                                            # L
+    for yontem in ("zhang", "lee"):
+        s = mf.iskelet(m, yontem)
+        assert _say(s) == 1
+        assert s.dtype == np.uint8 and set(np.unique(s)) <= {0, 1}
+        # 1 px kalınlık: hiçbir 2×2 blok tamamen dolu değil
+        assert not (s[:-1, :-1] & s[1:, :-1] & s[:-1, 1:] & s[1:, 1:]).any()
+        ys, xs = np.nonzero(s)
+        assert xs.max() >= 160 - 0.5 * h - 1 and ys.max() >= 160 - 0.5 * h - 1
+
+
+def test_on_morfoloji_aydinlik():
+    h = 20.0
+    yy, xx = np.mgrid[0:300, 0:400]
+    kagit = (150 + 90 * xx / 400 + 0 * yy).astype(np.float32)       # eğimli aydınlatma
+    img = kagit.copy()
+    img[100:104, 50:350] = 30                                       # çizgi
+    bgr = np.repeat(img[..., None], 3, 2).clip(0, 255).astype(np.uint8)
+    out = mf.on_morfoloji(bgr, h, {"on_isleme": "aydinlik"})
+    assert out.shape == bgr.shape and out.dtype == np.uint8
+    alan = np.ones((300, 400), bool)
+    alan[90:115, :] = False
+    assert bgr[..., 0][alan].std() >= 3 * out[..., 0][alan].std()
+    assert out[102, 200, 0] < 100                                   # çizgi koyu kalır
+    assert (mf.on_morfoloji(bgr, h, {"on_isleme": "yok"}) == bgr).all()
