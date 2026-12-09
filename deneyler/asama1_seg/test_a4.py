@@ -243,3 +243,54 @@ def test_ince_duvar_kovalari():
     assert r["ince"][">=4"] == {"dogru": 1, "bulunan": 1, "duyarlilik": 1.0}
     r = duvar_olc(b, d, H, (300, 400), e, olcek=0.5)                 # model girişinde yarı kalınlık
     assert r["ince"]["2.5-4"]["dogru"] == 1 and r["ince"]["<1.5"]["dogru"] == 1
+
+
+# ---- Görev 5: çok ölçekli tahmin, ayar dosyası ----
+def _kucuk_model():
+    import torch
+    from deneyler.asama1_seg.model import HafifUNet
+    torch.manual_seed(0)
+    return HafifUNet(4).eval()
+
+
+def _goruntu(H=160, W=200):
+    rng = np.random.default_rng(0)
+    g = np.full((H, W, 3), 240, np.uint8)
+    for _ in range(12):
+        x0, y0 = rng.integers(0, W), rng.integers(0, H)
+        cv2.line(g, (int(x0), int(y0)), (int(rng.integers(0, W)), int(rng.integers(0, H))), (20, 20, 20), 3)
+    return g
+
+
+def test_olasilik_tek_olcek_ayni():
+    from deneyler.asama1_seg.a4.cok_olcek import olasilik
+    from deneyler.asama1_seg.egit import tahmin
+    m, g = _kucuk_model(), _goruntu()
+    p = olasilik(m, g, (200,), cihaz="cpu")
+    assert p.shape == (160, 200) and p.dtype == np.float32
+    assert np.abs(p - tahmin(m, g, "cpu")).max() < 1e-5
+
+
+def test_karolu_ayni():
+    from deneyler.asama1_seg.a4.cok_olcek import olasilik
+    m, g = _kucuk_model(), _goruntu()
+    a = olasilik(m, g, (200,), cihaz="cpu")
+    b = olasilik(m, g, (200,), karo=64, cihaz="cpu")
+    assert np.abs(a - b).max() < 1e-3
+
+
+def test_cok_olcek_birlestir():
+    from deneyler.asama1_seg.a4.cok_olcek import olasilik
+    m, g = _kucuk_model(), _goruntu()
+    p1, p2 = olasilik(m, g, (100,), cihaz="cpu"), olasilik(m, g, (200,), cihaz="cpu")
+    assert np.allclose(olasilik(m, g, (100, 200), "ort", cihaz="cpu"), (p1 + p2) / 2, atol=1e-6)
+    assert np.allclose(olasilik(m, g, (100, 200), "max", cihaz="cpu"), np.maximum(p1, p2), atol=1e-6)
+
+
+def test_ayar_json_yuvarlak(tmp_path):
+    from deneyler.asama1_seg.a4.calistir import ayar_oku, ayar_yaz
+    a = {"on_isleme": "aydinlik", "uzunlar": [1024, 1536], "birlestir": "ort", "acma_h": 0.1, "kapama_h": 0.3,
+         "en_kucuk_alan_h2": 0.5, "iskelet": "zhang", "dp_h": 0.2, "dal_h": 1.0, "bosluk_h": 0.5, "en_kisa_h": 0.75}
+    f = tmp_path / "a.json"
+    ayar_yaz(a, f, {"not": "x"})
+    assert ayar_oku(f) == a
