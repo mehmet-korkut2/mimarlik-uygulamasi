@@ -1,0 +1,25 @@
+{
+ "ayar": {
+  "on_isleme": "yok",
+  "uzunlar": [
+   1024,
+   1536
+  ],
+  "birlestir": "max",
+  "acma_h": 0.1,
+  "kapama_h": 0.6,
+  "en_kucuk_alan_h2": 0.5,
+  "iskelet": "zhang",
+  "dp_h": 0.2,
+  "dal_h": 0.5,
+  "bosluk_h": 1.5,
+  "en_kisa_h": 1.0
+ },
+ "model": "unet24_v4",
+ "kume": "dogrulama",
+ "plan": 100,
+ "seviyeler": [
+  "yalin",
+  "temiz"
+ ]
+}
