@@ -89,7 +89,7 @@ abartılı olabilir, ama ilk turdan itibaren ResNet18 önde.
 
 ### Geliştirme seti, yan yana (gözle; doğru cevap yok)
 
-Görseller `gorseller/a3/karsilastirma/<kroki>_{1024,1536}.jpg` (sol fotoğraf, orta unet24, sağ resnet18; kırmızı ≥ 0,5,
+Görseller `gorseller/a3/karsilastirma/unet24_resnet18/<kroki>_{1024,1536}.jpg` (sol fotoğraf, orta unet24, sağ resnet18; kırmızı ≥ 0,5,
 sarı 0,3–0,5).
 
 | Kroki | resnet18, unet24'e göre |

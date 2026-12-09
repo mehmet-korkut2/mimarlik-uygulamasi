@@ -22,5 +22,31 @@
   "kume": "test",
   "checkpoint_tur": 13,
   "sure_s": 115.1
+ },
+ "sentetik_v3_10k:test": {
+  "ornek": 944,
+  "iou": 0.777679926484464,
+  "dice": 0.874938075070018,
+  "kesinlik": 0.8580256930270926,
+  "duyarlilik": 0.8925305763373821,
+  "iou_goruntu_ort": 0.7366351333201663,
+  "model": "unet24",
+  "veri": "sentetik_v3_10k",
+  "kume": "test",
+  "checkpoint_tur": 13,
+  "sure_s": 112.9
+ },
+ "sentetik_v4_10k:test": {
+  "ornek": 944,
+  "iou": 0.6209655032174517,
+  "dice": 0.766167450183114,
+  "kesinlik": 0.6816058337180796,
+  "duyarlilik": 0.8746826257733982,
+  "iou_goruntu_ort": 0.6086946881535932,
+  "model": "unet24",
+  "veri": "sentetik_v4_10k",
+  "kume": "test",
+  "checkpoint_tur": 13,
+  "sure_s": 113.8
  }
 }

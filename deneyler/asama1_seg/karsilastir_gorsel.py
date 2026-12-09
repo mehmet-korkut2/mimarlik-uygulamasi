@@ -1,7 +1,7 @@
 """A3: iki modelin geliştirme seti tahminlerini yan yana (yalnız i01, i02, i06–i09; izin listesi `gelistirme_tahmin`).
 
 Önce her model için `gelistirme_tahmin <model>` çalışmış olmalı (olasılık PNG'leri). Çıktı:
-`gorseller/a3/karsilastirma/<kroki>_<uzun kenar>.jpg`: fotoğraf | model 1 | model 2.
+`gorseller/a3/karsilastirma/<model1>_<model2>/<kroki>_<uzun kenar>.jpg`: fotoğraf | model 1 | model 2.
 
     PYTHONIOENCODING=utf-8 .venv-deney/Scripts/python -m deneyler.asama1_seg.karsilastir_gorsel unet24 resnet18
 """
@@ -21,7 +21,7 @@ def _baslik(img, yazi):
 
 
 def main(m1, m2, uzunlar=(1024, 1536)):
-    d = KLASOR / "karsilastirma"
+    d = KLASOR / "karsilastirma" / f"{m1}_{m2}"
     d.mkdir(parents=True, exist_ok=True)
     for f in gelistirme_dosyalari():
         g0 = cv2.imdecode(np.fromfile(str(f), np.uint8), cv2.IMREAD_COLOR)

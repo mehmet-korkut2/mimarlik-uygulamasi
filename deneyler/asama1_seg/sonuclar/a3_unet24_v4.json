@@ -1,0 +1,28 @@
+{
+ "sentetik_v3_10k:test": {
+  "ornek": 944,
+  "iou": 0.7689068312894731,
+  "dice": 0.8693582021264128,
+  "kesinlik": 0.8594231639498022,
+  "duyarlilik": 0.8795256272677756,
+  "iou_goruntu_ort": 0.7285371973759962,
+  "model": "unet24_v4",
+  "veri": "sentetik_v3_10k",
+  "kume": "test",
+  "checkpoint_tur": 15,
+  "sure_s": 111.9
+ },
+ "sentetik_v4_10k:test": {
+  "ornek": 944,
+  "iou": 0.7345282079339022,
+  "dice": 0.846948702908489,
+  "kesinlik": 0.8183979879030078,
+  "duyarlilik": 0.8775634709411684,
+  "iou_goruntu_ort": 0.6967570910635706,
+  "model": "unet24_v4",
+  "veri": "sentetik_v4_10k",
+  "kume": "test",
+  "checkpoint_tur": 15,
+  "sure_s": 112.2
+ }
+}

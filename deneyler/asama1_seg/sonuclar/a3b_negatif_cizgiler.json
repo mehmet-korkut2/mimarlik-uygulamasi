@@ -1,0 +1,69 @@
+{
+ "veri": "dataset\\sentetik_v4_10k",
+ "kume": "test",
+ "ornek": 944,
+ "sonuc": {
+  "unet24": {
+   "arsa": {
+    "yanlis_pozitif": 0.5712,
+    "nokta": 60262,
+    "ornek": 77
+   },
+   "cephe_olcu": {
+    "yanlis_pozitif": 0.2737,
+    "nokta": 299233,
+    "ornek": 544
+   },
+   "duvar_olcu": {
+    "yanlis_pozitif": 0.1211,
+    "nokta": 275882,
+    "ornek": 899
+   },
+   "kagit_cercevesi": {
+    "yanlis_pozitif": 0.6495,
+    "nokta": 187052,
+    "ornek": 194
+   },
+   "uzatma": {
+    "yanlis_pozitif": 0.4177,
+    "nokta": 32695,
+    "ornek": 331
+   },
+   "hepsi": {
+    "yanlis_pozitif": 0.3332,
+    "nokta": 855124
+   }
+  },
+  "unet24_v4": {
+   "arsa": {
+    "yanlis_pozitif": 0.2307,
+    "nokta": 60262,
+    "ornek": 77
+   },
+   "cephe_olcu": {
+    "yanlis_pozitif": 0.0439,
+    "nokta": 299233,
+    "ornek": 544
+   },
+   "duvar_olcu": {
+    "yanlis_pozitif": 0.0593,
+    "nokta": 275882,
+    "ornek": 899
+   },
+   "kagit_cercevesi": {
+    "yanlis_pozitif": 0.1057,
+    "nokta": 187052,
+    "ornek": 194
+   },
+   "uzatma": {
+    "yanlis_pozitif": 0.0704,
+    "nokta": 32695,
+    "ornek": 331
+   },
+   "hepsi": {
+    "yanlis_pozitif": 0.0766,
+    "nokta": 855124
+   }
+  }
+ }
+}
