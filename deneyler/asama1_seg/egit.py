@@ -190,11 +190,11 @@ def olc_kume(ad, veri, kume):
     ids = veri_seti.kimlikler(Path(veri), kume)
     t0 = time.time()
     s = olc(m, Path(veri), ids)
-    s.update({"model": ad, "kume": kume, "checkpoint_tur": kayit["tur"], "sure_s": round(time.time() - t0, 1)})
+    s.update({"model": ad, "veri": Path(veri).name, "kume": kume, "checkpoint_tur": kayit["tur"], "sure_s": round(time.time() - t0, 1)})
     SONUCLAR.mkdir(exist_ok=True)
     f = SONUCLAR / f"a3_{ad}.json"
     tum = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    tum[kume] = s
+    tum[f"{Path(veri).name}:{kume}"] = s                 # model × veri × küme (eski kayıtlar: yalnız küme adı)
     f.write_text(json.dumps(tum, ensure_ascii=False, indent=1), encoding="utf-8")
     print(s)
     return s

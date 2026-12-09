@@ -235,3 +235,15 @@ def test_istatistik_negatif_paylari(tmp_path):
     for k in ("cephe_olcu", "cephe_ayni_kalem", "olcu_yakin", "uzatma", "kagit_cercevesi", "arsa", "sayfa_kenari",
               "kirpik", "dokulu_zemin"):
         assert k in s["negatif"] and 0 <= s["negatif"][k] <= 1
+
+
+def test_olcekle_negatif_cizgileri():
+    """Ölçekleme ölçü / çerçeve çizgilerini de taşır (yeni etiketler `cizgiler_olcekli`)."""
+    o = uret(6, 0, negatif=HEPSI)
+    k = veri_seti.olcekle(o, 512)
+    f = 512 / max(o["goruntu"].shape[:2])
+    for ad in ("olcu_cizgileri", "cerceve_cizgileri"):
+        assert o["etiket"][ad]
+        for c0, c1 in zip(o["etiket"][ad], k["etiket"][ad]):
+            assert np.allclose(c1["a"], np.array(c0["a"]) * f) and np.allclose(c1["b"], np.array(c0["b"]) * f)
+    assert k["etiket"]["cizgiler_olcekli"] is True

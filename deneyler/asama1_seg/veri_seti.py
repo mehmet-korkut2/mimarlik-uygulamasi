@@ -70,6 +70,9 @@ def olcekle(ornek: dict, uzun_kenar: int | None) -> dict:
         k["kose"] = [S(q) for q in k["kose"]]
     for y in e["sayilar"] + e["yazilar"]:
         y["kutu"] = [v * f for v in y["kutu"]]
+    for c in e.get("olcu_cizgileri", []) + e.get("cerceve_cizgileri", []):
+        c["a"], c["b"] = S(c["a"]), S(c["b"])
+    e["cizgiler_olcekli"] = True                          # sentetik_v4_10k bundan önce üretildi: çizgiler asıl boyutta
     e["boyut_asil"], e["boyut"], e["h"] = e["boyut"], [g2.shape[1], g2.shape[0]], e["h"] * f
     m = maske_ciz(g2.shape[:2], e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
     return {"goruntu": g2, "maske": m, "etiket": e}
