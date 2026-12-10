@@ -1,0 +1,182 @@
+{
+ "yalin:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "olcu_iou": 0.0,
+  "olcu_f1": 0.0,
+  "olcu_kesinlik": 0.0,
+  "olcu_duyarlilik": 0.0,
+  "olcu_piksel": 0,
+  "duvar_piksel_olcu_orani": 0.008,
+  "duvar_parca_olcu_orani": 0.0001,
+  "duvar_parca_olcu": [
+   1,
+   7336
+  ]
+ },
+ "temiz:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "olcu_iou": 0.6308,
+  "olcu_f1": 0.7736,
+  "olcu_kesinlik": 0.7787,
+  "olcu_duyarlilik": 0.7686,
+  "olcu_piksel": 21491657,
+  "duvar_piksel_olcu_orani": 0.0383,
+  "duvar_parca_olcu_orani": 0.012,
+  "duvar_parca_olcu": [
+   88,
+   7336
+  ]
+ },
+ "el:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "olcu_iou": 0.6099,
+  "olcu_f1": 0.7577,
+  "olcu_kesinlik": 0.7442,
+  "olcu_duyarlilik": 0.7716,
+  "olcu_piksel": 21491657,
+  "duvar_piksel_olcu_orani": 0.034,
+  "duvar_parca_olcu_orani": 0.0044,
+  "duvar_parca_olcu": [
+   32,
+   7336
+  ]
+ },
+ "kagit:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "olcu_iou": 0.57,
+  "olcu_f1": 0.7261,
+  "olcu_kesinlik": 0.6894,
+  "olcu_duyarlilik": 0.7669,
+  "olcu_piksel": 21491657,
+  "duvar_piksel_olcu_orani": 0.0373,
+  "duvar_parca_olcu_orani": 0.0108,
+  "duvar_parca_olcu": [
+   79,
+   7336
+  ]
+ },
+ "foto:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "olcu_iou": 0.5701,
+  "olcu_f1": 0.7262,
+  "olcu_kesinlik": 0.73,
+  "olcu_duyarlilik": 0.7225,
+  "olcu_piksel": 17024989,
+  "duvar_piksel_olcu_orani": 0.0298,
+  "duvar_parca_olcu_orani": 0.0124,
+  "duvar_parca_olcu": [
+   90,
+   7249
+  ]
+ },
+ "gercekci:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "olcu_iou": 0.5424,
+  "olcu_f1": 0.7033,
+  "olcu_kesinlik": 0.7015,
+  "olcu_duyarlilik": 0.7051,
+  "olcu_piksel": 16922896,
+  "duvar_piksel_olcu_orani": 0.0257,
+  "duvar_parca_olcu_orani": 0.0069,
+  "duvar_parca_olcu": [
+   50,
+   7254
+  ]
+ }
+}

@@ -1,0 +1,394 @@
+{
+ "unet24_v4": {
+  "temel_ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "sonuc": {
+   "temel": {
+    "gercekci": {
+     "f1": 0.7396,
+     "olcu_yp": 1318,
+     "yp": 3604,
+     "eslesen": 6321,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7216,
+     "olcu_yp": 1539,
+     "yp": 3813,
+     "eslesen": 6316,
+     "dogru": 7336
+    }
+   },
+   "acma_h=0.0": {
+    "gercekci": {
+     "f1": 0.7364,
+     "olcu_yp": 1348,
+     "yp": 3732,
+     "eslesen": 6338,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7162,
+     "olcu_yp": 1687,
+     "yp": 4073,
+     "eslesen": 6354,
+     "dogru": 7336
+    }
+   },
+   "acma_h=0.2": {
+    "gercekci": {
+     "f1": 0.7577,
+     "olcu_yp": 1161,
+     "yp": 3161,
+     "eslesen": 6304,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7392,
+     "olcu_yp": 1114,
+     "yp": 3048,
+     "eslesen": 6167,
+     "dogru": 7336
+    }
+   },
+   "kapama_h=0.0": {
+    "gercekci": {
+     "f1": 0.741,
+     "olcu_yp": 1323,
+     "yp": 3577,
+     "eslesen": 6308,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7262,
+     "olcu_yp": 1387,
+     "yp": 3493,
+     "eslesen": 6212,
+     "dogru": 7336
+    }
+   },
+   "kapama_h=0.3": {
+    "gercekci": {
+     "f1": 0.7394,
+     "olcu_yp": 1319,
+     "yp": 3645,
+     "eslesen": 6323,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7251,
+     "olcu_yp": 1463,
+     "yp": 3577,
+     "eslesen": 6255,
+     "dogru": 7336
+    }
+   },
+   "en_kucuk_alan_h2=0.0": {
+    "gercekci": {
+     "f1": 0.7302,
+     "olcu_yp": 1430,
+     "yp": 3845,
+     "eslesen": 6325,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7051,
+     "olcu_yp": 1827,
+     "yp": 4289,
+     "eslesen": 6349,
+     "dogru": 7336
+    }
+   },
+   "en_kucuk_alan_h2=2.0": {
+    "gercekci": {
+     "f1": 0.7501,
+     "olcu_yp": 1158,
+     "yp": 3225,
+     "eslesen": 6235,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7298,
+     "olcu_yp": 1211,
+     "yp": 3190,
+     "eslesen": 6088,
+     "dogru": 7336
+    }
+   },
+   "en_kucuk_alan_h2=5.0": {
+    "gercekci": {
+     "f1": 0.7287,
+     "olcu_yp": 1052,
+     "yp": 2955,
+     "eslesen": 5808,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7,
+     "olcu_yp": 1037,
+     "yp": 2764,
+     "eslesen": 5516,
+     "dogru": 7336
+    }
+   },
+   "en_kisa_h=0.75": {
+    "gercekci": {
+     "f1": 0.7082,
+     "olcu_yp": 1657,
+     "yp": 5044,
+     "eslesen": 6585,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.6877,
+     "olcu_yp": 1963,
+     "yp": 5346,
+     "eslesen": 6533,
+     "dogru": 7336
+    }
+   },
+   "en_kisa_h=2.0": {
+    "gercekci": {
+     "f1": 0.7182,
+     "olcu_yp": 814,
+     "yp": 1935,
+     "eslesen": 5086,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.6898,
+     "olcu_yp": 933,
+     "yp": 2147,
+     "eslesen": 5003,
+     "dogru": 7336
+    }
+   },
+   "en_kisa_h=3.0": {
+    "gercekci": {
+     "f1": 0.6591,
+     "olcu_yp": 593,
+     "yp": 1427,
+     "eslesen": 4170,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.6339,
+     "olcu_yp": 638,
+     "yp": 1594,
+     "eslesen": 4115,
+     "dogru": 7336
+    }
+   }
+  }
+ },
+ "unet24_v6": {
+  "temel_ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "sonuc": {
+   "temel": {
+    "gercekci": {
+     "f1": 0.7558,
+     "olcu_yp": 1120,
+     "yp": 3199,
+     "eslesen": 6334,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7327,
+     "olcu_yp": 1601,
+     "yp": 3746,
+     "eslesen": 6335,
+     "dogru": 7336
+    }
+   },
+   "acma_h=0.0": {
+    "gercekci": {
+     "f1": 0.7495,
+     "olcu_yp": 1180,
+     "yp": 3345,
+     "eslesen": 6325,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7254,
+     "olcu_yp": 1661,
+     "yp": 3938,
+     "eslesen": 6344,
+     "dogru": 7336
+    }
+   },
+   "acma_h=0.2": {
+    "gercekci": {
+     "f1": 0.7671,
+     "olcu_yp": 1000,
+     "yp": 2872,
+     "eslesen": 6302,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7507,
+     "olcu_yp": 1230,
+     "yp": 3022,
+     "eslesen": 6223,
+     "dogru": 7336
+    }
+   },
+   "kapama_h=0.0": {
+    "gercekci": {
+     "f1": 0.7521,
+     "olcu_yp": 1156,
+     "yp": 3290,
+     "eslesen": 6310,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7254,
+     "olcu_yp": 1566,
+     "yp": 3619,
+     "eslesen": 6195,
+     "dogru": 7336
+    }
+   },
+   "kapama_h=0.3": {
+    "gercekci": {
+     "f1": 0.7563,
+     "olcu_yp": 1155,
+     "yp": 3225,
+     "eslesen": 6334,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7371,
+     "olcu_yp": 1533,
+     "yp": 3480,
+     "eslesen": 6270,
+     "dogru": 7336
+    }
+   },
+   "en_kucuk_alan_h2=0.0": {
+    "gercekci": {
+     "f1": 0.7462,
+     "olcu_yp": 1227,
+     "yp": 3434,
+     "eslesen": 6341,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7168,
+     "olcu_yp": 1900,
+     "yp": 4206,
+     "eslesen": 6364,
+     "dogru": 7336
+    }
+   },
+   "en_kucuk_alan_h2=2.0": {
+    "gercekci": {
+     "f1": 0.7657,
+     "olcu_yp": 957,
+     "yp": 2844,
+     "eslesen": 6253,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7448,
+     "olcu_yp": 1257,
+     "yp": 3142,
+     "eslesen": 6149,
+     "dogru": 7336
+    }
+   },
+   "en_kucuk_alan_h2=5.0": {
+    "gercekci": {
+     "f1": 0.7474,
+     "olcu_yp": 867,
+     "yp": 2638,
+     "eslesen": 5882,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7224,
+     "olcu_yp": 1040,
+     "yp": 2729,
+     "eslesen": 5654,
+     "dogru": 7336
+    }
+   },
+   "en_kisa_h=0.75": {
+    "gercekci": {
+     "f1": 0.7272,
+     "olcu_yp": 1402,
+     "yp": 4449,
+     "eslesen": 6575,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.6978,
+     "olcu_yp": 2029,
+     "yp": 5321,
+     "eslesen": 6569,
+     "dogru": 7336
+    }
+   },
+   "en_kisa_h=2.0": {
+    "gercekci": {
+     "f1": 0.7285,
+     "olcu_yp": 681,
+     "yp": 1700,
+     "eslesen": 5103,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.7029,
+     "olcu_yp": 988,
+     "yp": 2110,
+     "eslesen": 5093,
+     "dogru": 7336
+    }
+   },
+   "en_kisa_h=3.0": {
+    "gercekci": {
+     "f1": 0.662,
+     "olcu_yp": 517,
+     "yp": 1287,
+     "eslesen": 4146,
+     "dogru": 7254
+    },
+    "temiz": {
+     "f1": 0.6501,
+     "olcu_yp": 690,
+     "yp": 1564,
+     "eslesen": 4212,
+     "dogru": 7336
+    }
+   }
+  }
+ }
+}

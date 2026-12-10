@@ -460,6 +460,193 @@ Görülüp üreticide **olan**: dik çubuk tikli zincir ve toplam sıraları (i0
 Not: 1 ve 5 eğitimde hiç görülmediği için ölçü kanalı onları tanımayabilir; geliştirme seti görselleri (bölüm 6)
 bunu gözle gösterir. Üreticiye eklenmeleri ayrı iş (bu turda yapılmadı).
 
+### 5.2 Sonuç: ölçüte göre BAŞARISIZ (ANA ve ölçü sahte duvar ölçütü tutmadı)
+
+| Ölçüt (sonuçlardan önce yazıldı) | Gerekli | v6 (ANA: yalnız duvar kanalı) | Tuttu mu |
+|---|---|---|---|
+| 1. ANA: gerçekçi ana F1 farkı, eşli %95 GA | ≥ +0,03 ve GA > 0 | **+0,016**, GA [+0,007; +0,026] | **Hayır** (GA > 0 ama +0,03'ün altında) |
+| 2. Gerçekçi ölçü çizgisi sahte duvar | ≤ 790 (−%40) | **1 120** (1 318'den −%15) | **Hayır** |
+| 3. Hiçbir seviyede > 0,01 gerileme | her seviyede ≥ −0,010 | en kötü foto +0,003; hepsi artı | Evet |
+| 4. Gerçekçi duyarlılık | ≥ 0,85 | 0,873 | Evet |
+
+Önceden konan kurala göre **"en iyi model" `unet24_v4` kalır** (bölüm 6'daki işler onunla; karşılaştırma için v6 da).
+
+**v4 ve v6, bütün seviyeler** (test, 300 plan, Aşama 2 ayarı; ana F1 görüntü başına ortalama):
+
+| Seviye | Model | Ana F1 | Kesinlik | Duyarlılık | duvar_2h F1 |
+|---|---|---|---|---|---|
+| yalin | unet24_v4 | 0,890 | 0,873 | 0,899 | 0,915 |
+| yalin | unet24_v6 | 0,902 | 0,897 | 0,887 | 0,925 |
+| temiz | unet24_v4 | 0,722 | 0,624 | 0,861 | 0,752 |
+| temiz | unet24_v6 | 0,733 | 0,628 | 0,864 | 0,765 |
+| el | unet24_v4 | 0,728 | 0,595 | 0,899 | 0,764 |
+| el | unet24_v6 | 0,747 | 0,621 | 0,892 | 0,781 |
+| kagit | unet24_v4 | 0,717 | 0,610 | 0,867 | 0,751 |
+| kagit | unet24_v6 | 0,731 | 0,618 | 0,872 | 0,764 |
+| foto | unet24_v4 | 0,737 | 0,643 | 0,873 | 0,779 |
+| foto | unet24_v6 | 0,740 | 0,648 | 0,861 | 0,777 |
+| gercekci | unet24_v4 | 0,740 | 0,637 | 0,871 | 0,778 |
+| gercekci | unet24_v6 | 0,756 | 0,664 | 0,873 | 0,795 |
+
+**Eşli fark v6 − v4** (`a4/eslesik.py unet24_v4 unet24_v6` → `sonuclar/a4_v4_v6_eslesik.json`):
+
+| Seviye | Fark | %95 GA |
+|---|---|---|
+| yalin | +0,012 | [+0,002; +0,021] |
+| temiz | +0,011 | [+0,000; +0,022] |
+| el | +0,019 | [+0,009; +0,028] |
+| kagit | +0,014 | [+0,003; +0,025] |
+| foto | +0,003 | [−0,008; +0,015] |
+| gercekci | +0,016 | [+0,007; +0,026] |
+
+v6 beş seviyede anlamlı, fotoda anlamsız biçimde v4'ten iyi; hiçbir seviyede gerileme yok. Ama ölçütün istediği
+büyüklükte değil. Doğrulama piksel IoU: v6 0,760 (doğrulama görüntüleri v4'ünkinden farklı; doğrudan karşılaştırılamaz).
+
+### 5.3 İkincil son işlem (ÖLÇÜTE GİRMEZ, yalnız bilgi): `p_ölçü > p_duvar` olan pikselde duvar yok
+
+Önceden "ikincil, yalnız raporlanır" diye yazıldı; aşağıdaki sayılar başarı sayılmaz.
+
+| Seviye | Ana F1 | Kesinlik | Duyarlılık | duvar_2h F1 | Ölçü YP | v4'e eşli fark, %95 GA |
+|---|---|---|---|---|---|---|
+| yalin | 0,900 | 0,893 | 0,885 | 0,923 | 0 | +0,010 [+0,000; +0,019] |
+| temiz | 0,759 | 0,684 | 0,851 | 0,792 | 944 | +0,037 [+0,025; +0,049] |
+| el | 0,785 | 0,682 | 0,888 | 0,819 | 1 029 | +0,057 [+0,046; +0,069] |
+| kagit | 0,762 | 0,676 | 0,860 | 0,795 | 981 | +0,044 [+0,032; +0,057] |
+| foto | 0,765 | 0,695 | 0,855 | 0,801 | 749 | +0,028 [+0,016; +0,039] |
+| gercekci | 0,775 | 0,703 | 0,866 | 0,813 | 745 | +0,035 [+0,024; +0,046] |
+
+Gerçekçide nokta tahminleri dört ölçütün dördünü de karşılıyor (+0,035; ölçü YP −%43; gerileme yok; duyarlılık 0,866).
+**Ama:** (i) bu yol test sonuçları görüldükten sonra seçilemez (ikincil diye yazılmıştı; seçmek test kümesine uyum olur);
+(ii) geliştirme seti görsellerinde (bölüm 6.2) ölçü kanalı **gerçek ince tek çizgili duvarları da ölçü sanıyor**
+(i02 sağ dış duvar "430", i01 üst ve sağ duvarlar): bastırma bu duvarları siler. Sentetik testte doğru duvar
+parçalarının yalnız %0,7'si ölçü sanılıyor; gerçek krokide oran açıkça daha yüksek. Doğrulamak için önceden yazılmış
+ölçütle, **hiç ölçülmemiş yeni test planlarında** (ör. sonraki 300 test planı) ve geliştirme seti görselleriyle
+denenmeli; ince duvar kaybı ayrıca sayılmalı.
+
+### 5.4 Ölçü kanalının kendi başarısı ve gerçek duvarın "ölçü" sanılması (ölçüte girmez)
+
+`calistir olcu` → `sonuclar/a4_olcu_unet24_v6.json`. Piksel düzeyi, eşik 0,5, seviye başına 300 test görüntüsü
+(doğru ölçü maskesi `masks_olcu/`, görüntüler Aşama 1 ile 1 800 / 1 800 aynı).
+
+| Seviye | Ölçü IoU | Ölçü F1 | Kesinlik | Duyarlılık | Duvar pikseli "ölçü" | Doğru duvar parçası "ölçü" |
+|---|---|---|---|---|---|---|
+| yalin | – (ölçü yok) | – | – | – | %0,8 | 1 / 7 336 (%0,01) |
+| temiz | 0,631 | 0,774 | 0,779 | 0,769 | %3,8 | 88 / 7 336 (%1,2) |
+| el | 0,610 | 0,758 | 0,744 | 0,772 | %3,4 | 32 / 7 336 (%0,4) |
+| kagit | 0,570 | 0,726 | 0,689 | 0,767 | %3,7 | 79 / 7 336 (%1,1) |
+| foto | 0,570 | 0,726 | 0,730 | 0,723 | %3,0 | 90 / 7 249 (%1,2) |
+| gercekci | 0,542 | 0,703 | 0,702 | 0,705 | %2,6 | 50 / 7 254 (%0,7) |
+
+"Doğru duvar parçası ölçü": parçanın G şeridindeki piksellerin yarısından fazlasında `p_ölçü ≥ 0,5`. Ölçü kanalı
+ölçüleri orta düzeyde buluyor (F1 0,70–0,77). Ana sonuç: **duvar kanalı ölçü kanalından bağımsız (iki ayrı sigmoid)**;
+ölçü sınıfı duvar kanalına yalnız dolaylı yoldan (ortak öznitelikler) etki ediyor, bu yüzden ölçü sahte duvarı yalnız
+%15 azaldı. Bastırma (5.3) bu etkiyi doğrudan kullanıyor.
+
+### 5.5 Sahte duvar türleri ve ince kalem (v4 / v6, ANA çıktı)
+
+| Seviye | Model | Sahte duvar | ölçü çizgisi | çerçeve | yazı | diğer |
+|---|---|---|---|---|---|---|
+| yalin | unet24_v4 | 958 | 0 (%0) | 4 (%0) | 0 (%0) | 954 (%100) |
+| yalin | unet24_v6 | 749 | 0 (%0) | 4 (%1) | 0 (%0) | 745 (%99) |
+| temiz | unet24_v4 | 3813 | 1539 (%40) | 382 (%10) | 461 (%12) | 1431 (%38) |
+| temiz | unet24_v6 | 3746 | 1601 (%43) | 388 (%10) | 450 (%12) | 1307 (%35) |
+| el | unet24_v4 | 4486 | 2028 (%45) | 373 (%8) | 573 (%13) | 1512 (%34) |
+| el | unet24_v6 | 3999 | 1729 (%43) | 384 (%10) | 543 (%14) | 1343 (%34) |
+| kagit | unet24_v4 | 4060 | 1693 (%42) | 438 (%11) | 495 (%12) | 1434 (%35) |
+| kagit | unet24_v6 | 3950 | 1640 (%42) | 402 (%10) | 527 (%13) | 1381 (%35) |
+| foto | unet24_v4 | 3513 | 1138 (%32) | 481 (%14) | 483 (%14) | 1411 (%40) |
+| foto | unet24_v6 | 3388 | 1166 (%34) | 476 (%14) | 485 (%14) | 1261 (%37) |
+| gercekci | unet24_v4 | 3604 | 1318 (%37) | 401 (%11) | 560 (%16) | 1325 (%37) |
+| gercekci | unet24_v6 | 3199 | 1120 (%35) | 391 (%12) | 523 (%16) | 1165 (%36) |
+
+| Seviye | Model | <1.5 | 1.5-2.5 | 2.5-4 | >=4 | soluk |
+|---|---|---|---|---|---|---|
+| yalin | unet24_v4 | – | 0,904 (889) | 0,925 (2338) | 0,884 (4109) | – |
+| yalin | unet24_v6 | – | 0,912 (889) | 0,916 (2338) | 0,866 (4109) | – |
+| temiz | unet24_v4 | – | 0,866 (889) | 0,894 (2338) | 0,841 (4109) | – |
+| temiz | unet24_v6 | – | 0,878 (889) | 0,897 (2338) | 0,841 (4109) | – |
+| el | unet24_v4 | – | 0,912 (889) | 0,920 (2338) | 0,883 (4109) | 0,849 (350) |
+| el | unet24_v6 | – | 0,901 (889) | 0,908 (2338) | 0,881 (4109) | 0,854 (350) |
+| kagit | unet24_v4 | – | 0,861 (889) | 0,896 (2338) | 0,852 (4109) | – |
+| kagit | unet24_v6 | – | 0,889 (889) | 0,896 (2338) | 0,854 (4109) | – |
+| foto | unet24_v4 | 0,869 (145) | 0,876 (1636) | 0,881 (2970) | 0,861 (2498) | – |
+| foto | unet24_v6 | 0,890 (145) | 0,866 (1636) | 0,874 (2970) | 0,840 (2498) | – |
+| gercekci | unet24_v4 | 0,901 (101) | 0,871 (1632) | 0,886 (3147) | 0,851 (2374) | 0,826 (344) |
+| gercekci | unet24_v6 | 0,960 (101) | 0,871 (1632) | 0,886 (3147) | 0,853 (2374) | 0,811 (344) |
+
+- Ölçü çizgisi sahte duvarları gerçekçide 1 318 → 1 120, elde 2 028 → 1 729; temiz ve fotoda hafif arttı.
+- İnce kovalarda belirgin değişiklik yok; gerçekçide soluk kalem duyarlılığı 0,826 → 0,811 (344 duvar, küçük örnek).
+
+## 6. Aşama 3'te kalan iki iş (plan Görev 6 Step 3–4; "en iyi model" = `unet24_v4`, karşılaştırma için v6)
+
+### 6.1 Morfolojinin ölçü çizgisi sahte duvarlarına etkisi
+
+`a4/morf_etki.py` → `sonuclar/a4_morf_etki.json`. Seçilen ayardan (açma 0,1 h, kapama 0,6 h, en küçük alan 0,5 h²,
+en kısa duvar 1 h) başlanıp her seferinde **tek** adım değiştirildi; test kümesi, 300 plan. **Ayar seçimi değil,
+yalnız tanı:** test sonucu ayara geri beslenmez.
+
+`unet24_v4`, gerçekçi (parantezde seçilen ayara göre fark; "gerçek duvar" = eşleşen doğru duvar sayısı, 7 254'ten):
+
+| Değişiklik | Ana F1 | Ölçü sahte duvar | Gerçek duvar | Kaybedilen gerçek duvar / silinen ölçü YP |
+|---|---|---|---|---|
+| seçilen ayar | 0,740 | 1 318 | 6 321 | – |
+| açma 0 | 0,736 | 1 348 (+30) | 6 338 (+17) | – |
+| **açma 0,2 h** | **0,758** | 1 161 (−157) | 6 304 (−17) | **0,11** |
+| kapama 0 | 0,741 | 1 323 (+5) | 6 308 (−13) | – |
+| kapama 0,3 h | 0,739 | 1 319 (+1) | 6 323 (+2) | – |
+| en küçük alan 0 | 0,730 | 1 430 (+112) | 6 325 (+4) | – |
+| en küçük alan 2 h² | 0,750 | 1 158 (−160) | 6 235 (−86) | 0,54 |
+| en küçük alan 5 h² | 0,729 | 1 052 (−266) | 5 808 (−513) | 1,9 |
+| en kısa duvar 0,75 h | 0,708 | 1 657 (+339) | 6 585 (+264) | – |
+| en kısa duvar 2 h | 0,718 | 814 (−504) | 5 086 (−1 235) | 2,5 |
+| en kısa duvar 3 h | 0,659 | 593 (−725) | 4 170 (−2 151) | 3,0 |
+
+Temizde aynı yön, daha büyük: açma 0,2 h ölçü YP −425 / gerçek duvar −149 (oran 0,35); en kısa duvar 2 h −606 /
+−1 313 (2,2). v6'da da aynı tablo (açma 0,2 h: gerçekçi 0,767, ölçü YP −120, gerçek duvar −32; en kısa 2 h: −439 /
+−1 231).
+
+- **Beklenen sonuç doğrulandı:** ölçü çizgisi sahte duvarlarını morfoloji ancak gerçek duvar pahasına siler. Uzunluk
+  ve alan eşikleri en kötüsü (en kısa duvar 2 h: silinen her ölçü YP için ~2,5 gerçek duvar kaybı); çünkü ölçü
+  çizgileri duvarlar kadar uzun ve aynı kalınlıkta.
+- **Tek istisna açma:** 0,2 h açma, ince ölçü çizgilerini (ölçü kalemi 0,7 kat ince) silip kalın duvarları
+  bırakıyor: gerçekçide 157 ölçü YP'ye 17 gerçek duvar. Yorum (ayrıca ölçülmedi): bu yalnız ölçü kalemi duvar kaleminden inceyse işe yarar;
+  aynı kalemle aynı kalınlıkta çizilmiş ölçüde (üreticide %62 aynı kalem, bir kısmı aynı kalınlık) etkisiz, ince
+  kalemle çizilmiş gerçek duvarı da (i02 gibi) siler.
+- **Not (ayar değiştirilmedi):** açma 0,2 h test F1'ini seçilen ayardan yüksek veriyor (0,758 / 0,740). Aşama 2
+  aramasında açma ızgarası {0; 0,1} idi, 0,2 denenmemişti. Bunu kullanmak için arama **doğrulama kümesinde**
+  genişletilmeli (açma {0,1; 0,2; 0,3}), testte seçilmemeli. Kullanıcı kararı.
+
+### 6.2 Geliştirme seti görselleri (i01, i02, i06–i09; yalnız gözle)
+
+`a4/gelistirme.py <model>` → `gorseller/a4/gelistirme/<model>/<k>.jpg` (git dışı). Uzun kenar 2048, Aşama 2 ayarı,
+h = 0,0138 · 2048 ≈ 28 px (sentetik gerçekçi ortancası; gerçek h bilinmiyor). Bulunan parça sayısı v4 / v6: i01
+46 / 51, i02 51 / 52, i06 70 / 57, i07 50 / 49, i08 75 / 78, i09 80 / 95.
+
+- **i07** (çift çizgili kalın duvar, oda içinde yatay ve dikey çift oklu ölçüler): iki model de duvarları büyük
+  ölçüde doğru buluyor ve oklu ölçüleri duvar saymıyor. v6'nın ölçü kanalı okların hepsini, üreticide olmayan dikey
+  uzun okları da işaretliyor. Defter cilt kenarını da "ölçü" sanıyor (duvar sonucuna etkisi yok).
+- **i08** (kırmızı ölçü, oda içinde duvardan duvara oklu çizgiler): v4 birkaç kırmızı ölçüyü duvar sanıyor (salonda
+  "7,5 m" dikey, "5 m" yatay, mutfakta "4 m"); v6'nın ölçü kanalı bunların çoğunu ayırıyor, duvar çıktısında da
+  daha az ölçü var ("5 m" yatay ikisinde de duvar). Dış çift çizgi (kâğıt / arsa çerçevesi; "belirsiz: bahçe duvarı
+  olabilir") iki modelde de duvar; terasın kesikli kenarı da duvar çıkıyor.
+- **i01** (tek çizgi, sayılar doğrudan duvarların yanına yazılmış, ayrı ölçü çizgisi az): v6'nın ölçü kanalı
+  **gerçek duvarların bir kısmını ölçü sanıyor** (üst "289", sağ "179" ve "404" duvarları); duvar kanalı onları
+  yine buluyor, ama bastırma (5.3) silerdi. Koridordaki uzun "6,05" ölçü çizgisi iki modelde de kısmen duvar.
+- **i02** (ince kalem, kareli kâğıt, kesikli "300" ölçüleri): v6'nın ölçü kanalı **sağ ince dış duvarı ("430")
+  neredeyse baştan sona ölçü sanıyor** (önceden not edilen i02 ince dış duvar sorunu); kesikli ölçü çizgileri iki
+  modelde de kısmen duvar. Defterin sol kenar çizgisi duvar çıkıyor.
+- Genel: ölçü kanalı, aynı kalemle çizilmiş ince tek çizgili duvarı ölçüden ayıramıyor (kullanıcının önceden
+  belirttiği sınır). Gerçek krokide "gerçek duvar ölçü sanıldı" oranı sentetikteki %0,7'den yüksek.
+
+### 6.3 Sonuç ve öneri
+
+- Ölçü sınıfı (v6) her seviyede küçük ama gerçek bir kazanç veriyor (gerçekçi +0,016), ölçütün istediği +0,03 ve
+  ölçü YP −%40'a ulaşmıyor; önceden yazılan kurala göre temel model `unet24_v4` kalır.
+- Asıl potansiyel bastırmada (5.3; gerçekçi +0,035), ama gerçek krokide ince duvarı silme riski görüldü. Önerilen
+  sıradaki adım (kullanıcı kararı): (a) bastırmayı önceden yazılmış ölçütle **yeni test planlarında** ve geliştirme
+  setinde ince duvar kaybını sayarak sınamak; (b) üreticiye bölüm 5.1'deki eksik ölçü çeşitlerini (oda içi uzun ve
+  dikey ölçü, kesikli ölçü, duvar üstü bölme tikleri) eklemek; (c) açmayı doğrulama kümesinde yeniden aramak (6.1).
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
