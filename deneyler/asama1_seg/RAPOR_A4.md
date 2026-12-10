@@ -371,6 +371,45 @@ duvara paralel kayma bağlamı kayba girer; ölçü çizgisi sahte duvarları (%
 | **Toplam** | **~8 saat (~3,5 saati makine)**; tek iş 3 saati aşmaz |
 
 
+## 5. Ölçü çizgisi ayrı sınıf (`unet24_v6`; kullanıcı kararı 2026-12-10) — ölçüt SONUÇLARDAN ÖNCE
+
+> Bu bölüm, eğitim ve ölçüm yapılmadan, sonuçlar görülmeden yazıldı ve commit'lendi. Ölçüt sonuca göre değiştirilmez.
+
+### 5.0 Ölçüt ve deney kararları (sonuçlardan önce, 2026-12-10)
+
+**Başarı ölçütü (kullanıcı, 2026-12-10; hepsi test kümesi, seviye başına 300 plan, Aşama 2 ayarı, ayar araması yok;
+karşılaştırma `unet24_v4` ile):**
+
+1. **ANA:** `gercekci` seviyede ana F1 (görüntü başına ortalama duvar F1, bütün parçalar) v4'e göre **en az +0,03**
+   artmalı **ve** görüntü başına eşli farkın bootstrap %95 güven aralığı (5 000 tekrar, `a4/eslesik.py` yöntemi)
+   sıfırı içermemeli. (v4: 0,7396.)
+2. `gercekci` seviyede **ölçü çizgisi kaynaklı sahte duvar** sayısı (`yp_nedeni` ∈ {duvar_olcu, cephe_olcu, uzatma};
+   v4'ün etiketindeki `olcu_cizgileri`yle) v4'e göre **en az %40 azalmalı** (v4: 1 318 → en çok 790).
+3. **Hiçbir seviyede** (yalin, temiz, el, kagit, foto, gercekci) ana F1 v4'e göre **0,01'den fazla gerilememeli**
+   (nokta tahmini: v6 − v4 ≥ −0,010).
+4. `gercekci` seviyede duvar **duyarlılığı 0,85'in altına düşmemeli** (toplanmış duyarlılık; v4: 0,8714).
+
+Dördü birlikte tutarsa "başarılı". Biri tutmazsa "başarısız" yazılır; hangisinin tuttuğu ayrı ayrı raporlanır.
+
+**Önceden sabitlenen deney kararları:**
+
+- **Tek değişken:** eğitim verisi `sentetik_v4_10k` ile aynı planlar ve aynı görüntüler (aynı tohum, `SURUM` 4
+  değişmez; üretici yalnız etikete yazar, görüntü piksel piksel aynı olmalı: testle denetlenir). Değişen yalnız
+  maskede yeni sınıf 5 (ölçü) ve modelin 2. çıkış kanalı. Eğitim ayarları v4 ile aynı (130 dk, toplu 4, lr 1e-3,
+  fp32, 512 kesit, aynı doğrulama alt kümesi; en iyi checkpoint duvar kanalı piksel IoU'suyla).
+- **Maske sınıf 5:** ölçü çizgisi (duvar ölçüsü, cephe ölçüsü), uzatma çizgileri (cephe ve duvar ölçüsündeki kısa
+  uzatmalar), tik işaretleri (eğik, dik, nokta, ok), oda içi oklu ölçü çizgisi. İdeal geometri etrafında
+  G = max(3 px, 0,3 h) şerit. Yalnız sınıf 0 olan piksellere yazılır: duvar / kapı / pencere / kolon maskesi v4 ile
+  birebir aynı kalır. Çerçeve, arsa, yazı, sayı 0 kalır.
+- **Kayıp:** duvar kanalı BCE + Dice (v4 ile aynı) + 0,5 × ölçü kanalı BCE + Dice.
+- **Değerlendirilen model çıktısı (ANA):** yalnız duvar kanalı, v4 ile aynı son işlem (eşik 0,5, Aşama 2 ayarı).
+  İkincil (ölçüte girmez, yalnız raporlanır): `p_ölçü > p_duvar` olan pikselde duvar olasılığını 0 yapmak.
+- **Ek rapor (ölçüte girmez):** ölçü kanalı piksel IoU ve F1 (Dice) seviye başına; gerçek duvar piksellerinin ve
+  doğru duvar parçalarının ne kadarının "ölçü" sayıldığı (piksel: duvar maskesinde `p_ölçü ≥ 0,5`; parça: şeridinin
+  yarısından fazlası öyle olan doğru duvar).
+- **Sonraki iş için "en iyi model":** dört ölçüt tutarsa `unet24_v6`, tutmazsa `unet24_v4` (temel model). Aşama 3'te
+  kalan iki iş (morfolojinin ölçü YP etkisi, geliştirme seti görselleri) bununla yapılır.
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
