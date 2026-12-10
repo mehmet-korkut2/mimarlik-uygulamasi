@@ -21,7 +21,7 @@ PAY = 128
 ONBELLEK = KOK / "a4_onbellek"
 
 
-def _karolu(model, g, karo, cihaz):
+def _karolu(model, g, karo, cihaz, kanal=0):
     H, W = g.shape[:2]
     Hp, Wp = (H + 31) // 32 * 32, (W + 31) // 32 * 32
     gp = cv2.copyMakeBorder(g, 0, Hp - H, 0, Wp - W, cv2.BORDER_CONSTANT, value=(255, 255, 255))
@@ -31,29 +31,29 @@ def _karolu(model, g, karo, cihaz):
             y1, x1 = min(Hp, y0 + karo), min(Wp, x0 + karo)
             a0, b0 = max(0, y0 - PAY), max(0, x0 - PAY)
             a1, b1 = min(Hp, y1 + PAY), min(Wp, x1 + PAY)
-            p = tahmin(model, gp[a0:a1, b0:b1], cihaz)
+            p = tahmin(model, gp[a0:a1, b0:b1], cihaz, kanal=kanal)
             out[y0:y1, x0:x1] = p[y0 - a0:y1 - a0, x0 - b0:x1 - b0]
     return out[:H, :W]
 
 
-def _tek(model, g, karo, cihaz):
+def _tek(model, g, karo, cihaz, kanal=0):
     if karo:
-        return _karolu(model, g, karo, cihaz)
+        return _karolu(model, g, karo, cihaz, kanal)
     try:
-        return tahmin(model, g, cihaz)
+        return tahmin(model, g, cihaz, kanal=kanal)
     except torch.cuda.OutOfMemoryError:
         torch.cuda.empty_cache()
-        return _karolu(model, g, 1024, cihaz)
+        return _karolu(model, g, 1024, cihaz, kanal)
 
 
-def olcekli(model, bgr: np.ndarray, uzun: int, karo: int | None = None, cihaz: str = "cuda") -> np.ndarray:
-    """Tek ölçek: uzun kenar `uzun` px'te tahmin → asıl boyutta olasılık (float32)."""
+def olcekli(model, bgr: np.ndarray, uzun: int, karo: int | None = None, cihaz: str = "cuda", kanal: int = 0) -> np.ndarray:
+    """Tek ölçek: uzun kenar `uzun` px'te tahmin → asıl boyutta olasılık (float32). kanal: 0 duvar, 1 ölçü."""
     H, W = bgr.shape[:2]
     f = uzun / max(H, W)
     if abs(f - 1) < 1e-9:
-        return _tek(model, bgr, karo, cihaz)
+        return _tek(model, bgr, karo, cihaz, kanal)
     g = cv2.resize(bgr, (round(W * f), round(H * f)), interpolation=cv2.INTER_AREA if f < 1 else cv2.INTER_CUBIC)
-    p = _tek(model, g, karo, cihaz)
+    p = _tek(model, g, karo, cihaz, kanal)
     return cv2.resize(p, (W, H), interpolation=cv2.INTER_LINEAR)
 
 

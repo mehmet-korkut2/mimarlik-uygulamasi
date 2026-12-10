@@ -60,6 +60,32 @@ def seviye_veri_uret(seviye: str, plan_sayisi_kume: int = 300, uzun_kenar: int =
     return d
 
 
+def _olcu_maske_bir(arg):
+    import cv2
+    from deneyler.asama1_seg.sentetik import uret
+    plan, seviye, d, uzun = arg
+    from deneyler.asama1_seg.veri_seti import kimlik as _k
+    kid = _k(plan, 0)
+    o = olcekle(uret(plan, 0, seviye=seviye), uzun)
+    d = Path(d)
+    ok, buf = cv2.imencode(".jpg", o["goruntu"], [cv2.IMWRITE_JPEG_QUALITY, 95])
+    ayni = bool((cv2.imdecode(buf, cv2.IMREAD_COLOR) == cv2.imread(str(d / "images" / f"{kid}.jpg"))).all())
+    cv2.imwrite(str(d / "masks_olcu" / f"{kid}.png"), o["maske"])
+    return ayni
+
+
+def olcu_maskeleri(seviye: str, kume_adi: str = "test", plan_sayisi_kume: int = 300, uzun_kenar: int = 2048,
+                   surec: int = 10, kok: Path = KOK) -> dict:
+    """Var olan seviye veri setine ölçü sınıflı maske (`masks_olcu/`, sınıf 5 dahil) ekler; görüntüler ve eski
+    maskeler değişmez. Yeniden üretilen görüntünün eskisiyle aynı olduğu her örnekte denetlenir."""
+    d = Path(kok) / f"seviye_{seviye}"
+    (d / "masks_olcu").mkdir(exist_ok=True)
+    isler = [(p, seviye, str(d), uzun_kenar) for p in planlar(plan_sayisi_kume) if kume(p) == kume_adi]
+    with ProcessPoolExecutor(surec) as ex:
+        ayni = list(ex.map(_olcu_maske_bir, isler, chunksize=4))
+    return {"seviye": seviye, "ornek": len(ayni), "goruntu_ayni": sum(ayni)}
+
+
 def karisik_planlar(seviye_basi: int, seviyeler=KARISIK_SEVIYELER) -> list[tuple[int, str]]:
     """Plan 0'dan başlayarak ilk seviye_basi·len(seviyeler) eğitim kümesi planı; seviye sırayla dönüşümlü."""
     out, p = [], 0
@@ -117,7 +143,12 @@ if __name__ == "__main__":
     a.add_argument("--uzun-kenar", type=int, default=2048)
     a.add_argument("--surec", type=int, default=10)
     a.add_argument("--karisik", type=int, help="v5 eğitim verisi: seviye başına ek örnek")
+    a.add_argument("--olcu-maske", action="store_true", help="test planlarına masks_olcu (sınıf 5)")
     g = a.parse_args()
+    if g.olcu_maske:
+        for s in (SEVIYELER if g.hepsi else [g.seviye]):
+            print(olcu_maskeleri(s, surec=g.surec), flush=True)
+        raise SystemExit
     if g.karisik:
         t = time.time()
         print(karisik_veri_uret(g.karisik, surec=g.surec), f"{time.time() - t:.0f} s", flush=True)

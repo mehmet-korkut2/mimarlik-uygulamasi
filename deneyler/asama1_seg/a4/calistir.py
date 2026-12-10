@@ -98,13 +98,14 @@ def tahmin_doldur(model_ad, seviyeler, kume, on_islemeler=("yok", "aydinlik"), u
     from deneyler.asama1_seg.egit import yukle_model
     import torch
     m, _ = yukle_model(model_ad)
+    kanallar = [(0, model_ad)] + ([(1, model_ad + "_olcu")] if m.son.out_channels == 2 else [])
     for s in seviyeler:
         d = KOK / f"seviye_{s}"
         ids = veri_seti.kimlikler(d, kume)
         t0 = time.time()
         for i, kid in enumerate(ids):
             eksik = [(o, u) for o in on_islemeler for u in uzunlar
-                     if not onbellek_yolu(model_ad, s, o, kid, u).exists()]
+                     if not all(onbellek_yolu(ad, s, o, kid, u).exists() for _, ad in kanallar)]
             if not eksik:
                 continue
             g = cv2.imread(str(d / "images" / f"{kid}.jpg"), cv2.IMREAD_COLOR)
@@ -113,7 +114,8 @@ def tahmin_doldur(model_ad, seviyeler, kume, on_islemeler=("yok", "aydinlik"), u
                 go = on_morfoloji(g, h, {"on_isleme": o})
                 with torch.no_grad():
                     for u in [u for oo, u in eksik if oo == o]:
-                        onbellek_yaz(olcekli(m, go, u), onbellek_yolu(model_ad, s, o, kid, u))
+                        for kn, ad in kanallar:
+                            onbellek_yaz(olcekli(m, go, u, kanal=kn), onbellek_yolu(ad, s, o, kid, u))
             if i % 50 == 0:
                 print(s, kume, i, len(ids), f"{time.time() - t0:.0f} s", flush=True)
 
@@ -127,6 +129,10 @@ def _olc_bir(arg):
     d = KOK / f"seviye_{s}"
     e = json.loads((d / "annotations" / f"{kid}.json").read_text(encoding="utf-8"))
     p = onbellek_oku(model_ad, s, ayar["on_isleme"], kid, ayar["uzunlar"], ayar["birlestir"])
+    if ayar.get("olcu_bastir"):                           # ikincil (ölçüte girmez): p_ölçü > p_duvar → duvar değil
+        from deneyler.asama1_seg.a4.olcu_olc import olcu_bastir
+        p = olcu_bastir(p, onbellek_oku(model_ad + "_olcu", s, ayar["on_isleme"], kid, ayar["uzunlar"],
+                                        ayar["birlestir"]))
     m = maske_temizle(p, e["h"], ayar)
     b = maske_iskelet(m, e["h"], ayar)
     r = duvar_olc(b, dogru_iskelet(e), e["h"], m.shape, e, olcek=max(ayar["uzunlar"]) / max(m.shape))
@@ -188,7 +194,8 @@ def _kaydet(ad, anahtar, deger):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
-    a.add_argument("komut", choices=["kahin", "tahmin", "ayar", "olc"])
+    a.add_argument("komut", choices=["kahin", "tahmin", "ayar", "olc", "olcu"])
+    a.add_argument("--bastir", action="store_true", help="olc: ikincil, p_ölçü > p_duvar pikselde duvar yok")
     a.add_argument("--model", default="unet24_v4")
     a.add_argument("--seviye", nargs="+", default=["yalin", "temiz"])
     a.add_argument("--kume", default="dogrulama")
@@ -211,10 +218,15 @@ if __name__ == "__main__":
         ayar_yaz(ayar, AYARLAR, {"model": g.model, "kume": "dogrulama", "plan": g.n or 100, "seviyeler": g.seviye})
         _kaydet("ayar_gunlugu", g.model, gunluk)
         print("seçilen", ayar)
-    elif g.komut == "olc":
+    elif g.komut == "olcu":
+        from deneyler.asama1_seg.a4.olcu_olc import olcu_olc
         ayar = ayar_oku()
+        for s, v in olcu_olc(g.model, g.seviye, g.kume, ayar, g.surec).items():
+            _kaydet(f"olcu_{g.model}", f"{s}:{g.kume}", {"ayar": ayar, **v})
+    elif g.komut == "olc":
+        ayar = {**ayar_oku(), **({"olcu_bastir": True} if g.bastir else {})}
         with ProcessPoolExecutor(g.surec) as ex:
             r = degerlendir(g.model, g.seviye, g.kume, ayar, havuz=ex, n=g.n)
         for s, v in r.items():
-            _kaydet(f"olc_{g.model}", f"{s}:{g.kume}", {"ayar": ayar, **v})
+            _kaydet(f"olc_{g.model}", f"{s}:{g.kume}" + (":bastir" if g.bastir else ""), {"ayar": ayar, **v})
             print(s, json.dumps(v, ensure_ascii=False), flush=True)

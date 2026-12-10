@@ -100,3 +100,47 @@ def test_hedef_kanallari():
     t = hedef(m, 2)
     assert t.shape == (2, 2, 3)
     assert t[0].tolist() == [[0, 1, 0], [0, 0, 1]] and t[1].tolist() == [[0, 0, 1], [0, 1, 0]]
+
+
+def test_olcekli_kanal():
+    import torch
+    from deneyler.asama1_seg.a4.cok_olcek import olcekli
+
+    class Iki(torch.nn.Module):
+        def forward(self, x):
+            return torch.cat([torch.full_like(x[:, :1], 5.0), torch.full_like(x[:, :1], -5.0)], 1)
+    g = np.full((64, 96, 3), 255, np.uint8)
+    p0 = olcekli(Iki(), g, 96, cihaz="cpu")
+    p1 = olcekli(Iki(), g, 96, cihaz="cpu", kanal=1)
+    assert p0.shape == (64, 96) and p0.min() > 0.99 and p1.max() < 0.01
+
+
+def test_olcu_kanal_olcumu():
+    from deneyler.asama1_seg.a4.olcu_olc import olcu_piksel
+    m = np.zeros((10, 10), np.uint8)
+    m[2, :] = 5
+    m[6, :] = 1
+    p_o = np.zeros((10, 10), np.float32)
+    p_o[2, :5] = 0.9                                      # ölçünün yarısı bulundu
+    p_o[6, :2] = 0.8                                      # duvarın 2/10'u ölçü sanıldı
+    p_o[8, :5] = 0.7                                      # 5 yanlış ölçü pikseli
+    r = olcu_piksel(m, p_o)
+    assert (r["tp"], r["fp"], r["fn"]) == (5, 7, 5)
+    assert r["duvar_piksel"] == 10 and r["duvar_olcu_sanilan"] == 2
+
+
+def test_duvar_parca_olcu_sanilan():
+    from deneyler.asama1_seg.a4.olcu_olc import parca_olcu_sanilan
+    from mimarlik.faz3.iskelet import Duvar, Iskelet
+    d = Iskelet("", [Duvar("a", (10, 20), (90, 20)), Duvar("b", (10, 60), (90, 60))])
+    p_o = np.zeros((100, 100), np.float32)
+    p_o[15:26, 10:90] = 0.9                               # a tamamen ölçü sanıldı
+    p_o[55:66, 10:30] = 0.9                               # b'nin 1/4'ü
+    assert parca_olcu_sanilan(d, p_o, 10.0) == (1, 2)
+
+
+def test_olcu_bastir():
+    from deneyler.asama1_seg.a4.olcu_olc import olcu_bastir
+    p = np.array([[0.9, 0.6, 0.2]], np.float32)
+    q = np.array([[0.1, 0.7, 0.9]], np.float32)
+    assert np.allclose(olcu_bastir(p, q), [[0.9, 0.0, 0.0]])
