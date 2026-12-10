@@ -1,0 +1,18 @@
+{
+ "_aciklama": "Claude gözle inceleme (2026-12-10). Sol uzun çizgi defter kenarı; kesikli '300' çizgileri ölçü; pencere işaretleri duvarı bölmüyor (duvar çizgisi kesintisiz).",
+ "sil": ["t1", "t15", "t20", "t2", "t4", "t23", "t24", "t31", "t39", "t38", "t19", "t18", "t32", "t12", "t37"],
+ "olcuye": ["t33", "t35", "t36"],
+ "olcu_sil": ["o7", "o8", "o2", "o3", "o4", "o9"],
+ "emin": ["t34", "t11", "t14", "t17"],
+ "emin_degil": ["t29"],
+ "not": {"t29": "sağ ucunda ok ve noktalar var; duvar mı (en azından sol yarısı)?"},
+ "ekle": [
+  {"a": [248, 120], "b": [1490, 147]},
+  {"a": [1490, 147], "b": [1495, 835]},
+  {"a": [1495, 835], "b": [1523, 1712]},
+  {"a": [778, 1240], "b": [790, 1729]},
+  {"a": [270, 1739], "b": [790, 1727]},
+  {"a": [990, 1719], "b": [1523, 1712]}
+ ],
+ "olcu_ekle": []
+}

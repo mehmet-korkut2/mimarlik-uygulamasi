@@ -1,0 +1,7 @@
+{
+ "_aciklama": "Claude gözle inceleme (2026-12-10). Pencereler (duvar içindeki boş dikdörtgen) duvarı böler; sol kenardaki uzun mavi çizgiler kâğıt kenarı.",
+ "emin": ["t44", "t27", "t41", "t11", "t42", "t34"],
+ "sil": ["t22", "t36"],
+ "olcuye": ["t20", "t21", "t43"],
+ "olcu_sil": ["o5", "o14", "o21", "o26"]
+}

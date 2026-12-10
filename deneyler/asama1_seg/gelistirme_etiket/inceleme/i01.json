@@ -1,0 +1,24 @@
+{
+ "_aciklama": "Claude gözle inceleme (2026-12-10). Kapı/pencere boşlukları açık bırakıldı; uç tikleri ölçü katmanında.",
+ "olcuye": ["t1", "t18"],
+ "sil": ["t20", "t33", "t36", "t29", "t21", "t11", "t14", "t32", "t30", "t34"],
+ "olcu_sil": ["o1", "o2"],
+ "emin": ["t4", "t7", "t8", "t13", "t19", "t27"],
+ "emin_degil": ["t35", "t12", "t16", "t17"],
+ "not": {"t35": "odanın ortasında, iki ucu boşta ('28'): ölçü çizgisi olabilir",
+         "t12": "53 / 139 / 97,5 zincirli ara duvar; 139 kısmı kalın (pencere?)",
+         "t16": "giriş kapısının sağ yanındaki kısa çizgi",
+         "t17": "giriş kapısının sol yanındaki kısa kalın çizgi"},
+ "ekle": [
+  {"a": [1195, 388], "b": [1210, 625]},
+  {"a": [1210, 625], "b": [1222, 880]},
+  {"a": [117, 778], "b": [745, 763]},
+  {"a": [957, 635], "b": [960, 805]},
+  {"a": [905, 760], "b": [905, 805]},
+  {"a": [905, 805], "b": [960, 805]},
+  {"a": [105, 1050], "b": [110, 1665]},
+  {"a": [764, 1487], "b": [770, 1638]},
+  {"a": [830, 762], "b": [857, 1630], "durum": "emin_degil",
+   "not": "'6,05' çizgisi: koridorun ortasında, üst duvardan alt duvara, kapısı yok; tahminim ölçü çizgisi"}
+ ]
+}

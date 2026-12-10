@@ -647,6 +647,67 @@ h = 0,0138 · 2048 ≈ 28 px (sentetik gerçekçi ortancası; gerçek h bilinmiy
   setinde ince duvar kaybını sayarak sınamak; (b) üreticiye bölüm 5.1'deki eksik ölçü çeşitlerini (oda içi uzun ve
   dikey ölçü, kesikli ölçü, duvar üstü bölme tikleri) eklemek; (c) açmayı doğrulama kümesinde yeniden aramak (6.1).
 
+## 7. Geliştirme setinde gerçek ölçüm (kullanıcı kararı 2026-12-10) — plan SONUÇLARDAN ÖNCE
+
+> Geliştirme setinde (i01, i02, i06–i09) ayar seçileceği için bu set artık **bağımsız test değil**. Gerçek başarı
+> yalnız A5'te (test krokileri) söylenecek. Test krokileri (01–07, i03–i05) ve m01 açılmadı.
+
+### 7.1 Etiket: `gelistirme_etiket_v1` (insan onaylı)
+
+- Taslak: v4 ve v6'nın Aşama 2 ayarıyla bulduğu parçalar aynı çizgide birleşir (`a4/gelistirme_etiket.py`,
+  `grupla`). İki model de ≥ %60 bulduysa ve v6 ölçü kanalı o çizgiyi < %50 kaplıyorsa "emin", değilse "emin değil".
+- Claude'un gözle incelemesi (`gelistirme_etiket/inceleme/<k>.json`): i01, i02, i07'de taslak düzeltildi; i06, i08,
+  i09'da duvarlar baştan yazıldı (çift çizgili duvarda orta çizgi). Kapı ve duvar içine çizilmiş pencere boşluğu
+  duvarı böler, duvarın dışına çizilmiş pencere işareti bölmez. Taslakta olup duvar olmayan her çizgi ya **ölçü
+  katmanına** (ölçü çizgisi, uzatma, tik, sayı altı çizgisi) ya da silinir (ızgara, kâğıt kenarı, kapı yayı, taralı
+  blok kenarı, pencere kenarı). İki modelin bütün çıktıları bu incelemeden geçtiği için 7.2'deki her sahte duvarın
+  nedeni etikette vardır.
+- Kullanıcı numaralı kontrol görsellerine göre düzeltir (`cevap/<k>.json`) → `sabitle` → `gelistirme_etiket_v1/`.
+  Kullanıcının "bilmiyorum" dediği duvarlar etikette **yok sayılan bölge** olur: onlarla eşleşen bulunan parça ne
+  doğru ne sahte sayılır (F1'e girmez).
+- Birim ve eşleştirme testteki gibi: `dogru.bol` ile bölme, `duvar_eslesmesi` (uç ortalaması ≤ 3 h, açı ≤ 10°),
+  h = 0,0138 · 2048 ≈ 28 px (gerçek krokide h bilinmiyor; sentetik gerçekçi seviyenin ortancası).
+
+### 7.2 Ölçülecek sürümler ve sayılar (adım 3)
+
+Sürümler (başka hiçbir ayar değişmez, Aşama 2 ayarı `a4/ayarlar.json`):
+
+| Sürüm | Tanım |
+|---|---|
+| v4 | `unet24_v4`, ANA çıktı |
+| v6 | `unet24_v6`, ANA çıktı (bastırmasız) |
+| v6 + bastırma | `p_ölçü > p_duvar` olan pikselde `p_duvar = 0` (5.3 ile aynı) |
+| v6 + temkinli bastırma | `p_ölçü > 0,7` **ve** `p_ölçü − p_duvar > 0,2` olan pikselde `p_duvar = 0` |
+| v4 + açma 0,2 h | `acma_h` 0,1 → 0,2, gerisi aynı |
+
+Her sürüm için, **kroki kroki ve toplam**: ana duvar F1, kesinlik, duyarlılık; **silinen gerçek duvar** (kendi
+temelinin bulduğu ama bu sürümün bulamadığı doğru duvar sayısı; temel: v6'nın iki bastırması için v6, açma için v4;
+ayrıca hepsi için v4'e göre); **kalan ölçü kaynaklı sahte duvar** (eşleşmeyen bulunan parçalardan nedeni ölçü
+katmanı olanlar: `yp_nedeni` ölçü çizgisi, uzatma, tik, sayı altı çizgisi). Diğer sahte duvar nedenleri de verilir
+(çerçeve/kâğıt kenarı, ızgara/diğer).
+
+Tek krokinin çarpıtmaması için:
+- Toplam iki türlü: krokilerin F1 ortalaması **ve** bütün sayıların toplamından F1 (büyük kroki ağırlıklı).
+- Her sürüm için v4'e göre fark kroki kroki; "6 krokinin kaçında iyileşti / kötüleşti" ve **birini dışarıda bırak**
+  (6 kez, her seferinde bir kroki çıkarılarak ortalama fark): en küçük ve en büyük değer. Bir sürüm ancak işaret
+  bu altı ortalamanın hepsinde aynıysa "geliştirme setinde tutarlı" sayılır.
+- Güven aralığı verilmez (6 kroki); eşli bootstrap anlamlı olmaz.
+
+### 7.3 Ürün önerisi için sayım: "bu çizgi duvar mı, ölçü çizgisi mi?" sorusu (adım 4; koda geçilmez)
+
+- Aday çizgiler: v6'nın (bastırmasız) bulduğu duvar parçaları. Her parçanın şeridinde (genişlik 0,5 h) ortalama
+  `p_duvar` ve `p_ölçü` alınır.
+- **Soru kuralı (önceden):** `p_ölçü ≥ 0,3` ve `|p_duvar − p_ölçü| ≤ 0,2` olan parça sorulur. Sorulmayan parçada
+  karar düz kuraldır (`p_ölçü > p_duvar` ise ölçü, değilse duvar). Duyarlılık için 0,1 ve 0,3 aralıkları da
+  verilir; seçim yapılmaz.
+- Kroki başına: soru sayısı; soruların doğru sınıfı (etiketten: duvar / ölçü / diğer); **"soru yerinde"** = doğru
+  sınıfı duvar ya da ölçü olan ve sorulmasaydı düz kuralın yanlış karar vereceği soru; **"gerçekten belirsiz"** =
+  sorulan çizgi, taslak incelemesinde ya da kullanıcı kontrolünde "emin değil" işaretlenmiş bir duvar ya da ölçü
+  çizgisi (insanın da durup baktığı çizgi). Ayrıca sorulmayan ama düz kuralın yanlış karar verdiği parça sayısı
+  (kaçırılan) verilir.
+- Bu sayım ürünün ana ölçütü ("kaç düzeltmede doğru plan") için bir ön tahmindir: soru, düzeltmeden ucuzsa öneri
+  anlamlıdır. Ekrana ve ürün koduna (`mimarlik/`) dokunulmaz.
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.

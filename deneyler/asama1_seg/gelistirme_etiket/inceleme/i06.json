@@ -1,0 +1,18 @@
+{
+ "_aciklama": "Claude gözle inceleme (2026-12-10). Temiz çizim, çift çizgili duvarlar: duvarlar baştan yazıldı (orta çizgi). Taslağın kalan çizgileri (dış ve iç ölçü zincirleri, tikler) ölçü katmanında; kapı yayı parçaları silindi.",
+ "kalan": "olcu",
+ "sil": ["t51", "t21", "t38", "t23", "t28", "t53"],
+ "ekle": [
+  {"a": [318, 533], "b": [1127, 529]},
+  {"a": [318, 533], "b": [311, 1514]},
+  {"a": [1127, 529], "b": [1135, 1510]},
+  {"a": [311, 1514], "b": [1135, 1510]},
+  {"a": [757, 533], "b": [757, 980]},
+  {"a": [760, 1087], "b": [760, 1512]},
+  {"a": [318, 1233], "b": [640, 1226]},
+  {"a": [871, 822], "b": [871, 913], "durum": "emin_degil", "not": "kapı yanındaki kısa çift çizgi (duvar ucu)"},
+  {"a": [871, 913], "b": [1127, 913]},
+  {"a": [875, 995], "b": [875, 1080]},
+  {"a": [875, 1080], "b": [1130, 1079]}
+ ]
+}
