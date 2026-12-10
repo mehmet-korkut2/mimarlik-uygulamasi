@@ -374,7 +374,7 @@ Dördü birlikte tutarsa "başarılı". Biri tutmazsa "başarısız" yazılır; 
   aynı küme bölünmesi, `gercekci` seviye, şimdiki üretici → dağılım v4 ile aynı, örnekler farklı. Ölçü etiketi
   eklemenin görüntüyü değiştirmediği Aşama 1 seviye görüntüleriyle piksel piksel denetlendi
   (`test_olcu.test_goruntu_degismez`). Bedeli: v4 / v6 farkına "aynı ayarla iki eğitim arası" oynaklık da karışır
-  (ölçülmedi; ANA eşik +0,03 bu oynaklıktan büyük seçilmişti).
+  (ölçülmedi; v4 / v5 farkları bu büyüklükte bir oynaklık için ~±0,01 fikri veriyor, kesin değil).
 - **Maske sınıf 5:** ölçü çizgisi (duvar ölçüsü, cephe ölçüsü), uzatma çizgileri (cephe ve duvar ölçüsündeki kısa
   uzatmalar), tik işaretleri (eğik, dik, nokta, ok), oda içi oklu ölçü çizgisi. İdeal geometri etrafında
   G = max(3 px, 0,3 h) şerit. Yalnız sınıf 0 olan piksellere yazılır: duvar / kapı / pencere / kolon maskesi v4 ile
