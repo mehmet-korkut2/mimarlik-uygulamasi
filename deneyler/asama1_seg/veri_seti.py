@@ -132,7 +132,7 @@ def _bir(arg):
             "dusuk_cozunurluk": p["fotograf"]["dusuk_cozunurluk"], "yogunluk": p["plan"]["yogunluk"],
             "oda": p["plan"]["oda"], "sayi": len(e["sayilar"]), "yazi": len(e["yazilar"]),
             "plan_kaplama": p["cizim"]["plan_kaplama"], "negatif": _negatif_ozet(p),
-            "sinif_payi": (np.bincount(m.ravel(), minlength=5) / m.size).round(5).tolist()}
+            "sinif_payi": (np.bincount(m.ravel(), minlength=6) / m.size).round(5).tolist()}
 
 
 def _negatif_ozet(p: dict) -> dict:
