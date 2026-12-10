@@ -207,6 +207,170 @@ takvimle yeniden eğitilir (~130 dk, fp32).
   krokiler `gercekci`ye daha yakın olduğu için asıl soru oradaki F1. Temizdeki düşüklük gerçek kullanımı ne kadar
   etkiliyor, Aşama 3 gösterir.
 
+## 3. Aşama 3: bütün seviyeler, v4 taban ve v5 yeniden eğitim (kullanıcı kararı 2026-12-09)
+
+Sıra kullanıcının kararıyla: (a) `unet24_v4` + Aşama 2 ayarı (değiştirilmedi) ile el / kâğıt / foto / gerçekçi
+seviyeleri; (b) `unet24_v5` eğitimi; (c) v5 ile altı seviyenin hepsi, **aynı ayarla, ayar araması yok**; (d) bu rapor.
+Hepsi `test` kümesi, seviye başına 300 plan (Aşama 2 ile aynı planlar). Gerçek kroki açılmadı.
+
+### 3.1 `unet24_v5` nasıl eğitildi
+
+- **Veri (`dataset/sentetik_v5_karisik`, `seviye_veri --karisik 600`):** `sentetik_v4_10k`'nin bütün örnekleri
+  (sabit bağlantı) + yalnız **eğitim kümesi** planlarından yalın, temiz, el ve kâğıt seviyelerinde 600'er örnek
+  (uzun kenar 1024). Eğitimde 10 397 görüntü; yeni seviyelerin payı **%23**. Test planlarına sızıntı yok
+  (küme plan tohumundan; `test_karisik_planlar_egitim_ve_dengeli`).
+- **Ayarlar v4 ile aynı:** `unet24`, 130 dk (süreye bağlı kosinüs), toplu 4, lr 1e-3, fp32, 512 kesit. Doğrulama
+  kümesi de aynı (v4'ün gerçekçi görünümlü 1 059 doğrulama görüntüsünden 300'ü); en iyi checkpoint bununla seçildi.
+  Eğitim sırasında makinede başka iş çalıştırılmadı (süreye bağlı eğitimde adım sayısı değişmesin diye): v4 15 329,
+  v5 15 407 adım.
+- **Doğrulama piksel IoU (v4'ün dağılımı):** v4 0,753, v5 0,735. Yeni seviyelere ayrılan adımlar gerçekçi görünümden
+  alındı; aşağıdaki gerçekçi gerilemeyle tutarlı.
+
+### 3.2 v4 ve v5, bütün seviyeler (test, 300 plan, Aşama 2 ayarı)
+
+Ana F1 görüntü başına ortalama (ana ölçüt, değişmedi); kesinlik / duyarlılık bütün duvarlar üstünden toplanmış;
+`duvar_2h` ikincil (yalnız ≥ 2 h parçalar).
+
+| Seviye | Model | Ana F1 | Kesinlik | Duyarlılık | duvar_2h F1 |
+|---|---|---|---|---|---|
+| yalin | unet24_v4 | 0,890 | 0,873 | 0,899 | 0,915 |
+| yalin | unet24_v5 | 0,927 | 0,915 | 0,927 | 0,945 |
+| temiz | unet24_v4 | 0,722 | 0,624 | 0,861 | 0,752 |
+| temiz | unet24_v5 | 0,731 | 0,614 | 0,891 | 0,760 |
+| el | unet24_v4 | 0,728 | 0,595 | 0,899 | 0,764 |
+| el | unet24_v5 | 0,730 | 0,596 | 0,897 | 0,762 |
+| kagit | unet24_v4 | 0,717 | 0,610 | 0,867 | 0,751 |
+| kagit | unet24_v5 | 0,729 | 0,602 | 0,893 | 0,762 |
+| foto | unet24_v4 | 0,737 | 0,643 | 0,873 | 0,779 |
+| foto | unet24_v5 | 0,734 | 0,632 | 0,873 | 0,775 |
+| gercekci | unet24_v4 | 0,740 | 0,637 | 0,871 | 0,778 |
+| gercekci | unet24_v5 | 0,729 | 0,624 | 0,870 | 0,769 |
+
+**Eşli karşılaştırma** (aynı 300 plan, görüntü başına v5 − v4 ana F1; bootstrap %95 GA, 5 000 tekrar;
+`a4/eslesik.py` → `sonuclar/a4_v4_v5_eslesik.json`):
+
+| Seviye | Fark | %95 GA | v5 daha iyi / daha kötü (±0,01) |
+|---|---|---|---|
+| yalin | +0,037 | [+0,028; +0,047] | 160 / 64 |
+| temiz | +0,009 | [−0,004; +0,022] | 144 / 128 |
+| el | +0,002 | [−0,007; +0,010] | 120 / 139 |
+| kagit | +0,011 | [−0,001; +0,024] | 137 / 125 |
+| foto | −0,003 | [−0,014; +0,008] | 128 / 138 |
+| **gercekci** | **−0,011** | **[−0,020; −0,003]** | **117 / 147** |
+
+- **Gerçekçide gerileme VAR:** küçük (−0,011 F1; 0,740 → 0,729) ama güven aralığı sıfırı içermiyor, yani gürültü
+  değil. Kesinlik düşüyor (0,637 → 0,624), duyarlılık aynı. Soluk kalem kovasında duyarlılık 0,826 → 0,794.
+- **Yalında kazanç belirgin** (+0,037; sahte duvar 958 → 634, duyarlılık 0,899 → 0,927; hangi hata türünün azaldığına görselle bakılmadı).
+  Temiz ve kâğıtta küçük, anlamlı olmayan kazanç; el ve fotoda fark yok.
+- **Hedefler yine tutmadı:** yalın 0,927 (hedef 0,95), temiz 0,731 (hedef 0,90).
+
+### 3.3 Hangi bozulma ne kadar zarar veriyor (v4)
+
+- yalın → temiz (yalnız içerik: ölçü, yazı, negatif çizgiler): **0,890 → 0,722 (−0,168)**. Kaybın neredeyse tamamı bu.
+- temiz → el / kâğıt / foto / gerçekçi: 0,728 / 0,717 / 0,737 / 0,740. El titremesi, kâğıt dokusu ve fotoğraf
+  bozulmaları F1'i **düşürmüyor** (model zaten bunlarla eğitildi).
+- İnce kalem kovalarında belirgin düşüş yok (1,5–2,5 px: 0,86–0,91; < 1,5 px yalnız foto / gerçekçide, 0,87–0,92).
+  Soluk kalem en zayıf kova (0,79–0,85) ama tek başına büyük kayıp değil. **Bu yüzden plandaki Canny ek kanal
+  eğitimi (Aşama 5, "ince/soluk duyarlılık belirgin düşükse") koşulu şu an sağlanmıyor.**
+
+### 3.4 Sahte duvarlar türlerine göre
+
+Sahte duvar = hiçbir doğru duvarla eşleşmeyen bulunan duvar (`olc.yp_nedeni`). Türler: **ölçü çizgisi** (duvar ölçüsü,
+cephe ölçüsü, uzatma çizgisi), **çerçeve** (kâğıt çerçevesi, kâğıt / görüntü kenarı), **yazı** (orta noktası bir yazı ya
+da sayı kutusunda; bu turda eklendi, Aşama 2'de "diğer" içindeydi), **diğer** (arsa çizgisi + kalanlar: eşya, X, kesikli
+çizgi, gerçek duvarın parçalanmış / kaymış kopyası).
+
+| Seviye | Model | Sahte duvar | ölçü çizgisi | çerçeve | yazı | diğer |
+|---|---|---|---|---|---|---|
+| yalin | unet24_v4 | 958 | 0 (%0) | 4 (%0) | 0 (%0) | 954 (%100) |
+| yalin | unet24_v5 | 634 | 0 (%0) | 3 (%0) | 0 (%0) | 631 (%100) |
+| temiz | unet24_v4 | 3813 | 1539 (%40) | 382 (%10) | 461 (%12) | 1431 (%38) |
+| temiz | unet24_v5 | 4109 | 1924 (%47) | 329 (%8) | 526 (%13) | 1330 (%32) |
+| el | unet24_v4 | 4486 | 2028 (%45) | 373 (%8) | 573 (%13) | 1512 (%34) |
+| el | unet24_v5 | 4460 | 1950 (%44) | 361 (%8) | 718 (%16) | 1431 (%32) |
+| kagit | unet24_v4 | 4060 | 1693 (%42) | 438 (%11) | 495 (%12) | 1434 (%35) |
+| kagit | unet24_v5 | 4334 | 1932 (%45) | 339 (%8) | 521 (%12) | 1542 (%36) |
+| foto | unet24_v4 | 3513 | 1138 (%32) | 481 (%14) | 483 (%14) | 1411 (%40) |
+| foto | unet24_v5 | 3689 | 1276 (%35) | 504 (%14) | 516 (%14) | 1393 (%38) |
+| gercekci | unet24_v4 | 3604 | 1318 (%37) | 401 (%11) | 560 (%16) | 1325 (%37) |
+| gercekci | unet24_v5 | 3808 | 1385 (%36) | 421 (%11) | 627 (%16) | 1375 (%36) |
+
+- İçerikli seviyelerde sahte duvarların **%32–47'si ölçü çizgisi**, %8–14'ü çerçeve, %12–16'sı yazı.
+- **v5 ölçü çizgisi sahte duvarlarını azaltmadı, artırdı** (temiz 1 539 → 1 924, kâğıt 1 693 → 1 932, gerçekçi
+  1 318 → 1 385). Temiz örnek eklemek duyarlılığı artırdı (temiz 0,861 → 0,891), ama model ölçü çizgisini duvardan
+  ayırmayı öğrenmedi. Olası neden (yorum, deneyle sınanmadı) veri değil, etiket: ölçü çizgisi maskede "arka plan" (0); aynı kalemli tek
+  çizgili ölçü çizgisi ile ince duvar arasındaki farkı (tik, sayı, duvara paralel kayma) modele öğretecek bir sinyal
+  yok. Aşama 2'deki "alan farkı" tanısı yalında doğru çıktı, temizde ana neden değil.
+- "Diğer"in büyük kısmı gerçek duvarın bölünmüş ya da kaymış kopyaları (yalında sahte duvarların hepsi "diğer":
+  yalında negatif içerik yok).
+
+### 3.5 İnce kalem kovaları (duyarlılık; parantezde doğru duvar sayısı)
+
+| Seviye | Model | <1.5 | 1.5-2.5 | 2.5-4 | >=4 | soluk |
+|---|---|---|---|---|---|---|
+| yalin | unet24_v4 | – | 0,904 (889) | 0,925 (2338) | 0,884 (4109) | – |
+| yalin | unet24_v5 | – | 0,932 (889) | 0,941 (2338) | 0,919 (4109) | – |
+| temiz | unet24_v4 | – | 0,866 (889) | 0,894 (2338) | 0,841 (4109) | – |
+| temiz | unet24_v5 | – | 0,903 (889) | 0,906 (2338) | 0,880 (4109) | – |
+| el | unet24_v4 | – | 0,912 (889) | 0,920 (2338) | 0,883 (4109) | 0,849 (350) |
+| el | unet24_v5 | – | 0,918 (889) | 0,912 (2338) | 0,885 (4109) | 0,854 (350) |
+| kagit | unet24_v4 | – | 0,861 (889) | 0,896 (2338) | 0,852 (4109) | – |
+| kagit | unet24_v5 | – | 0,894 (889) | 0,911 (2338) | 0,883 (4109) | – |
+| foto | unet24_v4 | 0,869 (145) | 0,876 (1636) | 0,881 (2970) | 0,861 (2498) | – |
+| foto | unet24_v5 | 0,855 (145) | 0,875 (1636) | 0,883 (2970) | 0,862 (2498) | – |
+| gercekci | unet24_v4 | 0,901 (101) | 0,871 (1632) | 0,886 (3147) | 0,851 (2374) | 0,826 (344) |
+| gercekci | unet24_v5 | 0,921 (101) | 0,868 (1632) | 0,885 (3147) | 0,850 (2374) | 0,794 (344) |
+
+### 3.6 Sonuç
+
+- `unet24_v5`: yalında açık kazanç, gerçekçide küçük ama gerçek gerileme. Gerçek krokiler gerçekçi seviyeye daha yakın
+  olduğu için **v5 temel modelin yerine geçmemeli; temel model `unet24_v4` kalır** (v5 silinmedi, ikisi de
+  `dataset/modeller/`).
+- Asıl darboğaz içerik: ölçü çizgisi (ve daha az yazı, çerçeve). Yeniden eğitim bunu çözmedi; ayrı sınıf gerekiyor
+  (plan: bölüm 4).
+- Bu turda yapılmayanlar (plan Görev 6): morfoloji adımlarının ölçü çizgisi YP'lerine etkisi (Step 3) ve geliştirme
+  seti görselleri (Step 4). Kullanıcının bu turdaki sırasında yoktu; ölçü çizgisi sınıfından sonra yapılması daha
+  anlamlı.
+
+## 4. Öneri: ölçü çizgisini ayrı sınıf yapmak (plan; bu turda başlanmadı)
+
+**Amaç:** model ölçü çizgisini "duvar değil" diye değil, **"ölçü çizgisi"** diye öğrensin. Tik, yanındaki sayı ve
+duvara paralel kayma bağlamı kayba girer; ölçü çizgisi sahte duvarları (%32–47) azalır.
+
+1. **Sentetik üretici (`sentetik/__init__.py`, `negatif.py`):** ölçü geometrisinin hepsi etikete yazılmalı. Şu an
+   duvar ölçüsü çizgisi, cephe ölçüleri, uzatma çizgileri ve çerçeveler `olcu_cizgileri` / `cerceve_cizgileri`de var;
+   **eksik olanlar:** duvar ölçüsündeki kısa uzatma çizgileri (`ko_ince`, %25), tik işaretleri (`_tik`: eğik / dik /
+   nokta / ok), oda içi oklu ölçü çizgisi (`oda_olcu`). Her biri için ideal geometri (titretmeden önce) ve kalem
+   kalınlığı kaydedilir. Görüntü değişmez (aynı tohumla aynı piksel): yalnız etiket büyür → `SURUM` 5.
+2. **Maske tanımı (`sentetik/maske.py`):** yeni sınıf **5 = ölçü** (ölçü çizgisi, uzatma, tik, oda içi ölçü).
+   Genişlik duvarınkiyle aynı kural: ideal çizgi etrafında G = max(3 px, 0,3 h) şerit; tik için kısa şerit. Önce
+   ölçü çizilir, sonra duvar: çakışan pikselde (duvarı kesen ölçü, duvara değen uzatma) **duvar kazanır**. Çerçeve,
+   arsa, yazı ve sayı ilk denemede 0 kalır (ölçü sınıfının etkisi ayrı görünsün; işe yararsa çerçeve ikinci adım).
+   Ortak maske tanımı değiştiği için A5'teki doğru iskelet / maske tanımına ek not gerekir; duvar (1) maskesi
+   değişmez.
+3. **Model ve kayıp (`model.py`, `egit.py`):** çıkış 1 → 2 kanal (duvar, ölçü), ikisi de sigmoid; kayıp her kanalda
+   BCE + Dice (ölçü kanalı ağırlığı 0,5'ten başlar). Duvar kanalı ve sonrası (eşik 0,5, morfoloji, iskelet, çizgi)
+   aynı kalır; isteğe bağlı tek kural: `p_ölçü > p_duvar` olan piksel duvar sayılmaz (ayar araması yok, iki hâli
+   de ölçülür).
+4. **Ölçüm:** ana ölçüt aynı (bütün parçalarla duvar F1); yanına ölçü çizgisi sahte duvar sayısı ve ölçü kanalı
+   piksel IoU. Karşılaştırma bu raporun tablosu gibi v4 / ölçülü model, altı seviye, eşli bootstrap; **gerçekçide
+   gerileme olmamalı** (önceden yazılacak ölçüt).
+5. **Riskler:** (i) ölçü çizgisi duvarla aynı kalemle ve duvara çok yakın çizildiğinde (`yakin`, `kesen`) model
+   gerçek ince duvarı ölçü sanabilir: duyarlılık düşebilir; ince kova ve soluk kova ayrıca izlenir. (ii) 512 px
+   kesit bağlamı tik ve sayıyı görmeye yetmeyebilir. (iii) Gerçek krokide ölçü çizgisi çizim alışkanlığı sentetikten
+   farklı olabilir (mimara sorulacak; görüşme 2'de "ölçü çizgileri ikinci renkle" kuralı zaten var).
+
+**Süre tahmini:**
+
+| İş | Süre |
+|---|---|
+| Etikete eksik geometri + maske sınıfı 5 + testler (TDD) | 3–4 saat (insan / oturum) |
+| Veri üretimi (sentetik_v5_10k ölçülü maske, ~12 400 görüntü, 1024) | ~1 saat (makine) |
+| Model 2 kanal + kayıp + eğitim (130 dk, v4 ile aynı ayar) | ~0,5 saat iş + 2,2 saat makine |
+| 6 seviye tahmin + ölçüm + eşli karşılaştırma + rapor | ~1,5 saat |
+| **Toplam** | **~8 saat (~3,5 saati makine)**; tek iş 3 saati aşmaz |
+
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
