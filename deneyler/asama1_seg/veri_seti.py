@@ -72,13 +72,13 @@ def olcekle(ornek: dict, uzun_kenar: int | None) -> dict:
         k["kose"] = [S(q) for q in k["kose"]]
     for y in e["sayilar"] + e["yazilar"]:
         y["kutu"] = [v * f for v in y["kutu"]]
-    for c in e.get("olcu_cizgileri", []) + e.get("cerceve_cizgileri", []):
+    for c in e.get("olcu_cizgileri", []) + e.get("cerceve_cizgileri", []) + e.get("olcu_ogeleri", []):
         c["a"], c["b"] = S(c["a"]), S(c["b"])
     if "kagit_koseleri" in e:                             # sürüm 4 (duvarlar_kagit kâğıt px'te kalır)
         e["kagit_koseleri"] = [S(q) for q in e["kagit_koseleri"]]
     e["cizgiler_olcekli"] = True                          # sentetik_v4_10k bundan önce üretildi: çizgiler asıl boyutta
     e["boyut_asil"], e["boyut"], e["h"] = e["boyut"], [g2.shape[1], g2.shape[0]], e["h"] * f
-    m = maske_ciz(g2.shape[:2], e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
+    m = maske_ciz(g2.shape[:2], e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"], olcu=e.get("olcu_ogeleri", ()))
     return {"goruntu": g2, "maske": m, "etiket": e}
 
 

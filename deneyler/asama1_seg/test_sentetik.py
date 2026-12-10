@@ -41,7 +41,7 @@ def test_maske_ortak_tanimla_ayni(ornekler):
     """Üreticinin maskesi, etiketten ortak tanımla çizilen maskeyle birebir aynı (eğitim = test kuralı)."""
     for o in ornekler.values():
         e = o["etiket"]
-        m = maske_ciz(o["maske"].shape, e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
+        m = maske_ciz(o["maske"].shape, e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"], olcu=e["olcu_ogeleri"])
         assert np.array_equal(m, o["maske"])
 
 
@@ -113,7 +113,7 @@ def test_veri_seti_yaz_oku_olcekle(tmp_path):
     o = veri_seti.oku(d, ids[0])
     assert max(o["goruntu"].shape[:2]) == 512 and o["goruntu"].shape[:2] == o["maske"].shape
     e = o["etiket"]
-    m = maske_ciz(o["maske"].shape, e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"])
+    m = maske_ciz(o["maske"].shape, e["duvarlar"], e["h"], e["acikliklar"], e["kolonlar"], olcu=e["olcu_ogeleri"])
     assert np.array_equal(m, o["maske"]) and e["plan_tohumu"] == 10 and "parametreler" in e
     with pytest.raises(ValueError):
         veri_seti.yaz(d, "bozuk", np.zeros((10, 10, 3), np.uint8), np.zeros((9, 10), np.uint8), {})
@@ -173,7 +173,8 @@ HEPSI = {"cephe_kenarlari": ["ust", "alt", "sol", "sag"], "ayni_kalem": True, "y
 
 @pytest.mark.parametrize("plan", [0, 6, 7])
 def test_negatifler_maskede_arka_plan(plan):
-    """Zorlanmış negatifler: ölçü, uzatma ve çerçeve çizgileri çizildi, etikette var ve maskede arka plan."""
+    """Zorlanmış negatifler: ölçü, uzatma ve çerçeve çizgileri çizildi, etikette var; maskede ölçü ve uzatma sınıf 5
+    (A4 ölçü sınıfı, 2026-12-10; önce 0), çerçeve arka plan; hiçbiri duvar değil."""
     o = uret(plan, 0, negatif=HEPSI)
     m, e = o["maske"], o["etiket"]
     turler = {c["tur"] for c in e["olcu_cizgileri"]} | {c["tur"] for c in e["cerceve_cizgileri"]}
@@ -182,7 +183,7 @@ def test_negatifler_maskede_arka_plan(plan):
     assert ("kagit_cercevesi" in turler) == e["parametreler"]["negatif"]["kagit_cercevesi"]
     assert e["parametreler"]["negatif"]["cephe_cizgi"] >= 4
 
-    def arka_pay(cizgiler):
+    def arka_pay(cizgiler, degerler=(0,)):
         ic = top = 0
         for c in cizgiler:
             for t in np.linspace(0.1, 0.9, 20):
@@ -190,12 +191,12 @@ def test_negatifler_maskede_arka_plan(plan):
                 y = int(round(c["a"][1] + (c["b"][1] - c["a"][1]) * t))
                 if 0 <= y < m.shape[0] and 0 <= x < m.shape[1]:
                     top += 1
-                    ic += m[y, x] == 0
+                    ic += m[y, x] in degerler
         return ic / max(1, top)
-    assert arka_pay([c for c in e["olcu_cizgileri"] if c["tur"] != "uzatma"]) >= 0.97
-    assert arka_pay([c for c in e["olcu_cizgileri"] if c["tur"] == "uzatma"]) >= 0.8   # duvara değen uç duvar
+    assert arka_pay([c for c in e["olcu_cizgileri"] if c["tur"] != "uzatma"], (5,)) >= 0.97
+    assert arka_pay([c for c in e["olcu_cizgileri"] if c["tur"] == "uzatma"], (5,)) >= 0.8   # duvara değen uç duvar
     if e["cerceve_cizgileri"]:
-        assert arka_pay(e["cerceve_cizgileri"]) >= 0.95
+        assert arka_pay(e["cerceve_cizgileri"], (0, 5)) >= 0.95   # zorlanmış dış cephe sırası çerçeveyle çakışabilir
 
 
 def test_negatif_cizgiler_goruntude_murekkep():
@@ -270,7 +271,8 @@ def test_seviyeler_ayni_dogru_cevap(seviyeli):
                 [(w["id"], w["a"], w["b"], w["cizgi"], w["kalinlik_px"]) for w in ref["duvarlar_kagit"]]
             assert [(o["duvar"], o["tur"]) for o in e["acikliklar"]] == [(o["duvar"], o["tur"]) for o in ref["acikliklar"]]
         for s in ("yalin", "el", "kagit"):
-            assert np.array_equal(seviyeli[(p, s)]["maske"], seviyeli[(p, "temiz")]["maske"])
+            d4 = lambda x: np.where(x == 5, 0, x)  # noqa: E731  (ölçü sınıfı içerikle gelir; yalında yok)
+            assert np.array_equal(d4(seviyeli[(p, s)]["maske"]), d4(seviyeli[(p, "temiz")]["maske"]))
 
 
 def test_temiz_seviye_bozulmasiz(seviyeli):
@@ -324,7 +326,7 @@ def test_kagit_koseleri(seviyeli):
                 assert np.allclose(k, [[0, 0], [W, 0], [W, H], [0, H]], atol=1)
             m = np.zeros((H, W), np.uint8)
             cv2.fillPoly(m, [np.round(k).astype(np.int32)], 1)
-            assert (o["maske"][m == 0] == 0).all()                                   # duvarlar kâğıdın içinde
+            assert np.isin(o["maske"][m == 0], (0, 5)).all()                                   # duvarlar kâğıdın içinde
 
 
 def test_olcekle_yeni_alanlar(seviyeli):

@@ -10,7 +10,10 @@ mürekkebin kendisi değil.
 - uçlar köşede max(k, G) / 2 uzatılır (L, T, artı birleşimlerde boşluk kalmaz);
 - açıklık: aralık duvar maskesinden çıkar; kapı 2, pencere 3, yalın boşluk 0; genişlik duvarınki;
 - kolon 4 (çokgen);
-- çizgisiz ("yok") duvar maskeye girmez; ölçü çizgisi, tik, sayı, yazı, kâğıt çizgisi, eşya, X, kesikli çizgi 0.
+- çizgisiz ("yok") duvar maskeye girmez; sayı, yazı, kâğıt çizgisi, çerçeve, arsa, eşya, X, kesikli çizgi 0;
+- ölçü (A4 ölçü sınıfı, 2026-12-10; `olcu` verilirse): ölçü / uzatma çizgisi, tik, oda içi oklu ölçü 5; ideal parça
+  etrafında G şerit (uçlar G/2 uzatılır); YALNIZ 0 olan piksele yazılır (duvar, açıklık, kolon kazanır: sınıf 1–4
+  `olcu` verilmemiş hâliyle birebir aynı). `olcu` verilmezse maske A3 / v4 ile aynı.
 
 Ana başarı ölçütü duvar F1'dir (uç noktası eşleşmesi, `deneyler/faz3_prototip/olc.asama1_olc`); bu maske piksel
 IoU / Dice ve toleranslı ölçüt içindir.
@@ -21,7 +24,8 @@ import math
 import cv2
 import numpy as np
 
-SINIFLAR = {0: "arka", 1: "duvar", 2: "kapi", 3: "pencere", 4: "kolon"}
+SINIFLAR = {0: "arka", 1: "duvar", 2: "kapi", 3: "pencere", 4: "kolon", 5: "olcu"}
+OLCU_SINIFI = 5
 ACIKLIK_SINIFI = {"kapi": 2, "pencere": 3, "bosluk": 0}
 
 
@@ -59,7 +63,7 @@ def _doldur(m, poli, deger):
         cv2.fillPoly(m, [np.round(poli * 4).astype(np.int32)], int(deger), cv2.LINE_8, shift=2)
 
 
-def maske_ciz(sekil, duvarlar, h: float, acikliklar=(), kolonlar=()) -> np.ndarray:
+def maske_ciz(sekil, duvarlar, h: float, acikliklar=(), kolonlar=(), olcu=()) -> np.ndarray:
     """sekil: (H, W); duvarlar: a, b, cizgi, kalinlik_px, id (sözlük ya da nesne); acikliklar: duvar, a, b, tur;
     kolonlar: köşe noktaları listesi ("kose") ya da a / b (eksenlere paralel dikdörtgen)."""
     m = np.zeros(sekil, np.uint8)
@@ -79,4 +83,10 @@ def maske_ciz(sekil, duvarlar, h: float, acikliklar=(), kolonlar=()) -> np.ndarr
             (x0, y0), (x1, y1) = _al(k, "a"), _al(k, "b")
             kose = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
         _doldur(m, np.array(kose, np.float32), 4)
+    if olcu:
+        G = tek_genislik(h)
+        o = np.zeros(sekil, np.uint8)
+        for c in olcu:
+            _doldur(o, _serit(_al(c, "a"), _al(c, "b"), G / 2, G / 2), 1)
+        m[(o == 1) & (m == 0)] = OLCU_SINIFI
     return m

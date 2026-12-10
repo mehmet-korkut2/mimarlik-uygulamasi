@@ -28,13 +28,13 @@ class _Yukari(nn.Module):
 
 
 class HafifUNet(nn.Module):
-    def __init__(self, taban: int = 24):
+    def __init__(self, taban: int = 24, cikis: int = 1):
         super().__init__()
         c = [taban, taban * 2, taban * 4, taban * 8, taban * 16]
         self.giris = _blok(3, c[0])
         self.inis = nn.ModuleList([_blok(c[i], c[i + 1]) for i in range(4)])
         self.cikis_yol = nn.ModuleList([_Yukari(c[i + 1], c[i], c[i]) for i in reversed(range(4))])
-        self.son = nn.Conv2d(c[0], 1, 1)
+        self.son = nn.Conv2d(c[0], cikis, 1)
 
     def forward(self, x):
         atl = [self.giris(x)]
@@ -78,9 +78,10 @@ class ResNet18UNet(nn.Module):
         return self.son(y)
 
 
-def model_kur(ad: str) -> nn.Module:
+def model_kur(ad: str, cikis: int = 1) -> nn.Module:
+    """cikis: 1 = duvar (A3 / v4); 2 = duvar + ölçü (A4 ölçü sınıfı, kanal 0 duvar, kanal 1 ölçü)."""
     if ad.startswith("unet"):                              # "unet24", "unet24_v4" (ek: yalnız ad)
-        return HafifUNet(int(ad[4:].split("_")[0] or 24))
+        return HafifUNet(int(ad[4:].split("_")[0] or 24), cikis)
     if ad == "resnet18":
         return ResNet18UNet(True)
     raise ValueError(ad)

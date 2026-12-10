@@ -96,6 +96,20 @@ def _tik(rg, mur, kalem, p, u, n, h, tur):
             kl.cizgi(rg, mur, kalem, [p, (p[0] + d[0] * s * 0.8, p[1] + d[1] * s * 0.8)], h)
 
 
+def tik_parcalari(p, u, n, h, tur) -> list:
+    """`_tik`in çizdiği işaretin ideal geometrisi (ölçü maskesi, sınıf 5): [(a, b)] parçalar. Nokta: kısa parça."""
+    s = 0.3 * h
+    if tur == "egik":
+        d = ((u[0] + n[0]) / math.sqrt(2), (u[1] + n[1]) / math.sqrt(2))
+        return [((p[0] - d[0] * s, p[1] - d[1] * s), (p[0] + d[0] * s, p[1] + d[1] * s))]
+    if tur == "dik":
+        return [((p[0] - n[0] * s, p[1] - n[1] * s), (p[0] + n[0] * s, p[1] + n[1] * s))]
+    if tur == "nokta":
+        r = 0.1 * h
+        return [((p[0] - u[0] * r, p[1] - u[1] * r), (p[0] + u[0] * r, p[1] + u[1] * r))]
+    return [(p, (p[0] + (u[0] + sg * n[0]) * s * 0.8, p[1] + (u[1] + sg * n[1]) * s * 0.8)) for sg in (1, -1)]
+
+
 def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None, seviye: str = "gercekci") -> dict:
     """negatif: `ng.secim` sonucunun üstüne yazılacak alanlar (testlerde zorlamak için). seviye: `SEVIYELER` anahtarı."""
     S = SEVIYELER[seviye]
@@ -244,6 +258,11 @@ def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None,
     merkez = (ox + pw * s / 2, oy + ph * s / 2)
     kutu_px = (ox, oy, ox + pw * s, oy + ph * s)
     olcu_cizgileri = []
+    olcu_ogeleri = []                                      # ölçü maskesi (sınıf 5): bütün ölçü çizimleri, ideal geometri
+
+    def _tik_k(rg_, mur_, kalem_, p_, u_, n_, h_, tur_):   # çizer ve geometriyi kaydeder (rastgele akış değişmez)
+        olcu_ogeleri.extend((a_, b_, "tik") for a_, b_ in tik_parcalari(p_, u_, n_, h_, tur_))
+        _tik(rg_, mur_, kalem_, p_, u_, n_, h_, tur_)
     for ol in (plan["olculer"] if S["icerik"] else []):
         a, b, L, u, n, k = geom[ol["duvar"]]
         if any(ng.kenar_duvari_mi(a, b, kutu_px, kn, h) for kn in sec["cephe_kenarlari"]):
@@ -264,10 +283,12 @@ def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None,
         if cizgili:
             kl.cizgi(rg, mur, ko_ince, kl.el_cizgisi(rg, Q(0, ofs), Q(L, ofs), h, titreme * 0.4), h)
             olcu_cizgileri.append((Q(0, ofs), Q(L, ofs), "duvar_olcu"))
+            olcu_ogeleri.append((Q(0, ofs), Q(L, ofs), "duvar_olcu"))
             for t in kesim:
-                _tik(rg, mur, ko, Q(t * L, ofs), u, nn, h, tik)
+                _tik_k(rg, mur, ko, Q(t * L, ofs), u, nn, h, tik)
                 if rng.random() < 0.25:
                     kl.cizgi(rg, mur, ko_ince, [Q(t * L, k / 2 + 0.2 * h), Q(t * L, ofs + 0.3 * h)], h)
+                    olcu_ogeleri.append((Q(t * L, k / 2 + 0.2 * h), Q(t * L, ofs + 0.3 * h), "kisa_uzatma"))
         boy = h * yazi_olcek * rng.uniform(0.8, 1.2)
         aci = _okuma_acisi(u) + (180 if rng.random() < 0.1 else 0)
         for (t0, t1), metin in zip(zip(kesim, kesim[1:]), ol["metinler"]):
@@ -285,9 +306,10 @@ def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None,
     c_ciz, c_say, cerceve_cizgileri = [], [], []
     if S["icerik"]:
         c_ciz, c_say = ng.cephe_olculeri(rng, mur, kd, ko, sec, [(g[0], g[1]) for g in geom.values()], kutu_px,
-                                         dis_k if stil != "tek" else 0.0, h, _tik, tik, yaz_fn, _sayi, rg=rg)
+                                         dis_k if stil != "tek" else 0.0, h, _tik_k, tik, yaz_fn, _sayi, rg=rg)
         cerceve_cizgileri = ng.cerceveler(rng, mur, kd, ko, sec, (Wp, Hp), kutu_px, h, rg=rg)
     olcu_cizgileri += c_ciz
+    olcu_ogeleri += c_ciz
     sayilar += c_say
     # etiketler ve karıştırıcılar
     for e in (plan["etiketler"] if S["icerik"] else []):
@@ -308,8 +330,9 @@ def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None,
             if e["tur"] == "oda_olcu":                     # oda içi ölçü: oklu çizgi + sayı
                 r = e["ok"] * s * 0.35
                 kl.cizgi(rg, mur, ko_ince, [(c[0] - r, c[1] + 0.5 * h), (c[0] + r, c[1] + 0.5 * h)], h)
+                olcu_ogeleri.append(((c[0] - r, c[1] + 0.5 * h), (c[0] + r, c[1] + 0.5 * h), "oda_olcu"))
                 for sg in (1, -1):
-                    _tik(rg, mur, ko, (c[0] + sg * r, c[1] + 0.5 * h), (sg * 1.0, 0.0), (0.0, 1.0), h, "ok")
+                    _tik_k(rg, mur, ko, (c[0] + sg * r, c[1] + 0.5 * h), (sg * 1.0, 0.0), (0.0, 1.0), h, "ok")
             kalem = kd if e["tur"] == "oda" else ko
             kutu = _yaz(rg, mur, kalem, uslup, e["metin"], c, h * e["boy"] * yazi_olcek, rng.normal(0, 4), basili)
             if kutu:
@@ -361,7 +384,8 @@ def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None,
         y["kutu"] = tasi_kutu(y["kutu"])
     olcu_et = [{"a": tasi(a), "b": tasi(b), "tur": t} for a, b, t in olcu_cizgileri]
     cerceve_et = [{"a": tasi(a), "b": tasi(b), "tur": t} for a, b, t in cerceve_cizgileri]
-    maske = maske_ciz(foto.shape[:2], duvar_et, h_son, aciklik_et, kolon_et)
+    olcu_oge_et = [{"a": tasi(a), "b": tasi(b), "tur": t} for a, b, t in olcu_ogeleri]
+    maske = maske_ciz(foto.shape[:2], duvar_et, h_son, aciklik_et, kolon_et, olcu=olcu_oge_et)
     parametreler = {"seviye": dict(S), "plan": plan["parametreler"], "kagit": kp, "sahne": sp, "fotograf": fp,
                     "cizim": {"duvar_stili": stil, "kalin_tek": bool(kalin_tek and stil == "tek"),
                               "duvar_kalemi": kd.parametreler(), "olcu_kalemi": olcu_tur, "olcu_kalem": ko.parametreler(),
@@ -376,7 +400,8 @@ def uret(plan_tohumu: int, gorunum_tohumu: int = 0, negatif: dict | None = None,
     etiket = {"surum": SURUM, "seviye": seviye, "plan_tohumu": plan_tohumu, "gorunum_tohumu": gorunum_tohumu, "h": h_son,
               "boyut": [foto.shape[1], foto.shape[0]], "siniflar": SINIFLAR, "duvarlar": duvar_et,
               "acikliklar": aciklik_et, "kolonlar": kolon_et, "sayilar": sayilar, "yazilar": yazi_kutulari,
-              "olcu_cizgileri": olcu_et, "cerceve_cizgileri": cerceve_et, "duvarlar_kagit": duvarlar_kagit,
+              "olcu_cizgileri": olcu_et, "cerceve_cizgileri": cerceve_et, "olcu_ogeleri": olcu_oge_et,
+              "duvarlar_kagit": duvarlar_kagit,
               "kagit_koseleri": kagit_koseleri,
               "parametreler": parametreler}
     return {"goruntu": foto, "maske": maske, "etiket": etiket}
