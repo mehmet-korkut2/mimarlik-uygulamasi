@@ -397,6 +397,14 @@ Dördü birlikte tutarsa "başarılı". Biri tutmazsa "başarısız" yazılır; 
   değişmez; üretici yalnız etikete yazar, görüntü piksel piksel aynı olmalı: testle denetlenir). Değişen yalnız
   maskede yeni sınıf 5 (ölçü) ve modelin 2. çıkış kanalı. Eğitim ayarları v4 ile aynı (130 dk, toplu 4, lr 1e-3,
   fp32, 512 kesit, aynı doğrulama alt kümesi; en iyi checkpoint duvar kanalı piksel IoU'suyla).
+- **Düzeltme (2026-12-10, eğitimden ve sonuçlardan ÖNCE):** "aynı görüntüler" uygulanamadı. Aşama 1'de içerik ve
+  görünüm rastgele akışları ayrıldığı için (Aşama 1 kararı; bu planın "Gerçekçi seviye ≠ v4 görüntüleri" riski)
+  şimdiki üretici aynı tohumla `sentetik_v4_10k` görüntülerini vermiyor (test: v4 görüntüsüyle eşitlik ölçü
+  değişikliğinden ÖNCE de tutmuyordu). Bunun yerine `sentetik_v6_10k`: aynı plan tohumları (0–9 999, görünüm 0),
+  aynı küme bölünmesi, `gercekci` seviye, şimdiki üretici → dağılım v4 ile aynı, örnekler farklı. Ölçü etiketi
+  eklemenin görüntüyü değiştirmediği Aşama 1 seviye görüntüleriyle piksel piksel denetlendi
+  (`test_olcu.test_goruntu_degismez`). Bedeli: v4 / v6 farkına "aynı ayarla iki eğitim arası" oynaklık da karışır
+  (ölçülmedi; ANA eşik +0,03 bu oynaklıktan büyük seçilmişti).
 - **Maske sınıf 5:** ölçü çizgisi (duvar ölçüsü, cephe ölçüsü), uzatma çizgileri (cephe ve duvar ölçüsündeki kısa
   uzatmalar), tik işaretleri (eğik, dik, nokta, ok), oda içi oklu ölçü çizgisi. İdeal geometri etrafında
   G = max(3 px, 0,3 h) şerit. Yalnız sınıf 0 olan piksellere yazılır: duvar / kapı / pencere / kolon maskesi v4 ile
