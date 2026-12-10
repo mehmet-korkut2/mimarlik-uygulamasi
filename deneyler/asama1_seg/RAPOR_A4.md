@@ -418,6 +418,48 @@ Dördü birlikte tutarsa "başarılı". Biri tutmazsa "başarısız" yazılır; 
 - **Sonraki iş için "en iyi model":** dört ölçüt tutarsa `unet24_v6`, tutmazsa `unet24_v4` (temel model). Aşama 3'te
   kalan iki iş (morfolojinin ölçü YP etkisi, geliştirme seti görselleri) bununla yapılır.
 
+### 5.1 Ölçü çizgisi çeşitleri: üreticide olanlar ve geliştirme setinde görülüp olmayanlar
+
+Kaynak: `sentetik/__init__.py`, `sentetik/negatif.py` (kod) ve geliştirme seti krokileri i01, i02, i06, i07, i08, i09
+(yalnız gözle; test krokileri ve m01 açılmadı).
+
+**Üreticinin çizdiği ölçü çeşitleri (hepsi bu turdan sonra maskede sınıf 5):**
+
+| Çeşit | Ayrıntı |
+|---|---|
+| Duvar ölçüsü, tikli | Duvara paralel, ofset 0,6–1,6 h (`yakin`: 0,35–0,6 h); ikinci sıra +1,5–2,5 h. Krokide çizgili ölçü oranı %30–95. |
+| Tik türleri | Eğik (%45), dik çubuk (%30), nokta (%10), ok başı (%15); bir krokide tek tür. |
+| Kısa uzatma çizgisi | Duvar ölçüsünde, tik başına %25: duvardan ölçü çizgisinin biraz ötesine. |
+| Tiksiz / çizgisiz ölçü | Yalnız sayı, duvarın yanında (çizgili olmayan ölçüler ve `deger_mi` %15). |
+| Duvarı kesen ölçü | %4: sayı duvarın üstünde, çizgi yok. |
+| Cephe ölçüsü (zincir) | Plan kenarı boyunca 1–3 sıra (bölümlü zincir + toplam), uçlarda 0–0,8 h taşma, tikli. |
+| Uzun uzatma çizgileri | Cephe ölçüsünde, kırılma noktası başına %85; duvardan en dış sıranın ötesine. |
+| Oda içi oklu ölçü | Kısa, yalnız yatay, iki ucu ok, ortasında sayı. |
+| Kalem | Duvarla aynı kalem %62 (bir kısmı aynı kalınlıkta), kırmızı %28, mavi %5, yeşil %5; ölçü çizgisi kalemi 0,7 kat ince. |
+
+**Geliştirme setinde görülüp üreticide OLMAYAN (ya da çok dar kapsanan) çeşitler:**
+
+1. **Oda içinde duvardan duvara uzun ölçü çizgisi, dikey olanlar dahil** (i07: oda başına yatay ve dikey çift oklu
+   çizgiler; i08: kırmızı, ok uçları duvara değiyor, bazıları birkaç odayı geçiyor; i01: "6,05" koridor boyunca uzun
+   dikey çizgi, uçlarında çubuk). Üreticideki oda içi ölçü yalnız yatay ve kısa. **En önemli eksik:** bu çizgiler
+   duvara paralel ve duvar boyunda; modelin en kolay duvar sanacağı tür.
+2. **Kesikli / noktalı ölçü çizgisi** (i02: "300" duvardan duvara kesikli çizgi, uçta nokta). Üreticide kesikli çizgi
+   yalnız teras / saçak için (maskede 0).
+3. **Duvarın üstüne çizilmiş zincir bölme tikleri** (i01: zincir ölçünün bölme işaretleri doğrudan duvar çizgisinin
+   üstünde, sayılar duvara bitişik). Üreticide tik yalnız ayrı ölçü çizgisinde.
+4. **Elemanlar arası açıklık ölçüsü** (i08: duvar ile arsa / çerçeve arası "1 m", "3,6 m", "2,25 m" kısa oklu
+   çizgiler, duvara dik). Üreticide ölçü hep bir duvarın boyunu verir.
+5. **Dış uzun oklu toplam ölçü, uzatma çizgisi olmadan** (i07: "14,8", "16,8" serbest çift oklu çizgiler planın
+   dışında). Üreticide cephe ölçüsü kenara bağlı ve uzatmalı; serbest uzun ok yok.
+6. **Sayının altına çizgi / karalama** (i02 "1000", "1100"; i09 sayı altı dalgalı çizgi). Küçük, ama kısa yatay
+   çizgi olarak sahte duvar adayı.
+
+Görülüp üreticide **olan**: dik çubuk tikli zincir ve toplam sıraları (i06), eğik / çarpı tikler ve kesişen uzatma
+çizgileri (i09), kırmızı ölçü kalemi (i08), ok başlı ölçü (i07, i08).
+
+Not: 1 ve 5 eğitimde hiç görülmediği için ölçü kanalı onları tanımayabilir; geliştirme seti görselleri (bölüm 6)
+bunu gözle gösterir. Üreticiye eklenmeleri ayrı iş (bu turda yapılmadı).
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.

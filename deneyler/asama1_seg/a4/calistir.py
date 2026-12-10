@@ -35,7 +35,8 @@ def ozet(sonuclar: list[dict]) -> dict:
         p, rr = es / b if b else 0.0, es / d if d else 0.0
         return {"f1_ort": round(float(np.mean([r[anahtar]["f1"] for r in sonuclar])), 4),
                 "kesinlik": round(p, 4), "duyarlilik": round(rr, 4),
-                "f1_toplam": round(2 * p * rr / (p + rr), 4) if p + rr else 0.0}
+                "f1_toplam": round(2 * p * rr / (p + rr), 4) if p + rr else 0.0,
+                "eslesen": es, "bulunan": b, "dogru": d}
     ince = {}
     for k in sonuclar[0]["ince"]:
         d = sum(r["ince"][k]["dogru"] for r in sonuclar)
