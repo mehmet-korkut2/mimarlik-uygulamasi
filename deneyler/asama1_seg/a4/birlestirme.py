@@ -300,30 +300,33 @@ def test(surec: int = 4) -> dict:
 GELISTIRME = ("i01", "i02", "i06", "i07", "i08", "i09")
 
 
-def gelistirme_olc_p(k: str, p: np.ndarray, h: float, ayar0: dict, b: dict | None) -> dict:
+def gelistirme_olc_p(k: str, p: np.ndarray, h: float, ayar0: dict, b: dict | None,
+                     olcum_h: float | None = None) -> dict:
     """Geliştirme krokisi, verilen olasılık: duvar P/R/F1, YP + YN, duvar artığı (kopya / yarım; Deney 1 kuralı:
-    nedeni "diğer" / "yazı" olan eşleşmeyen parça bir doğru duvarın üstündeyse), kapatılan boşluk vekili."""
+    nedeni "diğer" / "yazı" olan eşleşmeyen parça bir doğru duvarın üstündeyse), kapatılan boşluk vekili.
+    h: çıkarım (temizleme, iskelet); olcum_h: ölçüm birimi (eşleşme, artık, boşluk; verilmezse h)."""
     from deneyler.asama1_seg.a4.gelistirme_olc import _etiket, _neden_grubu, dogru_kur, yoksay_suz
     from deneyler.asama1_seg.a4.morfoloji import maske_temizle
     from deneyler.asama1_seg.a4.olc import duvar_olc, yp_nedeni
     from deneyler.asama1_seg.a4.yazi_bastir import artik_duvari
+    H = h if olcum_h is None else olcum_h
     e = _etiket(k)
-    dogru, yoksay, et = dogru_kur(e, h, False)
-    isk, _ = yoksay_suz(birlesik_iskelet(maske_temizle(p, h, ayar0), h, ayar0, b), yoksay, h)
-    r = duvar_olc(isk, dogru, h, (e["boyut"][1], e["boyut"][0]), et)
+    dogru, yoksay, et = dogru_kur(e, H, False)
+    isk, _ = yoksay_suz(birlesik_iskelet(maske_temizle(p, h, ayar0), h, ayar0, b), yoksay, H)
+    r = duvar_olc(isk, dogru, H, (e["boyut"][1], e["boyut"][0]), et)
     es = r["eslesme"]
     eb = set(es.values())
     ka = {"kopya": 0, "yarim": 0}
     for w in isk.duvarlar:
-        if w.id in eb or _neden_grubu(yp_nedeni(w, et, h)) not in ("diger", "yazi"):
+        if w.id in eb or _neden_grubu(yp_nedeni(w, et, H)) not in ("diger", "yazi"):
             continue
-        d = artik_duvari(w, dogru, h)
+        d = artik_duvari(w, dogru, H)
         if d is not None:
             ka["kopya" if d in es else "yarim"] += 1
-    gb = gelistirme_bosluklari(e["duvarlar"], h)
+    gb = gelistirme_bosluklari(e["duvarlar"], H)
     d = r["duvar"]
     return {"duvar": d, "yp_yn": d["bulunan"] - d["eslesen"] + d["dogru"] - d["eslesen"], "artik": ka,
-            "bosluk": len(gb), "kapali_bosluk": acik_kapali(isk, gb, h)}
+            "bosluk": len(gb), "kapali_bosluk": acik_kapali(isk, gb, H)}
 
 
 def _hs():

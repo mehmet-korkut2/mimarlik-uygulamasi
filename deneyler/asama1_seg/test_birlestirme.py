@@ -68,3 +68,19 @@ def test_gelistirme_bosluklari():
     assert len(b) == 1
     (p, q), = b
     assert sorted((p[0], q[0])) == [10 * H, 14 * H]
+
+
+def test_olcum_h_cikarim_h_den_ayri():
+    """olcum_h verilmezse eski davranış; verilirse yalnız ölçüm birimi değişir (çıkarım aynı h ile)."""
+    import pytest
+    from deneyler.asama1_seg.a4.birlestirme import ayar_oku_b, gelistirme_olc_p
+    from deneyler.asama1_seg.a4.calistir import ayar_oku
+    from deneyler.asama1_seg.a4.gelistirme_etiket import olasilik
+    try:
+        p = olasilik("i09", "unet24_v4")["p_d"]
+    except Exception:
+        pytest.skip("geliştirme verisi yok")
+    a, b = ayar_oku(), ayar_oku_b()
+    x = gelistirme_olc_p("i09", p, 28.26, a, b)
+    assert gelistirme_olc_p("i09", p, 28.26, a, b, olcum_h=28.26) == x
+    assert gelistirme_olc_p("i09", p, 28.26, a, b, olcum_h=1.0)["duvar"]["f1"] < x["duvar"]["f1"]

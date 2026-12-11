@@ -1447,7 +1447,7 @@ değiştirilmeden bir kez çalıştırılacak. Bu turda test krokileri ve m01 a�
 | Parça birleştirme | `a4/birlestirme.json` (ce09e35): açı ≤ 15°, dik ≤ 1,5 h, boşluk ≤ 1,5 h, T koruma yok; kod `a4/birlestirme.birlesik_iskelet` (f5df901) |
 | Bölme | `dogru.bol` (doğru tarafla aynı birim; "Ürüne geçerken yapılacaklar" maddesi geçerli) |
 | Ölçüt | Ana: bütün parçalarla duvar F1 (`olc.duvar_olc`, ≤ 3 h, ≤ 10°, Macar). İkincil: duvar_2h, kesinlik / duyarlılık, YP + YN, ince duvar kovaları. Karşılaştırma: aynı hatta v4 (birleştirmesiz). |
-| h | **Ana: sabit h = 0,0138 × uzun kenar (2048'de 28,3 px).** İkincil: kroki başına h (`a4/kroki_h.py`, donmuş doğru iskeletten T). |
+| h | **Ana: sabit h = 0,0138 × uzun kenar (2048'de 28,3 px)** (kullanıcı onayı 2026-12-11). İkincil 1: **model tahmini h** (§18, `a4/model_h.py`; ürünün yapabileceği yöntem). İkincil 2: kroki başına doğru h (`a4/kroki_h.py`, donmuş doğru iskeletten T). Üçü de aynı ölçüm birimiyle karşılaştırılır (§18'deki düzen). |
 
 **h seçimi Claude'un kararı, kontrol edilmeli.**
 - Geliştirme setinde ana sonuç kroki başına h'ydi. Ama o yöntem h'yi doğru duvarlardan ölçüyor: A5'te doğru iskeleti
@@ -1571,6 +1571,35 @@ oluşturuyor: tek duvar yerine iki paralel kenar ve kısa parçalar. Yani eşle�
 - Ölçü çizgisi taslağı yok (v4'te ölçü kanalı yok); ölçü çizgilerini Claude incelemede ya da kullanıcı cevapta
   işaretler.
 - "Eksik duvar" eklemek için koordinat gerekiyor. Kullanıcı yerini tarif eder, Claude incelemede ekler.
+
+## 18. Modelin kendi bulduğu duvarlardan h (kullanıcı kararı 2026-12-11) — yöntem SONUÇLARDAN ÖNCE
+
+Amaç: kroki başına h'yi doğru iskelet olmadan, yalnız modelin çıktısından ve fotoğraftan tahmin etmek (ürünün
+yapabileceği yöntem). Geliştirme setinde **bir kez** ölçülür; **ayar araması yok**. Eşikler aşağıda, ölçümden önce
+Claude'un seçimi; sonuç kötü çıksa da değiştirilmez. Kod: `a4/model_h.py` (testler `test_model_h.py`).
+
+**Yöntem:**
+1. Sabit h₀ = 0,0138 × 2048 ile A5 adayının (v4 + birleştirme, §15) iskeleti.
+2. **Emin duvarlar:** boy ≥ 3 h₀ ve parça boyunca ortalama olasılık ≥ 0,8.
+3. **Kalem genişliği:** koyuluk > 40 olan mürekkep maskesinden, emin duvarların ±40 px koridoru çıkarılarak;
+   iskelet üzerindeki uzaklık dönüşümünün ortancası × 2.
+4. **Üslup (tek / çift):** her emin duvarın dik profilinde (`kroki_h._profil`, yarı yükseklik bölgeleri) oy:
+   - profilin ortası koyu bölgede değil ve iki yanında koyu bölge var → çift (iki yüzlü duvar);
+   - ortası koyu bölgede ve o bölge kalem genişliğinin ≥ 3 katı → çift (dolu / taralı); değilse tek.
+   Çoğunluk; eşitlikte tek.
+5. **T** = emin duvarların `kroki_h.duvar_kalinligi` ortancası (seçilen üslupla); **h = T / oran(üslup)**,
+   oranlar `a4_kroki_h.json` kalibrasyonundan (tek 0,2402, çift 0,9583; sentetik doğrulama yarısı).
+6. 3'ten az duvar ölçülebilirse sabit h₀ (yedek).
+
+**Ölçüm (bir kez):**
+- Geliştirme (i01, i02, i06–i09): kroki başına h_model, üslup (doğrusu `kroki_h.CIFT_KROKI`, elle), h_model /
+  h_kroki oranı. Duvar F1 (A5 adayı), çıkarım h ∈ {sabit, model, kroki}; **ölçüm birimi iki h'de ayrı ayrı**
+  (kroki başına h ve sabit h). Çıkarım h'si değişince morfoloji, birleştirme ve en kısa parça eşikleri değişir; ölçüm
+  birimi sabit tutulduğu için sütunlar karşılaştırılabilir. Bunun için `gelistirme_olc_p`'ye `olcum_h` eklendi
+  (verilmezse eski davranış; test `test_olcum_h_cikarim_h_den_ayri`).
+- Sentetik gerçekçi test (`kroki_h` kalibrasyonunun test yarısıyla aynı ilk 150 plan, kayıtlı v4 olasılıkları):
+  h_model / h_gerçek oranı (ortanca, %10–90, 1,5 ve 2 kat içinde), üslup doğruluğu, yedeğe düşme sayısı.
+- Karşılaştırma noktası: `kroki_h`'nin (doğru iskeletten) sentetik testi 1,5 kat içinde %95,3, 2 kat içinde %100.
 
 ## Ürüne geçerken yapılacaklar
 
