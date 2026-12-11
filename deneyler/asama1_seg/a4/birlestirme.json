@@ -1,0 +1,23 @@
+{
+ "aciklama": "RAPOR_A4 §11 Deney 3: parça birleştirme, sentetik doğrulamada (gercekci + el, 300+300) seçilen ayar. Test ve geliştirme ölçümünden ÖNCE commit.",
+ "secilen": {
+  "aci": 15,
+  "dik_h": 1.5,
+  "bosluk_h": 1.5,
+  "t_kisa_h": 0
+ },
+ "secim": {
+  "secilen": {
+   "aci": 15,
+   "dik_h": 1.5,
+   "bosluk_h": 1.5,
+   "t_kisa_h": 0
+  },
+  "skor": 0.7614,
+  "skor_v4": 0.7227,
+  "en_yuksek": 0.7614,
+  "kapama": 0.0576,
+  "kapama_v4": 0.049
+ },
+ "izgara_kosesi": "A ve D ızgaranın üst ucunda; ızgara önceden konduğu için genişletilmedi"
+}

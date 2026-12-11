@@ -197,11 +197,17 @@ def _sentetik_bir(arg):
     ac = [(o.a, o.b) for o in D.acikliklar]
     Dc = _cizgili(D)
     ps0 = parcalar(iskelet_cikar(m, ayar.get("iskelet", "zhang")), h, {**ayar, "en_kisa_h": 0.0}, m)
-    out = {}
+    kapi = [o.tur == "kapi" for o in D.acikliklar]
+    out, k_v4 = {}, None
     for b in bler:
         B = maske_iskelet(m, h, ayar) if b is None else _ham_iskelet(ps0, h, (m.shape[1], m.shape[0]), ayar, b)
         r, _ = _f1(_cizgili(B), Dc, h)
-        out[_anahtar(b)] = (r["eslesen"], r["bulunan"], r["dogru"], r["f1"], sum(acik_kapali(B, ac, h)), len(ac))
+        kp = acik_kapali(B, ac, h)
+        if b is None:
+            k_v4 = kp
+        yeni = [x and not y for x, y in zip(kp, k_v4)] if k_v4 is not None else [False] * len(kp)
+        out[_anahtar(b)] = (r["eslesen"], r["bulunan"], r["dogru"], r["f1"], sum(kp), len(ac), sum(yeni),
+                            sum(y and kk for y, kk in zip(yeni, kapi)), sum(kapi))
     return out
 
 
@@ -221,7 +227,8 @@ def sentetik_olc(model_ad: str, seviyeler, kume: str, bler: list, surec: int = 4
                 oz[a] = {"f1_ort": round(float(X[:, 3].mean()), 4), "kesinlik": round(E / B, 4) if B else 0.0,
                          "duyarlilik": round(E / D, 4) if D else 0.0, "eslesen": int(E), "bulunan": int(B),
                          "dogru": int(D), "yp_yn": int(B - E + D - E), "kapali_aciklik": int(X[:, 4].sum()),
-                         "aciklik": int(X[:, 5].sum())}
+                         "aciklik": int(X[:, 5].sum()), "yanlis_kapatilan": int(X[:, 6].sum()),
+                         "yanlis_kapatilan_kapi": int(X[:, 7].sum()), "kapi": int(X[:, 8].sum())}
             out[s] = {"ornek": len(ids), "ayar": oz}
             print(s, kume, len(ids), f"{time.time() - t0:.0f} s", flush=True)
     return out
@@ -272,3 +279,184 @@ def ara(surec: int = 4, n: int | None = None) -> dict:
     _sonuc_yaz(S)
     print(json.dumps(S["secim"], ensure_ascii=False))
     return S["secim"]
+
+
+def ayar_oku_b() -> dict | None:
+    return json.loads(AYAR_DOSYA.read_text(encoding="utf-8"))["secilen"]
+
+
+def test(surec: int = 4) -> dict:
+    b = ayar_oku_b()
+    assert b is not None, "seçim: birleştirme yok"
+    r = sentetik_olc("unet24_v4", TEST_SEVIYELERI, "test", [None, b], surec)
+    S = _sonuc_oku()
+    S["test"] = r
+    _sonuc_yaz(S)
+    return r
+
+
+# ---------------------------------------------------------------- geliştirme krokileri
+
+GELISTIRME = ("i01", "i02", "i06", "i07", "i08", "i09")
+
+
+def gelistirme_olc_p(k: str, p: np.ndarray, h: float, ayar0: dict, b: dict | None) -> dict:
+    """Geliştirme krokisi, verilen olasılık: duvar P/R/F1, YP + YN, duvar artığı (kopya / yarım; Deney 1 kuralı:
+    nedeni "diğer" / "yazı" olan eşleşmeyen parça bir doğru duvarın üstündeyse), kapatılan boşluk vekili."""
+    from deneyler.asama1_seg.a4.gelistirme_olc import _etiket, _neden_grubu, dogru_kur, yoksay_suz
+    from deneyler.asama1_seg.a4.morfoloji import maske_temizle
+    from deneyler.asama1_seg.a4.olc import duvar_olc, yp_nedeni
+    from deneyler.asama1_seg.a4.yazi_bastir import artik_duvari
+    e = _etiket(k)
+    dogru, yoksay, et = dogru_kur(e, h, False)
+    isk, _ = yoksay_suz(birlesik_iskelet(maske_temizle(p, h, ayar0), h, ayar0, b), yoksay, h)
+    r = duvar_olc(isk, dogru, h, (e["boyut"][1], e["boyut"][0]), et)
+    es = r["eslesme"]
+    eb = set(es.values())
+    ka = {"kopya": 0, "yarim": 0}
+    for w in isk.duvarlar:
+        if w.id in eb or _neden_grubu(yp_nedeni(w, et, h)) not in ("diger", "yazi"):
+            continue
+        d = artik_duvari(w, dogru, h)
+        if d is not None:
+            ka["kopya" if d in es else "yarim"] += 1
+    gb = gelistirme_bosluklari(e["duvarlar"], h)
+    d = r["duvar"]
+    return {"duvar": d, "yp_yn": d["bulunan"] - d["eslesen"] + d["dogru"] - d["eslesen"], "artik": ka,
+            "bosluk": len(gb), "kapali_bosluk": acik_kapali(isk, gb, h)}
+
+
+def _hs():
+    from deneyler.asama1_seg.a4.gelistirme_etiket import H_ORAN, UZUN
+    kh = json.loads((KOK / "sonuclar" / "a4_kroki_h.json").read_text(encoding="utf-8"))["krokiler"]
+    return {"kroki_h": {k: kh[k]["h"] for k in GELISTIRME}, "sabit_h": {k: H_ORAN * UZUN for k in GELISTIRME}}
+
+
+def gelistirme() -> dict:
+    from deneyler.asama1_seg.a4.calistir import ayar_oku
+    from deneyler.asama1_seg.a4.gelistirme_etiket import olasilik
+    ayar0, b = ayar_oku(), ayar_oku_b()
+    out = {}
+    for hm, H in _hs().items():
+        out[hm] = {}
+        for k in GELISTIRME:
+            p = olasilik(k, "unet24_v4")["p_d"]
+            out[hm][k] = {"v4": gelistirme_olc_p(k, p, H[k], ayar0, None),
+                          "v4_birlestirme": gelistirme_olc_p(k, p, H[k], ayar0, b)}
+            print(hm, k, {s: x["duvar"]["f1"] for s, x in out[hm][k].items()}, flush=True)
+    S = _sonuc_oku()
+    S["gelistirme"] = out
+    _sonuc_yaz(S)
+    return out
+
+
+def ince_ayar_olc() -> dict:
+    """§12 Deney 4'ün birleştirmeli ölçümü: kayıtlı dışarıdaki-kroki olasılıkları (dataset/a4_ince_ayar)."""
+    from deneyler.asama1_seg.a4.calistir import ayar_oku
+    from deneyler.asama1_seg.a4.ince_ayar import TOHUMLAR, model_adi, olasilik
+    ayar0, b = ayar_oku(), ayar_oku_b()
+    S = _sonuc_oku()
+    R = S.setdefault("ince_ayar", {})
+    hs = _hs()
+    for t in (0, *TOHUMLAR):
+        isler = [(model_adi(t, 0), k) for k in GELISTIRME] + [(model_adi(t, 5, k), k) for k in GELISTIRME]
+        for ad, k in isler:
+            a = f"{ad}:{k}"
+            if a in R:
+                continue
+            p = olasilik(ad, k)
+            R[a] = {hm: {"duvar": gelistirme_olc_p(k, p, H[k], ayar0, b)["duvar"]} for hm, H in hs.items()}
+            print(a, {hm: v["duvar"]["f1"] for hm, v in R[a].items()}, flush=True)
+            _sonuc_yaz(S)
+    return R
+
+
+# ---------------------------------------------------------------- tablolar
+
+def _f(x, n=3):
+    return "—" if x is None else f"{x:.{n}f}".replace(".", ",")
+
+
+def _d(x):
+    return f"{x:+.3f}".replace(".", ",")
+
+
+def tablolar() -> str:
+    from deneyler.asama1_seg.a4.gelistirme_olc import birini_disarida_birak
+    S, L = _sonuc_oku(), []
+    if "arama" in S:
+        A = S["arama"]
+        sv = list(A)
+        sk = {a: float(np.mean([A[s]["ayar"][a]["f1_ort"] for s in sv])) for a in A[sv[0]]["ayar"]}
+        kp = {a: sum(A[s]["ayar"][a]["kapali_aciklik"] for s in sv) / sum(A[s]["ayar"][a]["aciklik"] for s in sv)
+              for a in sk}
+        L += ["#### Arama (sentetik doğrulama, " + " + ".join(sv) + "; ilk 12 ve v4)", "",
+              "| Ayar (A° / D h / G h / T h) | Skor | " + " | ".join(sv) + " | Kapalı açıklık oranı |",
+              "|---|---|" + "---|" * len(sv) + "---|"]
+        for a in sorted(sk, key=lambda a: -sk[a])[:12] + ["v4"]:
+            L.append(f"| {a} | {_f(sk[a], 4)} | " + " | ".join(_f(A[s]["ayar"][a]["f1_ort"], 4) for s in sv)
+                     + f" | {_f(kp[a], 3)} |")
+        # tek eksen etkisi: diğerleri seçilende sabit
+        L += ["", f"Seçim: `{json.dumps(S['secim'], ensure_ascii=False)}`", ""]
+    if "test" in S:
+        T = S["test"]
+        a = [x for x in T[next(iter(T))]["ayar"] if x != "v4"][0]
+        L += [f"#### Sentetik test (300 plan / seviye): v4 ve v4 + birleştirme (`{a}`)", "",
+              "| Seviye | F1 v4 | F1 + birl. | Fark | Kesinlik | Duyarlılık | YP + YN | Kapalı açıklık v4 → birl. "
+              "(toplam) | Yanlışlıkla kapatılan (kapı) |", "|---|---|---|---|---|---|---|---|---|"]
+        for s, v in T.items():
+            x, y = v["ayar"]["v4"], v["ayar"][a]
+            L.append(f"| {s} | {_f(x['f1_ort'])} | {_f(y['f1_ort'])} | {_d(y['f1_ort'] - x['f1_ort'])} | "
+                     f"{_f(x['kesinlik'])} → {_f(y['kesinlik'])} | {_f(x['duyarlilik'])} → {_f(y['duyarlilik'])} | "
+                     f"{x['yp_yn']} → {y['yp_yn']} | {x['kapali_aciklik']} → {y['kapali_aciklik']} ({x['aciklik']}) | "
+                     f"{y['yanlis_kapatilan']} ({y['yanlis_kapatilan_kapi']} / {y['kapi']} kapı) |")
+        L.append("")
+    if "gelistirme" in S:
+        for hm, G in S["gelistirme"].items():
+            L += [f"#### Geliştirme krokileri, {hm}", "",
+                  "| Kroki | F1 v4 → birl. | Kesinlik | Duyarlılık | Kopya | Yarım | YP + YN | Kapalı boşluk (vekil) |",
+                  "|---|---|---|---|---|---|---|---|"]
+            for k, v in G.items():
+                x, y = v["v4"], v["v4_birlestirme"]
+                L.append(f"| {k} | {_f(x['duvar']['f1'])} → {_f(y['duvar']['f1'])} | "
+                         f"{_f(x['duvar']['kesinlik'])} → {_f(y['duvar']['kesinlik'])} | "
+                         f"{_f(x['duvar']['duyarlilik'])} → {_f(y['duvar']['duyarlilik'])} | "
+                         f"{x['artik']['kopya']} → {y['artik']['kopya']} | {x['artik']['yarim']} → {y['artik']['yarim']} | "
+                         f"{x['yp_yn']} → {y['yp_yn']} | {sum(x['kapali_bosluk'])} → {sum(y['kapali_bosluk'])} "
+                         f"({x['bosluk']}) |")
+            X = [v["v4"] for v in G.values()]
+            Y = [v["v4_birlestirme"] for v in G.values()]
+            fark = [y["duvar"]["f1"] - x["duvar"]["f1"] for x, y in zip(X, Y)]
+            tp = lambda R, a: sum(r["duvar"][a] for r in R)  # noqa: E731
+            P = lambda R: tp(R, "eslesen") / tp(R, "bulunan")  # noqa: E731
+            Rr = lambda R: tp(R, "eslesen") / tp(R, "dogru")  # noqa: E731
+            yeni = sum(sum(b and not a for a, b in zip(x["kapali_bosluk"], y["kapali_bosluk"])) for x, y in zip(X, Y))
+            bdb = birini_disarida_birak(fark)
+            L.append(f"| **Toplam / ort.** | {_f(np.mean([x['duvar']['f1'] for x in X]))} → "
+                     f"{_f(np.mean([y['duvar']['f1'] for y in Y]))} | {_f(P(X))} → {_f(P(Y))} | {_f(Rr(X))} → {_f(Rr(Y))} | "
+                     f"{sum(x['artik']['kopya'] for x in X)} → {sum(y['artik']['kopya'] for y in Y)} | "
+                     f"{sum(x['artik']['yarim'] for x in X)} → {sum(y['artik']['yarim'] for y in Y)} | "
+                     f"{sum(x['yp_yn'] for x in X)} → {sum(y['yp_yn'] for y in Y)} | "
+                     f"{sum(sum(x['kapali_bosluk']) for x in X)} → {sum(sum(y['kapali_bosluk']) for y in Y)} "
+                     f"({sum(x['bosluk'] for x in X)}) |")
+            L += ["", f"- Fark: iyileşen {sum(f > 0.0005 for f in fark)}, kötüleşen {sum(f < -0.0005 for f in fark)}, "
+                  f"ortalama {_d(float(np.mean(fark)))}; birini dışarıda bırak "
+                  f"{_d(bdb['en_kucuk'])} … {_d(bdb['en_buyuk'])} ({'tutarlı' if bdb['tutarli'] else 'tutarlı değil'}); yeni kapatılan boşluk (vekil) {yeni}", ""]
+    return "\n".join(L)
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("is_", choices=["ara", "test", "gelistirme", "ince_ayar", "tablo"])
+    a.add_argument("--surec", type=int, default=4)
+    g = a.parse_args()
+    if g.is_ == "ara":
+        ara(g.surec)
+    elif g.is_ == "test":
+        test(g.surec)
+    elif g.is_ == "gelistirme":
+        gelistirme()
+    elif g.is_ == "ince_ayar":
+        ince_ayar_olc()
+    else:
+        print(tablolar())
