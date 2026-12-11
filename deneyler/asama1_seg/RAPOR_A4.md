@@ -942,6 +942,81 @@ sayılırsa, yani düz kuralın duvar diye tuttuğu ama ne duvar ne ölçü olan
   önemini sayıyla gösteriyor.
 - Kolonlu teras sınırı (i08: küçük siyah kare kolonlar arasında çizgi): duvar değil; üreticide yok.
 
+### 7.9 Kullanıcı kararı (2026-12-11): soru şimdilik yapılmıyor
+
+"Duvar mı, ölçü mü?" sorusu ürüne alınmadı. Not olarak kalır (ileride, ölçü kanalı gerçek ölçü türlerini tanıdıktan
+sonra yeniden sayılacak): **üç cevaplı soru** (duvar / ölçü çizgisi / ikisi de değil; uzun çizgiler önce) ve
+**bastırılan çizgileri planda soluk gösterip tek tıkla geri alma**. v4 temel model olarak kalır.
+
+## 8. Deney 1: yazı kutusuyla bastırma (eğitim yok; kullanıcı kararı 2026-12-11) — kural SONUÇLARDAN ÖNCE
+
+**Yazı kutuları:** mevcut okuma hattının Florence-2 karolu okuması (640 px, %30 örtüşen karo × 0/90/180/270°;
+`deneyler/internet_krokileri/oku.py`). Kayıt zaten yerelde var (`internet_krokileri/sonuclar/karo.json`, 2026-12-06
+yerel GPU'da üretildi; görsel dışarı gitmedi). Yalnız i01, i02, i06–i09 kayıtları okunur; i03–i05 kayıtlarına
+dokunulmaz. Bütün tespitler (sayı ve yazı, bütün açılar) kullanılır; koordinatlar 2048 uzun kenara ölçeklenir.
+Önceden sabit süzgeç (yalnız kutu boyut dağılımına bakıldı, F1'e bakılmadı): metninde harf ya da rakam olmayan, kısa
+kenarı > 120 px ya da uzun kenarı > 600 px (2048 ölçeğinde) olan kutu atılır (çok satırlı ya da uydurma kutu; i09'da 14,
+i06'da 2 kutu).
+
+**Kural:** v4'ün (Aşama 2 ayarı) bulduğu bir duvar parçasının uzunluğunun **%70'inden fazlası** yazı kutularının
+birleşiminin içindeyse parça silinir (parça boyunca 2 px'te bir örnek nokta). **X = %70 ana değer; %50 ikincil**;
+başka değer denenmez, ayar araması yapılmaz. Kutulara pay eklenmez.
+
+**Rapor:** kroki_h (ana) ve sabit h; i02 kesikli duvarlar dahil. v4, v4 + yazı %70, v4 + yazı %50 için kroki kroki
+F1 (kesinlik / duyarlılık), silinen sahte duvar sayısı türüne göre, silinen **gerçek** duvar sayısı (v4'ün eşleştiği
+ama bu sürümde eşleşmeyen doğru duvar), birini dışarıda bırak.
+
+**"Diğer" sahte duvarın alt türleri (v4'ün sahte duvarları; elle değil, kurallarla; sıra önemli, ilk uyan):**
+1. Etiketten (değişmez): ölçü katmanı, teras sınırı, kâğıt kenarı.
+2. **Gerçek duvarın artığı** (kullanıcının listesinde yok, Claude ekledi: parçalanma ayrı görülmeli): bir doğru
+   duvara paralel (≤ 10°) ve örnek noktalarının > %50'si o duvara ≤ 1,5 h.
+3. **Yazı:** uzunluğunun > %50'si yazı kutularında.
+4. **Tarama:** eğik (en yakın eksene > 15°), boyu ≤ 6 h, ve 4 h içinde orta noktası olan, açısı ≤ 10° farklı en az 2
+   başka bulunan parça var.
+5. **Kapı yayı (olası):** eğik (> 15°), boyu ≤ 5 h, ve bir ucu bir doğru duvarın ucuna ≤ 1,5 h (kapı menteşesi /
+   açıklık kenarı).
+6. **Izgara / soluk çizgi:** eksene paralel (≤ 5°), boyu ≥ 3 h, ve parça boyunca ortalama mürekkep koyuluğu
+   (`kroki_h.koyuluk`) aynı krokide eşleşen gerçek duvar parçalarının ortanca koyuluğunun yarısından az.
+7. **Diğer:** kalanlar (emin olunmayanlar burada kalır).
+
+## 9. Deney 2: gerçek krokiyle ince ayarın değeri (birini dışarıda bırak; kullanıcı kararı 2026-12-11) — ayarlar SONUÇLARDAN ÖNCE
+
+Amaç yalnız ölçüm; hiçbir ince ayarlı model ürüne ya da temel modele taşınmaz. Ayarlar `a4/ince_ayar.json`'da
+(bu bölümle aynı commit'te); turlar arasında değişmez.
+
+**Gerçek kroki maskesi:** `gelistirme_etiket_v1` duvarları, sentetikle aynı işlevle (`sentetik/maske.maske_ciz`),
+2048 uzun kenarda, kroki başına h ile (`a4_kroki_h.json`). Tek çizgili krokide (i01, i02, i09) `cizgi="tek"`; çift
+çizgilide (i06, i07, i08) `cizgi="cift"`, `kalinlik_px` = ölçülen T. i02'nin kesikli duvarları duvar (kullanıcı
+cevabı). **Kayba girmeyen (255):** "bilmiyorum" bölgeleri (yok sayılan çizgi etrafında 1,5 h şerit) ve etiket
+konum hatasına karşı her duvar şeridinin dışında 0,25 h halka. Ölçü çizgileri, teras sınırı, yazı: 0 (duvar değil).
+
+**Eğitim (her tur aynı):**
+- Başlangıç: `unet24_v4/en_iyi.pt`. AdamW, lr 1e-4 (v4 eğitiminin 1/10'u), ağırlık çürümesi 1e-4; %5 ısınma, sonra
+  kosinüsle 0'a. **600 adım**, toplu 4: **her toplunun yarısı (2) gerçek, yarısı (2) sentetik** (`sentetik_v4_10k`
+  eğitim kümesi, v4'ün kendi verisi, rastgele). fp32.
+- Gerçek kesit çoğaltma: ölçek (uzun kenar U(900, 1700) px; çıkarımdaki 1024 / 1536'yı kapsar), döndürme (90°'nin
+  katı + yatay/dikey çevirme + U(−10°, 10°) serbest; serbest döndürmede görüntü dışı 255), parlaklık / kontrast
+  (çarpan U(0,75, 1,25), ek U(−30, 30)), 512 × 512 rastgele kırpma (%70 duvar içeren kesit yeğlenir, v4 ile aynı).
+  Sentetik kesitler v4 eğitimindeki gibi.
+- Kayıp: v4 ile aynı BCE + Dice, yalnız geçerli (≠ 255) piksellerde.
+- Son adımdaki model ölçülür (dışarıdaki krokiye bakarak durdurma ya da seçim yok).
+
+**Turlar:**
+- **Ana (n = 5):** 6 tur; her turda 5 kroki ile eğit, dışarıdaki 1 krokide ölç.
+- **Denetim (n = 0):** aynı ayar, gerçek kroki yok (toplunun tamamı sentetik), 1 eğitim, 6 krokide ölçülür. Gerçek
+  veri etkisini "fazladan 600 adım düşük lr" etkisinden ayırmak için (Claude ekledi).
+- **Kaç kroki eğrisi (n = 1, 3):** her dışarıdaki kroki için kalan 5'ten sabit tohumla (`random.Random(<kroki>)`)
+  seçilen 1 ve 3 kroki; 12 eğitim. Toplam süre 3 saati aşacak görünürse (ilk tur süresinden tahmin) bu eğri atlanır
+  ve söylenir.
+
+**Ölçüm:** dışarıdaki krokide çıkarım Aşama 2 ayarıyla (1024 + 1536, max) ve 7.6 ile aynı ölçüm (kroki_h ana,
+sabit h ikincil; kesikli dahil). Rapor: tur tur ve ortalama F1 (v4 yan yana), iyileşen / kötüleşen kroki sayısı.
+**Sentetik gerileme:** ana 6 model ve denetim modeli için `seviye_gercekci` test (300 plan) ana duvar F1, v4 ile
+yan yana (v4: 3.2'deki değer, aynı hat).
+
+**Sınırlar (önceden):** tek tohum (eğitim rastgeleliğinin payı ölçülmüyor; denetim modeli bunun bir ölçüsünü verir);
+6 kroki küçük; gerçek maske kroki başına h'ye ve elle etikete bağlı.
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
