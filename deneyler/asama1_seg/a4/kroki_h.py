@@ -105,6 +105,36 @@ def kroki_kalinligi(g: np.ndarray, duvarlar: list, cift: bool) -> tuple[float | 
     return (float(np.median(ts)) if ts else None), len(ts)
 
 
+def duvar_kalinliklari(g: np.ndarray, duvarlar: list, cift: bool) -> list[float | None]:
+    """Duvar başına kalınlık (px); ölçülemeyen duvar None."""
+    d = koyuluk(g)
+    return [duvar_kalinligi(d, w["a"], w["b"], cift) for w in duvarlar]
+
+
+def etikete_kalinlik_ekle(e: dict, g: np.ndarray, cift: bool) -> dict:
+    """Etiketin kopyası: her duvara `kalinlik_px` (2 basamak, ölçülemezse None) ve `kalinlik_uslup`."""
+    y = json.loads(json.dumps(e))
+    for w, t in zip(y["duvarlar"], duvar_kalinliklari(g, y["duvarlar"], cift)):
+        w["kalinlik_px"] = None if t is None else round(float(t), 2)
+    y["kalinlik_uslup"] = "cift" if cift else "tek"
+    return y
+
+
+def gelistirme_etiketlerine_ekle() -> dict:
+    """Altı geliştirme etiketine duvar başına kalınlık (RAPOR_A4 §19). İnce ayar yeniden yapılmaz."""
+    from deneyler.asama1_seg.a4 import gelistirme_etiket as ge
+    oz = {}
+    for k, f in ge._dosyalar().items():
+        yol = KOK / "gelistirme_etiket_v1" / f"{k}.json"
+        e = etikete_kalinlik_ekle(json.loads(yol.read_text(encoding="utf-8")), ge._goruntu(f), CIFT_KROKI[k])
+        yol.write_text(json.dumps(e, ensure_ascii=False, indent=1), encoding="utf-8")
+        ts = [w["kalinlik_px"] for w in e["duvarlar"] if w["kalinlik_px"] is not None]
+        oz[k] = {"duvar": len(e["duvarlar"]), "olculen": len(ts),
+                 "p10_ortanca_p90": [round(float(x), 1) for x in np.percentile(ts, [10, 50, 90])] if ts else None}
+    print(json.dumps(oz, ensure_ascii=False))
+    return oz
+
+
 # ---------------------------------------------------------------- sentetik kalibrasyon ve gerçek krokiler
 
 CIFT_KROKI = {"i01": False, "i02": False, "i06": True, "i07": True, "i08": True, "i09": False}

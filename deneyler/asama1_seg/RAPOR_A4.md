@@ -1601,6 +1601,85 @@ Claude'un seçimi; sonuç kötü çıksa da değiştirilmez. Kod: `a4/model_h.py
   h_model / h_gerçek oranı (ortanca, %10–90, 1,5 ve 2 kat içinde), üslup doğruluğu, yedeğe düşme sayısı.
 - Karşılaştırma noktası: `kroki_h`'nin (doğru iskeletten) sentetik testi 1,5 kat içinde %95,3, 2 kat içinde %100.
 
+### 18.1 Sonuç: model tahmini h, çıkarımda sabit h'den iyi değil; asıl bulgu sabit h'nin kroki başına doğru h'den de iyi olması
+
+Bir kez ölçüldü (`sonuclar/a4_model_h.json`, d87ea3e'deki kod ve eşikler; değiştirilmedi).
+
+**Geliştirme, h tahmini:**
+
+| Kroki | Üslup (tahmin / doğru) | Çift oyu | T px | h_model | h_kroki | Oran |
+|---|---|---|---|---|---|---|
+| i01 | tek / tek | 1/20 | 5,3 | 22,3 | 20,3 | 1,10 |
+| i02 | tek / tek | 0/28 | 6,4 | 26,8 | 30,8 | 0,87 |
+| i06 | **tek / çift** | 13/32 | 7,5 | 31,3 | 24,6 | 1,27 |
+| i07 | **tek / çift** | 3/23 | 13,3 | 55,3 | 14,8 | **3,73** |
+| i08 | çift / çift | 29/35 | 21,5 | 22,4 | 23,8 | 0,94 |
+| i09 | tek / tek | 0/32 | 9,0 | 37,5 | 46,5 | 0,81 |
+
+- Üslup 4/6 doğru; 1,5 kat içinde 5/6.
+- **i07'de T neredeyse doğru (13,3 / 14,2 px) ama üslup yanlış**, bu yüzden h 3,7 kat büyük. i07'nin iki çizgisi
+  birbirine çok yakın; profilde tek koyu bölge gibi görünüyor ve genişliği kalemin ~2,2 katı (eşik 3).
+- i06'da tek çizginin kalınlığı ölçülüyor (7,5 px, doğru T 23,6).
+
+**Sentetik gerçekçi test (150 plan):** üslup %88 doğru (tek %94, çift %84), yedeğe düşen 0. h_model / h_gerçek
+ortanca 1,03, %10–90: 0,69–2,00; **1,5 kat içinde %75** (doğru iskeletten `kroki_h` %95), 2 kat içinde %87.
+
+**Geliştirme, duvar F1 (A5 adayı), satır = ölçüm birimi, sütun = çıkarımda kullanılan h (6 kroki ortalaması):**
+
+| Ölçüm birimi | Çıkarım sabit h | Çıkarım model h | Çıkarım kroki h |
+|---|---|---|---|
+| kroki başına h | **0,598** | 0,559 | 0,566 |
+| sabit h | **0,614** | 0,588 | 0,573 |
+
+Kroki başına (birim kroki h / birim sabit h):
+
+| Kroki | sabit | model | kroki |
+|---|---|---|---|
+| i01 | 0,851 / 0,851 | 0,796 / 0,796 | 0,774 / 0,774 |
+| i02 | 0,697 / 0,697 | 0,697 / 0,697 | 0,681 / 0,681 |
+| i06 | 0,272 / 0,321 | 0,231 / 0,333 | 0,233 / 0,256 |
+| i07 | 0,825 / 0,876 | 0,674 / 0,775 | 0,726 / 0,762 |
+| i08 | 0,511 / 0,533 | 0,468 / 0,486 | 0,519 / 0,558 |
+| i09 | 0,433 / 0,408 | 0,489 / 0,440 | 0,460 / 0,409 |
+
+(Tutarlılık: "kroki/kroki" ortalaması 0,566 ve "sabit/sabit" 0,614, §11.1'deki birleştirmeli sayılarla aynı.)
+
+**Yorum (Claude):**
+- **Model tahmini h, çıkarımda sabit h'yi geçmiyor:** iki birimde de ortalama 0,03–0,04 düşük. Yalnız i09'da iyi
+  (+0,03–0,06; i09'un doğru h'si sabitin 1,6 katı). i07'deki büyük kayıp üslup hatasından.
+- **Beklenmeyen ve daha önemli bulgu:** aynı ölçüm biriminde **çıkarımda sabit h, kroki başına doğru h'den de iyi**
+  (0,598'e 0,566 ve 0,614'e 0,573). Yani §11.1 ve §12.1'de "kroki başına h" ile "sabit h" arasındaki fark büyük ölçüde
+  **ölçüm biriminin** farkıydı, çıkarımın değil. Muhtemel neden: morfoloji ve birleştirme eşikleri sentetikte sabit
+  orana yakın h'lerle seçildi; gerçek krokide kalınlıktan türeyen h onları kaydırıyor. Yalnız 6 kroki: bu bir
+  gözlem, kanıt değil.
+- **A5 için sonuç:** ana sayı sabit h (kullanıcı kararı) bununla da destekleniyor. Model tahmini h ikincil olarak
+  raporlanır; ürüne alınması bu haliyle önerilmez. Ürün için h'nin gerçekten gerektiği yer çıkarım değil, **piksel → cm
+  dönüşümü ve ölçüm birimi**; orada da h yerine Aşama 2'nin yazılı ölçülerden bulduğu ölçek kullanılabilir.
+- Ayar araması yapılmadı. Üslup kuralının iki yakın çizgiyi tek sanması (i07) açık bir zayıflık; iyileştirmek ayrı
+  deney olur (yapılmadı).
+
+## 19. Geliştirme etiketlerine duvar başına kalınlık (kullanıcı kararı 2026-12-11)
+
+Altı `gelistirme_etiket_v1/<k>.json` dosyasında her duvara `kalinlik_px` (fotoğraftan, `kroki_h.duvar_kalinligi`,
+üslup `CIFT_KROKI`'den; ölçülemeyen duvar `null`) ve dosyaya `kalinlik_uslup` eklendi
+(`kroki_h.gelistirme_etiketlerine_ekle`). Başka hiçbir alan değişmedi (eski ve yeni dosya, yeni alanlar çıkarılınca
+birebir aynı; denetlendi). Etiketi okuyan kodlar yeni alanı kullanmıyor; **ince ayar yeniden yapılmadı**, kalınlık
+yalnız ileriki deneyler için (ör. maske genişliğini duvar başına vermek, §16).
+
+| Kroki | Duvar | Ölçülen | Kalınlık px: %10 / ortanca / %90 |
+|---|---|---|---|
+| i01 | 32 | 31 | 3,8 / 4,9 / 7,0 |
+| i02 | 29 | 28 | 4,6 / 7,4 / 9,5 |
+| i06 | 11 | 10 | 7,5 / 23,6 / 32,8 |
+| i07 | 36 | 34 | 12,6 / 14,2 / 16,8 |
+| i08 | 24 | 24 | 19,7 / 22,8 / **39,2** |
+| i09 | 15 | 15 | 8,9 / 11,2 / 15,3 |
+
+- Ortancalar `a4_kroki_h.json`'daki T ile aynı (tutarlılık denetimi).
+- **i08'de %90 değeri ortancanın 1,7 katı:** taralı kalın bloklar tek bir T'ye sığmıyor. Bu, §16'daki hipotezi
+  ("gerçek maskelerde kroki başına tek T") sayıyla destekliyor. i06'nın geniş yayılımı ise 10 duvarlık küçük
+  örnekten ve iki yüz arasındaki taramadan olabilir (gözle bakılmadı).
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.

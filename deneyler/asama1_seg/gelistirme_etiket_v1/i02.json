@@ -18,7 +18,8 @@
    ],
    "durum": "emin",
    "id": "1",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 3.61
   },
   {
    "a": [
@@ -36,7 +37,8 @@
     "v6_olcu": 0.0
    },
    "id": "2",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 8.58
   },
   {
    "a": [
@@ -54,7 +56,8 @@
     "v6_olcu": 0.0
    },
    "id": "3",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.84
   },
   {
    "a": [
@@ -67,7 +70,8 @@
    ],
    "durum": "emin",
    "isaret": "kesikli_cizim",
-   "id": "4"
+   "id": "4",
+   "kalinlik_px": 4.58
   },
   {
    "a": [
@@ -85,7 +89,8 @@
     "v6_olcu": 0.0
    },
    "id": "5",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 10.08
   },
   {
    "a": [
@@ -103,7 +108,8 @@
     "v6_olcu": 0.0
    },
    "id": "6",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 9.1
   },
   {
    "a": [
@@ -116,7 +122,8 @@
    ],
    "durum": "emin",
    "id": "7",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 5.13
   },
   {
    "a": [
@@ -134,7 +141,8 @@
     "v6_olcu": 0.0
    },
    "id": "8",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 10.31
   },
   {
    "a": [
@@ -152,7 +160,8 @@
     "v6_olcu": 0.0
    },
    "id": "9",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": null
   },
   {
    "a": [
@@ -170,7 +179,8 @@
     "v6_olcu": 0.0
    },
    "id": "10",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 6.98
   },
   {
    "a": [
@@ -188,7 +198,8 @@
     "v6_olcu": 0.0
    },
    "id": "11",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.76
   },
   {
    "a": [
@@ -206,7 +217,8 @@
     "v6_olcu": 0.0
    },
    "id": "12",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 10.9
   },
   {
    "a": [
@@ -224,7 +236,8 @@
     "v6_olcu": 0.0
    },
    "id": "13",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.22
   },
   {
    "a": [
@@ -242,7 +255,8 @@
     "v6_olcu": 0.0
    },
    "id": "14",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.62
   },
   {
    "a": [
@@ -260,7 +274,8 @@
     "v6_olcu": 0.326
    },
    "id": "15",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 6.66
   },
   {
    "a": [
@@ -278,7 +293,8 @@
     "v6_olcu": 0.039
    },
    "id": "16",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 8.06
   },
   {
    "a": [
@@ -291,7 +307,8 @@
    ],
    "durum": "emin",
    "isaret": "kesikli_cizim",
-   "id": "17"
+   "id": "17",
+   "kalinlik_px": 7.59
   },
   {
    "a": [
@@ -309,7 +326,8 @@
     "v6_olcu": 0.256
    },
    "id": "18",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 5.82
   },
   {
    "a": [
@@ -327,7 +345,8 @@
     "v6_olcu": 0.0
    },
    "id": "19",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 6.92
   },
   {
    "a": [
@@ -346,7 +365,8 @@
    },
    "id": "20",
    "not": "sağ ucunda ok ve noktalar var; duvar mı (en azından sol yarısı)?",
-   "ilk_durum": "emin_degil"
+   "ilk_durum": "emin_degil",
+   "kalinlik_px": 7.98
   },
   {
    "a": [
@@ -364,7 +384,8 @@
     "v6_olcu": 0.0
    },
    "id": "21",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 8.68
   },
   {
    "a": [
@@ -382,7 +403,8 @@
     "v6_olcu": 1.0
    },
    "id": "22",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 6.36
   },
   {
    "a": [
@@ -395,7 +417,8 @@
    ],
    "durum": "emin",
    "id": "23",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 5.4
   },
   {
    "a": [
@@ -413,7 +436,8 @@
     "v6_olcu": 0.0
    },
    "id": "24",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.06
   },
   {
    "a": [
@@ -426,7 +450,8 @@
    ],
    "durum": "emin",
    "id": "25",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 6.3
   },
   {
    "a": [
@@ -444,7 +469,8 @@
     "v6_olcu": 0.842
    },
    "id": "26",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 9.22
   },
   {
    "a": [
@@ -462,7 +488,8 @@
     "v6_olcu": 0.0
    },
    "id": "27",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.55
   },
   {
    "a": [
@@ -475,7 +502,8 @@
    ],
    "durum": "emin",
    "id": "28",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 1.86
   },
   {
    "a": [
@@ -488,7 +516,8 @@
    ],
    "durum": "emin",
    "id": "29",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 4.62
   }
  ],
  "olcu_cizgileri": [
@@ -505,5 +534,6 @@
    "tur": "olcu"
   }
  ],
- "surum": "gelistirme_etiket_v1"
+ "surum": "gelistirme_etiket_v1",
+ "kalinlik_uslup": "tek"
 }

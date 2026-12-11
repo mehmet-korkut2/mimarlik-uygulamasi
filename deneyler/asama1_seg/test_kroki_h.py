@@ -47,3 +47,18 @@ def test_kisa_duvar_olculmez():
     from deneyler.asama1_seg.a4.kroki_h import duvar_kalinligi, koyuluk
     g = _kagit()
     assert duvar_kalinligi(koyuluk(g), (50, 200), (60, 200), cift=False) is None
+
+
+def test_duvar_basina_kalinlik():
+    from deneyler.asama1_seg.a4.kroki_h import duvar_kalinliklari, etikete_kalinlik_ekle
+    g = np.full((600, 900, 3), 255, np.uint8)
+    cv2.line(g, (100, 150), (800, 150), (0, 0, 0), 4)
+    cv2.line(g, (100, 400), (800, 400), (0, 0, 0), 12)
+    ws = [{"a": [100.0, 150.0], "b": [800.0, 150.0]}, {"a": [100.0, 400.0], "b": [800.0, 400.0]},
+          {"a": [100.0, 550.0], "b": [800.0, 550.0]}]
+    t = duvar_kalinliklari(g, ws, cift=False)
+    assert 3 <= t[0] <= 6 and 10 <= t[1] <= 14 and t[2] is None
+    e = {"duvarlar": [dict(w, id=str(i)) for i, w in enumerate(ws)]}
+    y = etikete_kalinlik_ekle(e, g, cift=False)
+    assert [w["kalinlik_px"] for w in y["duvarlar"]] == [round(x, 2) if x else None for x in t]
+    assert y["kalinlik_uslup"] == "tek" and "kalinlik_px" not in e["duvarlar"][0]   # girdi değişmez

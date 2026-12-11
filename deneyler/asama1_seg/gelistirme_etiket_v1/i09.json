@@ -18,7 +18,8 @@
    ],
    "durum": "emin",
    "id": "1",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 11.05
   },
   {
    "a": [
@@ -30,7 +31,8 @@
     832.0
    ],
    "durum": "emin",
-   "id": "2"
+   "id": "2",
+   "kalinlik_px": 15.96
   },
   {
    "a": [
@@ -43,7 +45,8 @@
    ],
    "durum": "emin",
    "id": "3",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 7.56
   },
   {
    "a": [
@@ -56,7 +59,8 @@
    ],
    "durum": "emin",
    "id": "4",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 9.02
   },
   {
    "a": [
@@ -69,7 +73,8 @@
    ],
    "durum": "emin",
    "id": "5",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 9.16
   },
   {
    "a": [
@@ -82,7 +87,8 @@
    ],
    "durum": "emin",
    "id": "6",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 8.88
   },
   {
    "a": [
@@ -95,7 +101,8 @@
    ],
    "durum": "emin",
    "id": "7",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 17.05
   },
   {
    "a": [
@@ -108,7 +115,8 @@
    ],
    "durum": "emin",
    "id": "8",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 14.35
   },
   {
    "a": [
@@ -121,7 +129,8 @@
    ],
    "durum": "emin",
    "id": "9",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 11.18
   },
   {
    "a": [
@@ -134,7 +143,8 @@
    ],
    "durum": "emin",
    "id": "10",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 13.81
   },
   {
    "a": [
@@ -147,7 +157,8 @@
    ],
    "durum": "emin",
    "id": "11",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 9.12
   },
   {
    "a": [
@@ -159,7 +170,8 @@
     1623.0
    ],
    "durum": "emin",
-   "id": "12"
+   "id": "12",
+   "kalinlik_px": 9.84
   },
   {
    "a": [
@@ -172,7 +184,8 @@
    ],
    "durum": "emin",
    "id": "13",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 13.61
   },
   {
    "a": [
@@ -185,7 +198,8 @@
    ],
    "durum": "emin",
    "id": "14",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 14.03
   },
   {
    "a": [
@@ -198,7 +212,8 @@
    ],
    "durum": "emin",
    "id": "15",
-   "ilk_durum": "emin"
+   "ilk_durum": "emin",
+   "kalinlik_px": 11.7
   }
  ],
  "olcu_cizgileri": [
@@ -575,5 +590,6 @@
    "id": "AE"
   }
  ],
- "surum": "gelistirme_etiket_v1"
+ "surum": "gelistirme_etiket_v1",
+ "kalinlik_uslup": "tek"
 }
