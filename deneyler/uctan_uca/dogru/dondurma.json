@@ -1,8 +1,21 @@
 {
  "not": "Yöntem çalıştırılmadan önce donduruldu (2026-12-12). Durum: i09 kullanıcı onayı bekliyor. Değişiklik: dosya + yeni özet + degisiklikler'e tarih, sebep. Özet satır sonları LF'ye çevrilerek alınır (git autocrlf).",
  "dosyalar": {
-  "i09.json": "44d8373def5c5bb04a86c062aae532ffebb220029e1b540c3bea8ff733c3827e",
-  "oi09.py": "6a33fb5caeb5cb2069730f9ebce678562ddd546038aada2e8f22bd05bd7d94da"
+  "i09.json": "08c959a329480e91899cc3a1e2ce2aef7f25fdefa4e8ef6f16df732374b104e1",
+  "oi09.py": "4853d62784e4398c34c64491207075e3ce29e33e0fc23e972b8efa90de728dcf"
  },
- "degisiklikler": []
+ "degisiklikler": [
+  {
+   "tarih": "2026-12-12",
+   "dosya": "oi09.py",
+   "sebep": "biçim eki, yöntem çalıştırılmadan önce: sayılara kutu (özgün piksel) ve kâğıttaki yazılış eklendi (K2 için); değerler ve hedefler değişmedi",
+   "kaynak": "Claude"
+  },
+  {
+   "tarih": "2026-12-12",
+   "dosya": "i09.json",
+   "sebep": "düzeltme, K sonuçları hesaplanmadan önce: B2 (alt sağ) ve R3 (sağ, salonun altı) fotoğrafın 3× büyütmesinde kesikli çizgi; 'tek' → 'yok' (teras sınırı). Not: Aşama 1'in bulduğu iskeletin görseline bu sırada bakılmıştı (sonuç değil)",
+   "kaynak": "Claude, fotoğraf"
+  }
+ ]
 }

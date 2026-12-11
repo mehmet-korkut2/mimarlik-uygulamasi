@@ -1,0 +1,42 @@
+from deneyler.uctan_uca.asama1 import aciklik_adaylari, odalari_bul
+from mimarlik.faz3.iskelet import Duvar, Iskelet
+
+H = 28.0
+
+
+def _w(i, a, b):
+    return Duvar(i, a, b)
+
+
+def _iki_oda_kapili():
+    """Dikdörtgen 1000×600, ortada dikey iç duvar; iç duvarda 100 px (≈3,6 h) kapı boşluğu."""
+    return Iskelet("t", [
+        _w("u1", (0, 0), (500, 0)), _w("u2", (500, 0), (1000, 0)), _w("a1", (0, 600), (500, 600)),
+        _w("a2", (500, 600), (1000, 600)), _w("s", (0, 0), (0, 600)), _w("r", (1000, 0), (1000, 600)),
+        _w("i1", (500, 0), (500, 250)), _w("i2", (500, 350), (500, 600))])
+
+
+def test_bosluk_bir_aday_ve_iki_oda():
+    isk = aciklik_adaylari(_iki_oda_kapili(), H)
+    assert len(isk.acikliklar) == 1
+    (o,) = isk.acikliklar
+    g = isk.duvar(o.duvar)
+    assert {tuple(g.a), tuple(g.b)} == {(500, 250), (500, 350)} and not o.emin and o.tur == "kapi"
+    assert len(odalari_bul(isk, H).odalar) == 2
+
+
+def test_kavsak_ucu_aday_olmaz():
+    """Kavşakta biten uçlar (serbest değil) arasında boşluk aranmaz; boşluksuz planda aday yok."""
+    isk = _iki_oda_kapili()
+    isk.duvarlar[-1] = _w("i2", (500, 250), (500, 600))
+    assert aciklik_adaylari(isk, H).acikliklar == []
+
+
+def test_cok_uzun_bosluk_aday_olmaz():
+    isk = Iskelet("t", [_w("x1", (0, 0), (300, 0)), _w("x2", (300 + 16 * H, 0), (1200, 0))])
+    assert aciklik_adaylari(isk, H).acikliklar == []
+
+
+def test_acik_uclu_iskelet_odasiz_hata_yok():
+    isk = Iskelet("t", [_w("x1", (0, 0), (300, 0)), _w("x2", (0, 100), (0, 400))])
+    assert odalari_bul(aciklik_adaylari(isk, H), H).odalar == []

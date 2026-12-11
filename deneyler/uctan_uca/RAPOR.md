@@ -37,12 +37,18 @@ geliştirme fotoğraflarının hepsi 2048'den küçük (uzun kenar 498–1308 px
 | K0 | v4 + birleştirme | okuma v3 | program | kâhin |
 | K1 | **doğru iskelet** | okuma v3 | program | kâhin |
 | K2 | doğru iskelet | **doğru değer** (yalnız okumanın bulduğu yerlerde; bulunmayan sayı eksik kalır) | program | kâhin |
+| K3a (ek) | doğru iskelet | doğru değer + **eksik sayılar eklenmiş** | program | kâhin |
 | K3 | doğru iskelet | doğru değer + **eksik sayılar eklenmiş** | **doğru bağlama** | kâhin |
 
 - K2'de "doğru değer": okuma yeri doğru plandaki bir sayının kutusuyla örtüşüyorsa (kutular kesişiyor ya da merkezler
-  ≤ 3 karakter yüksekliği) o sayının değeri, emin; örtüşmüyorsa yer "ölçü değil" sayılır ve çıkarılır.
-- K3: doğru planın bütün yazılı sayıları doğru hedefleriyle kısıt (`faz3_prototip.asama2_dogru` düzeni); yalnız açı
-  soruları kalır.
+  ≤ 3 karakter yüksekliği) o sayının değeri (kâğıttaki yazılışıyla, ör. "3,5 m"), emin; örtüşmüyorsa yer "ölçü değil"
+  sayılır ve çıkarılır.
+- K3a (2026-12-12 eklendi, sonuçlardan önce): doğru planın bütün sayıları kendi kutularında, kâğıttaki yazılışıyla,
+  emin okuma olarak Aşama 2'ye girer; bağlamayı program yapar. K2 → K3 farkını "eksik sayı" (K2 → K3a) ve "bağlama"
+  (K3a → K3) diye ayırır. Plandaki K0–K3 tanımı değişmedi.
+- K3: doğru planın bütün yazılı sayıları doğru hedefleriyle kısıt (`faz3_prototip.asama2_dogru` düzeni, çözücü
+  doğrudan). Sorular: açı (sapma soru bandında olan duvarlar) + boy (hiçbir sayının belirlemediği çizgili duvar,
+  `Cozum.belirsiz`); kâhin cevaplar gibi sayılır.
 
 ### 1.3 Sayılar (kroki × basamak)
 
@@ -97,12 +103,12 @@ Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
 1. **Dış ölçü 7 × 8,5 m**, sayılar duvar eksenine (tek çizgi, kalınlık 0): üst 7 = alt 3,5 + 3,5; sol 3 + 1,5 + 4;
    sağ 2 + 5.
 2. **Orta duvar** tam ortada (sol 3,5 / sağ 3,5), üstten alta tek hat.
-3. **Teras (sağ alt, 3,5 × 1,5 m):** salonun altındaki alan bir oda gibi kapalı sayıldı: sağ kenar (R3, alt kısmı
-   kesikli) duvar, alt çizgi (B2) duvar, köşedeki ⊠ kolon. Alternatif: R3 çizgisiz sınır (yalnız kolon).
+3. **Teras (sağ alt, 3,5 × 1,5 m):** sağ kenar (R3) ve alt kenar (B2) **kesikli çizgi**: duvar değil, çizgisiz sınır
+   ("yok"), köşedeki ⊠ kolon; teras çizgisiz sınırlı ayrı alan. Alternatif: teras plana hiç girmez (yalnız kolon).
 4. **Hol:** banyo ile orta duvar arasındaki küçük alan ayrı oda ("Hol"); salona orta duvardaki **boşlukla** (A6, kapısız)
    açılıyor. Alternatif: hol salonun parçası.
 5. **Kapılar (5):** mutfak–salon (A1), yatak odası–hol (A2), banyo–hol (A3), yatak odası 2–hol (A4), salon–teras (A5).
 6. **Yazılmamış ölçüler bilinmez (B):** banyo genişliği (~2,03 m), kapı genişlikleri ve yerleri; varsayılanlar çizim
-   ölçeğinden. Bunlar boy doğruluğuna girmez (yalnız yazılı ve türetilmiş duvarlar ölçülür: 13 duvar).
+   ölçeğinden. Bunlar boy doğruluğuna girmez (yalnız yazılı ve türetilmiş duvarlar ölçülür: 14 duvar, 2si çizgisiz).
 7. **Pencereler doğru plana girmedi** (7 dikdörtgen sembol): ölçüsüz, v4 pencere bulmuyor ve duvar boyunu değiştirmiyor.
    Açıklık sayısında ayrıca not edilir.

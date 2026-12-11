@@ -76,10 +76,10 @@
     1209.9,
     1624.4
    ],
-   "cizgi": "tek",
+   "cizgi": "yok",
    "kalinlik_px": null,
    "emin": true,
-   "not": "sağ, teras (alt kısmı kesikli, köşede kolon)"
+   "not": "sağ, teras (alt kısmı kesikli, köşede kolon); KESİKLİ çizgi: duvar değil, teras sınırı (çizgisiz)"
   },
   {
    "id": "L1",
@@ -151,10 +151,10 @@
     1209.9,
     1624.4
    ],
-   "cizgi": "tek",
+   "cizgi": "yok",
    "kalinlik_px": null,
    "emin": true,
-   "not": "alt sağ (teras)"
+   "not": "alt sağ (teras); KESİKLİ çizgi: duvar değil, teras sınırı (çizgisiz)"
   },
   {
    "id": "O1",
