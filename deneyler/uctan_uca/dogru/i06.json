@@ -1,0 +1,355 @@
+{
+ "kroki": "i06",
+ "cerceve": "uzun kenar 2048 (özgün 344×459 × 2048/459)",
+ "boyut": [
+  1535,
+  2048
+ ],
+ "duvarlar": [
+  {
+   "id": "U",
+   "a": [
+    318.1,
+    533.2
+   ],
+   "b": [
+    1127.1,
+    529.2
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "üst dış duvar (salon + Ch1)"
+  },
+  {
+   "id": "L",
+   "a": [
+    318.1,
+    533.2
+   ],
+   "b": [
+    311.0,
+    1513.9
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sol dış duvar (salon + teras)"
+  },
+  {
+   "id": "R",
+   "a": [
+    1127.1,
+    529.2
+   ],
+   "b": [
+    1135.1,
+    1509.9
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sağ dış duvar (Ch1 + Sdb + Ch2)"
+  },
+  {
+   "id": "A1",
+   "a": [
+    311.0,
+    1513.9
+   ],
+   "b": [
+    759.9,
+    1511.7
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "alt, teras (kalınlık 20)"
+  },
+  {
+   "id": "A2",
+   "a": [
+    759.9,
+    1511.7
+   ],
+   "b": [
+    1135.1,
+    1509.9
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "alt, Ch2 (kalınlık 15)"
+  },
+  {
+   "id": "M",
+   "a": [
+    757.2,
+    531.0
+   ],
+   "b": [
+    759.9,
+    1511.7
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "orta duvar (100 aralık: noktalı)"
+  },
+  {
+   "id": "W9",
+   "a": [
+    313.2,
+    1232.8
+   ],
+   "b": [
+    759.0,
+    1229.2
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "salon / teras (kapı)"
+  },
+  {
+   "id": "W4",
+   "a": [
+    871.0,
+    912.9
+   ],
+   "b": [
+    1130.2,
+    912.9
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "Ch1 / Sdb"
+  },
+  {
+   "id": "W8",
+   "a": [
+    875.0,
+    1080.2
+   ],
+   "b": [
+    1131.5,
+    1078.9
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "Sdb / Ch2"
+  },
+  {
+   "id": "SL",
+   "a": [
+    871.0,
+    912.9
+   ],
+   "b": [
+    875.0,
+    1080.2
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "Sdb / koridor (kapı 80)"
+  },
+  {
+   "id": "ST",
+   "a": [
+    871.0,
+    821.9
+   ],
+   "b": [
+    871.0,
+    912.9
+   ],
+   "cizgi": "cift",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "Ch1 içinde çıkıntı (Sdb sol duvarının uzantısı)"
+  },
+  {
+   "id": "K",
+   "a": [
+    758.1,
+    912.9
+   ],
+   "b": [
+    871.0,
+    912.9
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "koridor / Ch1: tamamı kapı (90); kalınlıksız çizgi"
+  },
+  {
+   "id": "Lc",
+   "a": [
+    758.5,
+    1081.1
+   ],
+   "b": [
+    875.0,
+    1080.2
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "koridor / Ch2: tamamı kapı (90); kalınlıksız çizgi"
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1k",
+   "duvar": "M",
+   "a": [
+    758.4,
+    979.8
+   ],
+   "b": [
+    758.6,
+    1067.7
+   ],
+   "tur": "bosluk",
+   "emin": true
+  },
+  {
+   "id": "A2k",
+   "duvar": "SL",
+   "a": [
+    871.3,
+    926.3
+   ],
+   "b": [
+    873.3,
+    1009.7
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A3k",
+   "duvar": "K",
+   "a": [
+    771.9,
+    912.9
+   ],
+   "b": [
+    855.8,
+    912.9
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A4k",
+   "duvar": "Lc",
+   "a": [
+    772.4,
+    1081.0
+   ],
+   "b": [
+    856.2,
+    1080.4
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A5k",
+   "duvar": "W9",
+   "a": [
+    639.8,
+    1230.2
+   ],
+   "b": [
+    743.8,
+    1229.4
+   ],
+   "tur": "kapi",
+   "emin": true
+  }
+ ],
+ "kolonlar": [
+  {
+   "id": "K1kolon",
+   "a": [
+    267.7,
+    1499.2
+   ],
+   "b": [
+    303.4,
+    1539.3
+   ],
+   "emin": true
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "Séjour",
+   "duvarlar": [
+    "U",
+    "M",
+    "W9",
+    "L"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Terrasse",
+   "duvarlar": [
+    "W9",
+    "M",
+    "A1",
+    "L"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Ch1",
+   "duvarlar": [
+    "U",
+    "R",
+    "W4",
+    "K",
+    "M"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Koridor",
+   "duvarlar": [
+    "K",
+    "SL",
+    "Lc",
+    "M"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Sdb",
+   "duvarlar": [
+    "W4",
+    "R",
+    "W8",
+    "SL"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Ch2",
+   "duvarlar": [
+    "Lc",
+    "W8",
+    "R",
+    "A2",
+    "M"
+   ],
+   "emin": true
+  }
+ ]
+}

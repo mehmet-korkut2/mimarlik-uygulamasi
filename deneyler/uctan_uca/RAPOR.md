@@ -5,7 +5,8 @@ Yalnız geliştirme krokileri (i01, i02, i06–i09; `krokiler.kroki_yolu` izin l
 ürün kodu (`mimarlik/`) ve A5 adayının ayarları değişmez, görseller ve okuma çıktıları git'e girmez.
 
 **Aşamalı (kullanıcı kararı 2026-12-11):** 1. oturum yalnız i09; kullanıcı i09'un doğru planını onaylayınca i02 ve
-i06; i01, i07, i08 en sona.
+i06; i01, i07, i08 en sona. **2. oturum (kullanıcı kararı 2026-12-12):** i02 ve i06'ya geçildi; i09 kontrol listesinin
+cevabı mesajda boş kaldı (yer tutucu), i09 doğru planı hâlâ onay bekliyor.
 
 ## 1. Ölçüm kuralları — SONUÇLARDAN ÖNCE (2026-12-12)
 
@@ -91,6 +92,53 @@ sessiz hata 0. Beklenti dürüstçe düşük (Aşama 1 F1 ~0,6).
 - Bu krokiler internet krokileri: çizenin niyeti bilinmiyor. "Doğru plan" **bizim okumamızın** doğruluğu; bu ölçüm
   hattın çalıştığını ve hata kaynaklarını gösterir, ürün doğruluğunun kanıtı değildir (CLAUDE.md 5.1).
 
+### 1.5 2. oturum eki (i02, i06) — SONUÇLARDAN ÖNCE (2026-12-12)
+
+Kullanıcı kararı (2026-12-12): i02 ve i06 aynı K0–K3 (+K3a) düzeniyle; ek olarak K0 işlemlerinin türlere göre dağılımı,
+"Aşama 1'de neyi düzeltirsek en çok işlem kazanırız" sorusuna sayı, ve K0 bir de ince ayarlı modelle. Aşağıdakiler
+i02 ve i06 sonuçları hesaplanmadan önce yazıldı; i09 için de aynı kurallarla yeniden hesaplanır (i09'un K0 sonucu
+biliniyor: bu i09 için önceden kayıt değil).
+
+**A. K0 işlemlerinin türleri** (`turler.py`; geometri 2048 çerçevesinde, h = A5'in sabit h'si):
+- Örtüşme: bulunan duvar f'nin boyunca 21 eşit aralıklı noktadan bir doğru parçasına ≤ 1 h uzaklıkta olanların oranı
+  (açı farkı ≤ 10° şartıyla). "Kapı sembolü"nde uzaklık 1,5 h ve açı şartı yok (kapı yayları eğik).
+- **Sahte duvar nedeni** (eşleşmeyen bulunan çizgili duvar; ilk tutan sırayla):
+  1. *gerçek duvar parçası*: bir doğru çizgili duvarla örtüşme ≥ 0,5 (bölünme artığı, kopya, kısa parça);
+  2. *çizgisiz sınır*: doğru plandaki "yok" (kesikli) bir sınırla örtüşme ≥ 0,5;
+  3. *ölçü çizgisi*: A4 geliştirme etiketinin `olcu_cizgileri` (ölçü + uzatma) çizgilerinden biriyle örtüşme ≥ 0,5;
+  4. *kapı sembolü*: noktalarının ≥ 0,5'i bir doğru açıklığa ≤ 1,5 h;
+  5. *yazı*: noktalarının ≥ 0,5'i bir doğru sayı kutusunun (0,5 h büyütülmüş) içinde;
+  6. *diğer* (ızgara, pencere sembolü, çerçeve, karalama).
+- **Eksik duvar nedeni** (eşleşmeyen doğru çizgili duvar w): bulunan duvarların (eşleşmiş ya da sahte) w'yi örtüşme
+  oranı ≥ 0,5 ise örtüyor sayılır; örten bulunanlardan biri başka bir doğru duvarla eşleşmişse *birleşik* (bulunan duvar
+  birden çok doğru duvarı kapsıyor), değilse *bölünmüş* (parçalar eşleşmiyor); örtülmüyorsa *kaçan*.
+- **Aşama 2 soruları**: açı ve boy soruları sorulan duvarın nedenine yazılır (sahte duvar → o sahtenin nedeni; gerçek
+  duvar → "gerçek duvar"); bağlama ve okuma soruları "sayı" diye ayrı.
+- Dağılım tablosu: neden × (silme / ekleme / soru), toplamı K0 toplamına eşit.
+
+**B. Karşı-olgusal kazanç** (aynı hat, yalnız K0 iskeleti değişir; kapı adayları ve kâhin aynı; odalar yeniden bulunur):
+- *sil[c]*: c nedenli sahte duvarlar silinmiş (c = yukarıdaki 6 neden; açıklık dolgusu silinirse açıklığı da).
+- *böl/birleş düzeltilmiş*: nedeni "bölünmüş" ya da "birleşik" olan doğru duvarları örten bulunan duvarlar silinip
+  yerine o doğru duvarlar (ve silinen bir eşleşmiş bulunanın doğru eşi) konmuş.
+- *kaçan eklenmiş*: nedeni "kaçan" olan doğru duvarlar doğru plandan eklenmiş.
+- Her biri için K0 toplamı ve kazanç (K0 − karşı-olgusal). Kazançlar toplanmaz (etkileşir); "en çok kazandıran"
+  tek tek karşılaştırılır. Okuma ve bağlama değişmez; kazanç yalnız Aşama 1 düzeltmesinin payıdır.
+
+**C. İnce ayarlı model, yalnız K0** (kullanıcı kararı): v4 yerine `a4ia_t1_n5_<kod>` (A4 §12 Deney 4, tohum 1, n = 5,
+**o kroki dışarıda bırakılarak** eğitilmiş: kendi etiketi eğitimde yok), birleştirme ve h aynı (A5 ayarları). Olasılıklar
+A4'te hesaplanmıştı (`dataset/a4_ince_ayar/`, yeniden eğitim yok). **İyimser:** ince ayarın bütün ayarları (öğrenme
+oranı, adım, eşikler) aynı 6 geliştirme krokisi üstünde seçildi; dışarıda bırakılan kroki modelin ağırlıklarına girmedi
+ama ayar seçimine girdi. Ürün için kazancın üst sınırı gibi okunmalı.
+
+**D. Doğru plan biçimi ekleri (2. oturum):**
+- *Sayı başına birim* (i02, karışık cm/m): sayının 6. alanı birimi verir (`dogru.sayi_degeri`); yoksa krokinin birimi.
+- *Kalınlıklı krokide duvarlar kavşakta bölünmez* (i06; i09 ve i02 kalınlıksız, kavşakta bölündü). Neden: çözücü
+  T düğümünde parçalara ayırıp her parçadan komşunun yarım kalınlığını düşüyor; aynı doğrultudaki duvarı bölmek sahte
+  bir kalınlık düşümü yaratır ve T düğümünden geçen yazılı ölçü (i06 "410") ifade edilemez. Yanlışsa maliyeti: i06'da
+  duvar sayısı az (13), duvar başına boy ölçütü uzun duvarları tek sayar; eşleştirme bulunan kısa parçalara karşı daha
+  zor (K0'da eksik / sahte artabilir).
+- *Kalınlık sayıları* ("t", duvar) kısıt sayılmaz; doğru planda yazılı kalınlık olarak çözücüye girer (K3).
+
 ## 2. Doğru planlar
 
 ### 2.1 i09 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
@@ -112,6 +160,48 @@ Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
    ölçeğinden. Bunlar boy doğruluğuna girmez (yalnız yazılı ve türetilmiş duvarlar ölçülür: 14 duvar, 2si çizgisiz).
 7. **Pencereler doğru plana girmedi** (7 dikdörtgen sembol): ölçüsüz, v4 pencere bulmuyor ve duvar boyunu değiştirmiyor.
    Açıklık sayısında ayrıca not edilir.
+
+### 2.2 i02 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
+
+Dosyalar: `dogru/i02.json` (34 duvar, 1'i çizgisiz; 9 açıklık; 10 oda), `dogru/oi02.py` (19 sayı). Kontrol görseli:
+`gorseller/i02_dogru_kontrol.jpg` (git dışı). Doğru plan kendi içinde kapanıyor (10 oda 0 cm; 20 duvarın boyu ölçülür).
+
+**Kontrol listesi (kullanıcı):**
+1. **Sayılar oda iç ölçüsü**, tek çizgi (kalınlık 0): üst 300 + 230 + 350 = 880 = alt 3,5 + 1,8 + 3,5 m; sol 280 + 300
+   + 400 = 980 = sağ 430 + 150 + 400.
+2. **1100 ve 1000 dış toplam, hedefsiz:** iç ölçülerle iki yönde de 120 cm tutmuyor (büyük olasılıkla yazılmamış
+   4 × 30 cm duvar). Kalınlık uydurulmadı.
+3. **"1,8"** (alt orta) "1,7" de okunabilir; 1,8 iki yöndeki toplamı tutturuyor.
+4. **Birim karışık:** "280cm", "300cm", "400cm" cm; alt sıradaki "3,5", "1,8", "3,5" m; diğerleri birimsiz cm.
+5. **Odalar (10):** üstte oda 1 (300 × 280), oda 2 (230 × 280), oda 3 (350 × 430); ortada oda 4 (L biçimli, 300 × 300,
+   sağ üst köşesi girintili), banyo (150 × 150), dolap (200 × 150, oda 5'ten kapılı); altta salon (350 × 400), oda 5
+   (350 × 400); hol + koridor tek oda; girişte küçük alan (180 × ~80), alt kenarı **çizgisiz** (A2, giriş açıklığı).
+6. **Açıklıklar (9):** 8 kapı (yaprağı çizili) + salon–koridor arasında yaprağı çizilmemiş, uçları tikli bir açıklık
+   (**kapısız boşluk** sayıldı). Pencereler (köşeli parantez sembolleri) doğru plana girmedi (i09 kuralı).
+7. **Banyo–dolap duvarı** üstte oda 3'e taşıyor (çizim payı sayıldı, duvar banyo üst duvarında bitiyor).
+8. Yazılmamışlar B: oda 4'ün girintisi, koridor ve giriş derinliği, kapı yerleri ve genişlikleri (çizimin yerel
+   ölçeğinden; kroki ölçekli değil).
+
+### 2.3 i06 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
+
+Dosyalar: `dogru/i06.json` (13 duvar, kavşakta bölünmeden; 5 açıklık; 6 oda; 1 kolon), `dogru/oi06.py` (42 sayı).
+Kontrol görseli: `gorseller/i06_dogru_kontrol.jpg`. Doğru plan kendi içinde en çok 1,9 cm ile kapanıyor (Ch2; madde 6).
+
+**Kontrol listesi (kullanıcı):**
+1. **Çift çizgi, kalınlıklar yazılı:** dış ve orta duvar 15, banyo üst/alt 10, teras alt kenarı 20 ("30" da olabilir).
+   Yazılmamış banyo sol duvarı 10 sayıldı.
+2. **İç ölçüler:** salon 385 × 630, Ch1 320 × 355 (türetilmiş: 910 − 15 − 10 − 150 − 10 − 355 − 15), banyo 220 × 150
+   (türetilmiş: 320 − 90 − 10), Ch2 320 × 355, teras 385 × 230.
+3. **Orta duvar:** salon tarafında 410 + 100 (noktalı aralık, kapısız boşluk) + 120 = 630; aralığın altı Ch2 eşiğinden
+   10 cm yukarıda (bu 10 cm yazılı değil, sağdaki banyo zincirinden çıkıyor).
+4. **Koridor** (orta duvar ile banyo arası, 90 genişlik): Ch1 ve Ch2 kapıları (90) koridorun bütün eşiği; eşikler
+   kalınlıksız çizgi. Banyo kapısı 80. Teras kapısı (salon–teras) yazılmamış (B). Ch1 içindeki kısa çıkıntı (banyo sol
+   duvarının yukarı uzantısı) duvar sayıldı, boyu B.
+5. **Dış zincir ölçüleri hedefsiz (21 sayı):** pencere yerleri ve dış toplamlar (750, 400, 350, 660, 250, 415, 80,
+   415, 910); pencereler doğru plana girmedi. Ürün bu sayıları bir duvara bağlarsa kâhin "ölçü değil" der.
+6. **Bilinen çözücü farkı (uydurulmadı):** teras alt kenarı (20) ile Ch2 alt duvarının (15) dış yüzleri hizalı, eksenleri
+   2,5 cm farklı; çözücü düz eksen ve "düğümdeki en kalın komşunun yarısını düş" kuralı kullanıyor. Doğru plan bu yüzden
+   en çok 1,9 cm kapanıyor; A2'nin boyu doğru geometride 1,9 cm sapıyor.
 
 ## 3. Sonuç: i09 (1. oturum, 2026-12-12) — doğru plan kullanıcı onayı bekliyor
 

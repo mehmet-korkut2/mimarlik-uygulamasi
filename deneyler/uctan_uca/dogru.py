@@ -39,6 +39,11 @@ def deger(yazilan: str, birim: str) -> float | None:
     return v * 100 if birim == "m" else v
 
 
+def sayi_degeri(s: tuple, olcu: dict) -> float | None:
+    """Doğru plandaki bir sayının cm değeri. Karışık birimli krokide (i02) sayının 6. alanı birimi verir."""
+    return deger(s[0], s[5] if len(s) > 5 else olcu["birim"])
+
+
 def _hedefler(hedef, olcu, par):
     hs = [hedef] if isinstance(hedef, (str, tuple)) else hedef
     hs = [(h, None) if isinstance(h, str) else h for h in hs]
@@ -51,8 +56,8 @@ def kisitlar(isk: Iskelet, olcu: dict, tum_parcalar: bool = False) -> tuple[list
     DXF'i için her duvar parçasının değeri (T ve B varsayılanı dahil) de kısıt olur."""
     par = parcalar(isk)
     out, yazili_t = [], dict(olcu.get("kalinlik", {}))
-    for yazilan, hedef, *_ in olcu["sayilar"]:
-        v = deger(yazilan, olcu["birim"])
+    for s in olcu["sayilar"]:
+        yazilan, hedef, v = s[0], s[1], sayi_degeri(s, olcu)
         if v is None or hedef is None:
             continue
         if isinstance(hedef, tuple) and hedef[0] == "t":

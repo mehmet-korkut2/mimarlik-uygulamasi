@@ -1,8 +1,12 @@
 {
- "not": "Yöntem çalıştırılmadan önce donduruldu (2026-12-12). Durum: i09 kullanıcı onayı bekliyor. Değişiklik: dosya + yeni özet + degisiklikler'e tarih, sebep. Özet satır sonları LF'ye çevrilerek alınır (git autocrlf).",
+ "not": "Yöntem çalıştırılmadan önce donduruldu (2026-12-12). Durum: i09, i02, i06 kullanıcı onayı bekliyor (i02, i06 2. oturumda, yöntemden önce). Değişiklik: dosya + yeni özet + degisiklikler'e tarih, sebep. Özet satır sonları LF'ye çevrilerek alınır (git autocrlf).",
  "dosyalar": {
   "i09.json": "08c959a329480e91899cc3a1e2ce2aef7f25fdefa4e8ef6f16df732374b104e1",
-  "oi09.py": "4853d62784e4398c34c64491207075e3ce29e33e0fc23e972b8efa90de728dcf"
+  "oi09.py": "4853d62784e4398c34c64491207075e3ce29e33e0fc23e972b8efa90de728dcf",
+  "i02.json": "44d44de75b4d37e5cd8afc93065cadf708c7940421d133bcd0cfcbcc37b28367",
+  "oi02.py": "3dd1621b65cba24349a940fa5cb20aa6e353da717f9c8dbfa66d813949195dd0",
+  "i06.json": "a8e896ae40041f3f3c66a8619e0a0dbaa1025772397591ad0d33bf4f84813322",
+  "oi06.py": "c33a7b5ff8c7d813aa706de3b80959c5493272f22946a41b74d3c993b909ff89"
  },
  "degisiklikler": [
   {

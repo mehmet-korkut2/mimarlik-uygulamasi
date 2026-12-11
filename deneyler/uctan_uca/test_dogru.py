@@ -6,15 +6,22 @@ import math
 
 import pytest
 
-from deneyler.uctan_uca.dogru import DOGRU, deger, dogru_coz, dogru_iskelet, kisitlar, yukle_olcu
+from deneyler.uctan_uca.dogru import DOGRU, deger, dogru_coz, dogru_iskelet, kisitlar, sayi_degeri, yukle_olcu
 from mimarlik.faz3.asama2.cozucu import parcalar
 
-HAZIR = ["i09"]
+HAZIR = ["i09", "i02", "i06"]
 
 
 def test_deger_birim():
     assert deger("3,5", "m") == 350 and deger("1,5", "m") == 150 and deger("120", "cm") == 120
     assert deger("H=2,6", "m") is None
+
+
+def test_sayi_basina_birim_karisik_kroki():
+    """Karışık birimli krokide (i02) sayının 6. alanı birimi verir; yoksa krokinin birimi."""
+    o = {"birim": "cm"}
+    assert sayi_degeri(("3,5", "W1", "", (0, 0, 1, 1), "3,5", "m"), o) == 350
+    assert sayi_degeri(("300", "W1", "", (0, 0, 1, 1), "300cm"), o) == 300
 
 
 @pytest.mark.parametrize("kod", HAZIR)
@@ -28,8 +35,10 @@ def test_olcu_iskeletle_tutarli(kod):
         assert len([p for p in ps if p[1] != "kesisim"]) == len(par[w]), (w, ps, par[w])
     for a in isk.acikliklar:
         assert a.duvar in ids
-    ks, _ = kisitlar(isk, o)
-    assert len(ks) == len([s for s in o["sayilar"] if s[1] is not None])   # her yazılı sayı bir kısıt
+    ks, yt = kisitlar(isk, o)
+    kal = [s for s in o["sayilar"] if isinstance(s[1], tuple) and s[1][0] == "t"]
+    assert len(ks) == len([s for s in o["sayilar"] if s[1] is not None]) - len(kal)   # her yazılı ölçü bir kısıt
+    assert {s[1][1] for s in kal} <= set(yt) and set(yt) <= ids                          # kalınlıklar duvarlara
 
 
 @pytest.mark.parametrize("kod", HAZIR)

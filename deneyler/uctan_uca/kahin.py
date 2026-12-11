@@ -8,7 +8,7 @@
 import math
 
 from deneyler.faz3_prototip.kahin import Kahin
-from deneyler.uctan_uca.dogru import deger, dogru_iskelet, yukle_olcu
+from deneyler.uctan_uca.dogru import dogru_iskelet, sayi_degeri, yukle_olcu
 from mimarlik.faz3.iskelet import Duvar, Iskelet
 
 
@@ -39,8 +39,8 @@ class UKahin(Kahin):
         from mimarlik.faz3.asama2.cozucu import parcalar
         par = parcalar(self.program_iskeleti)
         out = []
-        for yazilan, hedef, *_ in self.olcu["sayilar"]:
-            v = deger(yazilan, self.olcu["birim"])
+        for sy in self.olcu["sayilar"]:
+            hedef, v = sy[1], sayi_degeri(sy, self.olcu)
             if v is None:
                 continue
             t = None
