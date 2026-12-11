@@ -6,7 +6,8 @@ Yalnız geliştirme krokileri (i01, i02, i06–i09; `krokiler.kroki_yolu` izin l
 
 **Aşamalı (kullanıcı kararı 2026-12-11):** 1. oturum yalnız i09; kullanıcı i09'un doğru planını onaylayınca i02 ve
 i06; i01, i07, i08 en sona. **2. oturum (kullanıcı kararı 2026-12-12):** i02 ve i06'ya geçildi; i09 kontrol listesinin
-cevabı mesajda boş kaldı (yer tutucu), i09 doğru planı hâlâ onay bekliyor.
+cevabı mesajda boş kaldı (yer tutucu). **3. oturum (2026-12-12):** i09 doğru planı onaylandı (dosyalar değişmedi);
+i02 ve i06 onaysız (kullanıcı basit kontrol listesiyle bakacak); dört düzeltme (a–d), bölüm 5.
 
 ## 1. Ölçüm kuralları — SONUÇLARDAN ÖNCE (2026-12-12)
 
@@ -142,7 +143,7 @@ ama ayar seçimine girdi. Ürün için kazancın üst sınırı gibi okunmalı.
 
 ## 2. Doğru planlar
 
-### 2.1 i09 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
+### 2.1 i09 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **KULLANICI ONAYLADI 2026-12-12**: maddelerin hepsi doğru, Hol ayrı oda)
 
 Dosyalar: `dogru/i09.json` (22 duvar, 6 açıklık, 7 oda, 1 kolon), `dogru/oi09.py` (ölçü), `dogru/dondurma.json`.
 Kontrol görseli: `gorseller/i09_dogru_kontrol.jpg` (git dışı). Doğru plan DXF/DWG: `output/uctan_uca/i09_dogru.*`.
@@ -162,7 +163,7 @@ Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
 7. **Pencereler doğru plana girmedi** (7 dikdörtgen sembol): ölçüsüz, v4 pencere bulmuyor ve duvar boyunu değiştirmiyor.
    Açıklık sayısında ayrıca not edilir.
 
-### 2.2 i02 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
+### 2.2 i02 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **ONAYSIZ**: kullanıcı kontrolü bekliyor)
 
 Dosyalar: `dogru/i02.json` (34 duvar, 1'i çizgisiz; 9 açıklık; 10 oda), `dogru/oi02.py` (19 sayı). Kontrol görseli:
 `gorseller/i02_dogru_kontrol.jpg` (git dışı). Doğru plan kendi içinde kapanıyor (10 oda 0 cm; 20 duvarın boyu ölçülür).
@@ -183,7 +184,7 @@ Dosyalar: `dogru/i02.json` (34 duvar, 1'i çizgisiz; 9 açıklık; 10 oda), `dog
 8. Yazılmamışlar B: oda 4'ün girintisi, koridor ve giriş derinliği, kapı yerleri ve genişlikleri (çizimin yerel
    ölçeğinden; kroki ölçekli değil).
 
-### 2.3 i06 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
+### 2.3 i06 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **ONAYSIZ**: kullanıcı kontrolü bekliyor)
 
 Dosyalar: `dogru/i06.json` (13 duvar, kavşakta bölünmeden; 5 açıklık; 6 oda; 1 kolon), `dogru/oi06.py` (42 sayı).
 Kontrol görseli: `gorseller/i06_dogru_kontrol.jpg`. Doğru plan kendi içinde en çok 1,9 cm ile kapanıyor (Ch2; madde 6).
@@ -360,3 +361,97 @@ Kazançlar toplanmaz (etkileşir). Okuma ve bağlama değişmedi.
   - 3 internet krokisi; doğru planlar bizim okumamız (onay bekliyor).
   - Kâhin iyimser: boy sorusunda hep doğru sayıyı yazıyor.
   - Toplam sahte duvar sorularını da sayıyor (üst sınır).
+
+## 5. Dört düzeltme (a–d), 3. oturum — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
+
+Kullanıcı kararı (2026-12-12): i01, i07, i08'e geçilmez. Dört düzeltme bu dalda (main değişmez), her biri ayrı commit;
+her birinin etkisi i09, i02, i06'da **K0 ve K1'de** ayrı ölçülür: toplam işlem, boyu doğru duvar, sessiz hata.
+**Öncelik sessiz hatayı sıfıra indirmek; soru sayısı artsa bile sessiz hata yerine soru.** Düzeltmeler birikir
+(a; a+b; a+b+c; a+b+c+d). K0 = v4 modeli, karşı-olgusal yok, n5 yok. Kâhin kuralları RAPOR 1.3 gibi; yeni soru
+türleri aşağıda.
+
+**Ürün kodu kuralı (karar, Claude):** `mimarlik/` değişmez (dalın kuralı). Düzeltmeler `deneyler/uctan_uca/`'da:
+Aşama 1 son işlemi `paralel.py`; Aşama 2'nin alt sınıfı `asama2_ek.Aşama2E` (ürünün `Aşama2`'si içe aktarılır,
+`cozu`'nun var olan "mesafe" kısıtı kullanılır). Ürüne alınması ayrı adım.
+
+### 5.1 (a) Aşama 1 son işlemi: paralel ve çakışan parçalar → tek duvar + kalınlık
+
+Ön bakış (ayar değil, sorunun boyutu; geliştirme krokilerinde): K0'daki "gerçek duvar parçası" sahtelerinin çoğu
+doğru duvarın hattında (dik uzaklık ≤ 0,2 h) ve birbirini **ardışık** izliyor (kavşakta bölünme); aynı doğru duvar
+boyunca **çakışan** (≥ 0,5 h bindiren) parça çifti 3 krokide 0; i06'da 0,4–0,56 h uzakta 5 parça (çift çizginin
+ikinci yüzü olabilir). Sentetik doğrulamada (gercekci, 15 görüntü) çift çizgili 294 duvarın 262'si tek iskelet
+çizgisi (v4 maskesi iki yüzü tek banda kapatıyor). Bu yüzden (a)'nın iki parçası var:
+
+1. **Paralel birleştirme:** ham parçalarda (`cizgi.parcalar`, birleştirmeden ÖNCE), boyu ≥ 1 h iki parça: açı farkı
+   ≤ A, kısa parçanın iki ucunun uzun parçanın doğrusuna uzaklığı 0,2 h ile D·h arasında, kısa parçanın ≥ %50'si
+   uzun parçanın izdüşümüyle çakışıyor → iki yüzün **orta çizgisinde** tek parça (birleşik boy), kalınlık_px = dik
+   uzaklık. Tekrarlı, en yakın çift önce. Sonra A5'in birleştirmesi (`parca_birlestir`) ve `iskelet_kur` değişmeden.
+2. **Kalınlık etiketi:** her bulunan duvar için temizlenmiş maskenin genişliği (uzaklık dönüşümü × 2, duvarın orta
+   %60'ında medyan). Genişlik ≥ W·h ya da duvar (1)'deki bir orta çizginin üstündeyse (≥ %50'si ≤ 0,3 h) → "cift"
+   (kalınlık_px kaydedilir), değilse "tek". Aşama 2'de "cift" duvar ürün varsayımını alır (dış 25 / iç 10 cm; (d)
+   yazılı kalınlığı okur).
+
+**Ayar araması YALNIZ sentetik doğrulamada** (seviye_gercekci + seviye_el, `dogrulama` kümesi, 300 + 300; v4 olasılık
+önbelleği). Geliştirme krokilerinde arama yok.
+- Izgara: A ∈ {6, 10}°, D ∈ {0,75; 1; 1,5; 2; 3} → 10 ayar + "yok". W ∈ {0,15; 0,2; 0,25; 0,3; 0,35; 0,4; 0,5}.
+- (1) seçimi: iki seviyenin duvar F1 ortalaması (`_f1`, A4 ölçümü) en yüksek ayar; "yok"tan en az 0,005 iyi
+  değilse **paralel birleştirme yok**. 0,001 içindeki eşitlerden en dar (küçük D, sonra küçük A).
+- (2) seçimi, seçilen (1) ile: eşleşen duvarlarda "kalınlıklı" (doğruda cift ya da tarali) / "tek" ayrımının dengeli
+  doğruluğu en yüksek W; eşitlikte (0,005 içinde) büyük W (daha az "cift"). En iyi dengeli doğruluk < 0,75 ise
+  **kalınlık etiketi yok** (her duvar "tek", bugünkü gibi).
+- Seçim `paralel.json`'a yazılır ve geliştirme ölçümünden önce commit'lenir.
+
+### 5.2 (b) Birim: sayı başına birim tahmini, emin değilse tek soru
+
+Okunan her sayı (tek sayılı ölçü okuması) için, Aşama 2'ye girmeden önce:
+1. Sayıya bitişik "m"/"M"/"cm" → o birim (kesin).
+2. Birimsiz, değer ≥ 30 → cm (kesin; 30 m üstü oda/bina ölçüsü akla yatkın değil).
+3. Birimsiz, değer < 5 (ondalık virgüllü "3,5", "1,8", "0,15" dahil) → m (kesin; 5 cm'den kısa duvar/parça yazılmaz).
+4. Birimsiz, 5 ≤ değer < 30 → **oran sınaması**: krokinin ölçeği R = kesin birimli sayıların (en az 2) cm / piksel
+   oranlarının medyanı (piksel: sayının ilk bağlama adayının iskeletteki piksel boyu). Sayının ilk adayına göre
+   cm ya da m yorumundan biri R'nin 3 katı içindeyse o birim; değilse (ya da R yoksa) **emin değil**.
+5. Emin olmayan sayı varsa **tek soru** (Aşama 2'nin ilk sorusu): "Bu krokide ölçüler metre mi, cm mi?" seçenekler
+   m / cm / karışık. m ya da cm → emin olmayan bütün sayılar o birim. "karışık" → emin olmayan her sayı için ayrı soru
+   ("'X' metre mi, cm mi?").
+6. Sayının metni birimiyle Aşama 2'ye gider ("3,5" → "3,5m", "280" → "280cm"; adaylar aynı birimle); ürünün değer
+   alternatifleri (virgül kaybı, m↔cm tek dönüşüm, ceza 1) değişmez.
+- Kâhin: krokinin doğru sayılarının birimleri tekse o birim, birden çoksa "karışık"; sayı başına soru: kutusu en
+  yakın doğru sayının birimi (yoksa krokinin ana birimi).
+
+### 5.3 (c) Dış/toplam ölçü kısıtı; tutmayan sayı sessizce bağlanmaz
+
+1. **Akla yatkınlık (iç duvar):** R (5.2'deki gibi, bütün sayıların ilk adayından medyan; en az 3 sayı) varsa, bir
+   sayının bir iç hedefe bağlanma seçeneği yalnız değer / (hedefin piksel boyu × R) oranı [1/3, 3] içindeyse kalır.
+2. **Dış ölçü adayı:** sayının yazı yönündeki eksene dik iki duvar (açı ≤ 10°) (W1, W2): sayı iki duvarın da ucunun
+   ötesinde aynı tarafta (iki duvarın yayıldığı aralığın dışında) ve sayının yazı eksenindeki izdüşümü iki duvar
+   arasında (± 1 h); oran D / (eksenler arası piksel × R) [1/1,5; 1,5] içinde. Orana en yakın 3 çift. Kısıt:
+   ürünün "mesafe" kısıtı, **değer = D − t1 − t2** (dış yüzden dış yüze = eksenler arası + (t1 + t2)/2; zincirdeki
+   parçalar ve aradaki kalınlıklar çözücüde kendiliğinden toplanır). Dış seçeneğin maliyeti iç seçeneğinkine +1
+   ceza birimi (iç bağlama tutuyorsa o yeğlenir).
+3. **Dış bağlama sorusuz kabul edilmez**, ancak diğer kısıtlarla doğrulanırsa (o sayı olmadan iki duvar arası
+   belirli — değeri 100 cm kaydırınca artık > 10 cm — ve |artık| ≤ σ): değilse bağlama sorusu.
+4. **Okuma sorusundan sonra bağlama:** ürün, okuması sorulan sayının bağlamasını bir daha sormuyor (i02'de "1100"ün
+   iç duvara sessizce bağlanması). Okuma cevabından sonra bağlama doğrulanmıyorsa (ürünün `_dogrulaniyor`'u; dışta
+   madde 3) bağlama sorusu.
+5. **Hiçbir akla yatkın hedefi kalmayan sayı:** ürün sessizce kullanmıyordu. Özgün adayları varsa bağlama sorusu
+   (özgün ilk 3 aday + dış adaylar + "hiçbiri"); cevap "hiçbiri" → kullanılmaz.
+- Kâhin: dış seçenek için doğru planın geometrisinde (doğru çözüm) iki eşleşen doğru duvarın dış yüzden dış yüze
+  uzaklığı yazılı değere ≤ max(2 cm, %1) yakınsa o seçenek; değilse ürünün kâhin kuralı (doğru hedef ya da "hiçbiri").
+
+### 5.4 (d) Yazılı duvar kalınlığı
+
+1. **Kalınlık sayısı:** tek sayılı okuma, cm değeri 5–50, yazı yönüne **dik** (açı farkı ≥ 60°) bir "cift" duvarın
+   orta çizgisine kutu merkezinden ≤ 1 h (izdüşüm duvarın içinde); en yakın böyle duvarın kalınlığı. Bu sayı boy
+   kısıtlarından çıkar.
+2. Emin okuma → doğrudan kullanılır. Emin değil → soru "Bu duvarın kalınlığı kaç cm? (okunan: X)" (birim sorusundan
+   sonra, diğer sorulardan önce). Kâhin: doğru planda eşleşen duvarın kalınlığı (doğru planın yazılı kalınlıkları,
+   yoksa ürün varsayımı); duvar sahteyse "bilmiyorum" → okuma bırakılır, varsayım kalır.
+3. Kalınlığı yazılı olmayan "cift" duvarlar ürün varsayımını (dış 25 / iç 10) alır ve sonuç dosyasında
+   `kalinlik_varsayilan` listesinde raporlanır.
+
+### 5.5 Ölçüm
+
+`python -m deneyler.uctan_uca.calistir --duzeltme <a|ab|abc|abcd> i09 i02 i06` → `sonuclar/<kod>_<etiket>.json`
+(K0 ve K1). Tablo: toplam (Aşama 2 soruları + sahte silme + eksik ekleme; yeni soru türleri dahil), boy doğru /
+değeri bilinen duvar, sessiz hata (> 2 cm, sorusuz, belirsiz değil). Önce düzeltmesiz K0/K1 bu koşucuyla yeniden
+(taban; 2. oturumun sayılarıyla aynı olmalı).

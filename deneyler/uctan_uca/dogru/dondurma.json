@@ -1,5 +1,5 @@
 {
- "not": "Yöntem çalıştırılmadan önce donduruldu (2026-12-12). Durum: i09, i02, i06 kullanıcı onayı bekliyor (i02, i06 2. oturumda, yöntemden önce). Değişiklik: dosya + yeni özet + degisiklikler'e tarih, sebep. Özet satır sonları LF'ye çevrilerek alınır (git autocrlf).",
+ "not": "Yöntem çalıştırılmadan önce donduruldu (2026-12-12). Durum: 'onay' alanında. Değişiklik: dosya + yeni özet + degisiklikler'e tarih, sebep. Özet satır sonları LF'ye çevrilerek alınır (git autocrlf).",
  "dosyalar": {
   "i09.json": "08c959a329480e91899cc3a1e2ce2aef7f25fdefa4e8ef6f16df732374b104e1",
   "oi09.py": "4853d62784e4398c34c64491207075e3ce29e33e0fc23e972b8efa90de728dcf",
@@ -21,5 +21,21 @@
    "sebep": "düzeltme, K sonuçları hesaplanmadan önce: B2 (alt sağ) ve R3 (sağ, salonun altı) fotoğrafın 3× büyütmesinde kesikli çizgi; 'tek' → 'yok' (teras sınırı). Not: Aşama 1'in bulduğu iskeletin görseline bu sırada bakılmıştı (sonuç değil)",
    "kaynak": "Claude, fotoğraf"
   }
- ]
+ ],
+ "onay": {
+  "i09": {
+   "durum": "onaylandi",
+   "tarih": "2026-12-12",
+   "kaynak": "kullanıcı",
+   "not": "kontrol listesinin maddelerine bakıldı, hepsi doğru; Hol ayrı oda kalsın. Dosyalar değişmedi."
+  },
+  "i02": {
+   "durum": "onaysiz",
+   "not": "kullanıcı kontrol listesi (basit, evet/hayır) bekleniyor"
+  },
+  "i06": {
+   "durum": "onaysiz",
+   "not": "kullanıcı kontrol listesi (basit, evet/hayır) bekleniyor"
+  }
+ }
 }
