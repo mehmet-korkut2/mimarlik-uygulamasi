@@ -84,3 +84,25 @@ sessiz hata 0. Beklenti dürüstçe düşük (Aşama 1 F1 ~0,6).
   Kullanıcı bir şeyi değiştirirse dosya değişir, `degisiklikler`'e tarih + sebep yazılır ve sonuçlar yeniden üretilir.
 - Bu krokiler internet krokileri: çizenin niyeti bilinmiyor. "Doğru plan" **bizim okumamızın** doğruluğu; bu ölçüm
   hattın çalıştığını ve hata kaynaklarını gösterir, ürün doğruluğunun kanıtı değildir (CLAUDE.md 5.1).
+
+## 2. Doğru planlar
+
+### 2.1 i09 (Claude hazırladı 2026-12-12, fotoğraftan; KULLANICI ONAYI BEKLİYOR; yöntemden önce donduruldu)
+
+Dosyalar: `dogru/i09.json` (22 duvar, 6 açıklık, 7 oda, 1 kolon), `dogru/oi09.py` (ölçü), `dogru/dondurma.json`.
+Kontrol görseli: `gorseller/i09_dogru_kontrol.jpg` (git dışı). Doğru plan DXF/DWG: `output/uctan_uca/i09_dogru.*`.
+Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
+
+**Kontrol listesi (kullanıcı):**
+1. **Dış ölçü 7 × 8,5 m**, sayılar duvar eksenine (tek çizgi, kalınlık 0): üst 7 = alt 3,5 + 3,5; sol 3 + 1,5 + 4;
+   sağ 2 + 5.
+2. **Orta duvar** tam ortada (sol 3,5 / sağ 3,5), üstten alta tek hat.
+3. **Teras (sağ alt, 3,5 × 1,5 m):** salonun altındaki alan bir oda gibi kapalı sayıldı: sağ kenar (R3, alt kısmı
+   kesikli) duvar, alt çizgi (B2) duvar, köşedeki ⊠ kolon. Alternatif: R3 çizgisiz sınır (yalnız kolon).
+4. **Hol:** banyo ile orta duvar arasındaki küçük alan ayrı oda ("Hol"); salona orta duvardaki **boşlukla** (A6, kapısız)
+   açılıyor. Alternatif: hol salonun parçası.
+5. **Kapılar (5):** mutfak–salon (A1), yatak odası–hol (A2), banyo–hol (A3), yatak odası 2–hol (A4), salon–teras (A5).
+6. **Yazılmamış ölçüler bilinmez (B):** banyo genişliği (~2,03 m), kapı genişlikleri ve yerleri; varsayılanlar çizim
+   ölçeğinden. Bunlar boy doğruluğuna girmez (yalnız yazılı ve türetilmiş duvarlar ölçülür: 13 duvar).
+7. **Pencereler doğru plana girmedi** (7 dikdörtgen sembol): ölçüsüz, v4 pencere bulmuyor ve duvar boyunu değiştirmiyor.
+   Açıklık sayısında ayrıca not edilir.

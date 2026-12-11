@@ -1,0 +1,518 @@
+{
+ "kroki": "i09",
+ "cerceve": "uzun kenar 2048 (özgün 350×498 × 2048/498)",
+ "boyut": [
+  1439,
+  2048
+ ],
+ "duvarlar": [
+  {
+   "id": "U1",
+   "a": [
+    205.6,
+    405.5
+   ],
+   "b": [
+    703.2,
+    404.7
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "üst sol"
+  },
+  {
+   "id": "U2",
+   "a": [
+    703.2,
+    404.7
+   ],
+   "b": [
+    1198.0,
+    402.2
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "üst sağ"
+  },
+  {
+   "id": "R1",
+   "a": [
+    1198.0,
+    402.2
+   ],
+   "b": [
+    1201.7,
+    692.1
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sağ, mutfak"
+  },
+  {
+   "id": "R2",
+   "a": [
+    1201.7,
+    692.1
+   ],
+   "b": [
+    1207.4,
+    1405.6
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sağ, salon"
+  },
+  {
+   "id": "R3",
+   "a": [
+    1207.4,
+    1405.6
+   ],
+   "b": [
+    1209.9,
+    1624.4
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sağ, teras (alt kısmı kesikli, köşede kolon)"
+  },
+  {
+   "id": "L1",
+   "a": [
+    205.6,
+    405.5
+   ],
+   "b": [
+    206.9,
+    834.8
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sol, yatak odası"
+  },
+  {
+   "id": "L2",
+   "a": [
+    206.9,
+    834.8
+   ],
+   "b": [
+    205.6,
+    1047.0
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sol, banyo"
+  },
+  {
+   "id": "L3",
+   "a": [
+    205.6,
+    1047.0
+   ],
+   "b": [
+    204.8,
+    1625.7
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "sol, yatak odası 2"
+  },
+  {
+   "id": "B1",
+   "a": [
+    204.8,
+    1625.7
+   ],
+   "b": [
+    706.5,
+    1624.4
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "alt sol"
+  },
+  {
+   "id": "B2",
+   "a": [
+    706.5,
+    1624.4
+   ],
+   "b": [
+    1209.9,
+    1624.4
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "alt sağ (teras)"
+  },
+  {
+   "id": "O1",
+   "a": [
+    703.2,
+    404.7
+   ],
+   "b": [
+    704.5,
+    692.1
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "orta, mutfak"
+  },
+  {
+   "id": "O2",
+   "a": [
+    704.5,
+    692.1
+   ],
+   "b": [
+    704.9,
+    834.8
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "orta, yatak odası–salon"
+  },
+  {
+   "id": "O3",
+   "a": [
+    704.9,
+    834.8
+   ],
+   "b": [
+    705.7,
+    1047.0
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "orta, hol–salon (boşluk)"
+  },
+  {
+   "id": "O4",
+   "a": [
+    705.7,
+    1047.0
+   ],
+   "b": [
+    706.5,
+    1406.5
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "orta, yatak odası 2–salon"
+  },
+  {
+   "id": "O5",
+   "a": [
+    706.5,
+    1406.5
+   ],
+   "b": [
+    706.5,
+    1624.4
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "orta, yatak odası 2–teras"
+  },
+  {
+   "id": "K1",
+   "a": [
+    704.5,
+    692.1
+   ],
+   "b": [
+    1201.7,
+    692.1
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "mutfak–salon (kapı)"
+  },
+  {
+   "id": "C1",
+   "a": [
+    206.9,
+    834.8
+   ],
+   "b": [
+    495.1,
+    834.8
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "yatak odası–banyo"
+  },
+  {
+   "id": "C2",
+   "a": [
+    495.1,
+    834.8
+   ],
+   "b": [
+    704.9,
+    834.8
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "yatak odası–hol (kapı)"
+  },
+  {
+   "id": "SB1",
+   "a": [
+    495.1,
+    834.8
+   ],
+   "b": [
+    495.1,
+    1047.0
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "banyo–hol (kapı)"
+  },
+  {
+   "id": "C3",
+   "a": [
+    205.6,
+    1047.0
+   ],
+   "b": [
+    495.1,
+    1047.0
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "banyo–yatak odası 2"
+  },
+  {
+   "id": "C4",
+   "a": [
+    495.1,
+    1047.0
+   ],
+   "b": [
+    705.7,
+    1047.0
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "hol–yatak odası 2 (kapı)"
+  },
+  {
+   "id": "SA1",
+   "a": [
+    706.5,
+    1406.5
+   ],
+   "b": [
+    1207.4,
+    1405.6
+   ],
+   "cizgi": "tek",
+   "kalinlik_px": null,
+   "emin": true,
+   "not": "salon–teras (kapı)"
+  }
+ ],
+ "acikliklar": [
+  {
+   "id": "A1",
+   "duvar": "K1",
+   "a": [
+    848.0,
+    692.1
+   ],
+   "b": [
+    970.1,
+    692.1
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A2",
+   "duvar": "C2",
+   "a": [
+    538.7,
+    834.8
+   ],
+   "b": [
+    650.2,
+    834.8
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A3",
+   "duvar": "SB1",
+   "a": [
+    495.1,
+    885.0
+   ],
+   "b": [
+    495.1,
+    973.8
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A4",
+   "duvar": "C4",
+   "a": [
+    540.0,
+    1047.0
+   ],
+   "b": [
+    666.2,
+    1047.0
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A5",
+   "duvar": "SA1",
+   "a": [
+    845.1,
+    1406.5
+   ],
+   "b": [
+    989.9,
+    1406.5
+   ],
+   "tur": "kapi",
+   "emin": true
+  },
+  {
+   "id": "A6",
+   "duvar": "O3",
+   "a": [
+    704.9,
+    841.0
+   ],
+   "b": [
+    705.7,
+    968.9
+   ],
+   "tur": "bosluk",
+   "emin": true
+  }
+ ],
+ "kolonlar": [
+  {
+   "id": "K1kolon",
+   "a": [
+    1182.3,
+    1597.7
+   ],
+   "b": [
+    1235.8,
+    1651.1
+   ],
+   "emin": true
+  }
+ ],
+ "odalar": [
+  {
+   "ad": "Chambre",
+   "duvarlar": [
+    "U1",
+    "O1",
+    "O2",
+    "C2",
+    "C1",
+    "L1"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Cuisine",
+   "duvarlar": [
+    "U2",
+    "R1",
+    "K1",
+    "O1"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "S.B",
+   "duvarlar": [
+    "C1",
+    "SB1",
+    "C3",
+    "L2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Hol",
+   "duvarlar": [
+    "C2",
+    "O3",
+    "C4",
+    "SB1"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Chambre 2",
+   "duvarlar": [
+    "C3",
+    "C4",
+    "O4",
+    "O5",
+    "B1",
+    "L3"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Salon",
+   "duvarlar": [
+    "K1",
+    "R2",
+    "SA1",
+    "O4",
+    "O3",
+    "O2"
+   ],
+   "emin": true
+  },
+  {
+   "ad": "Teras",
+   "duvarlar": [
+    "SA1",
+    "R3",
+    "B2",
+    "O5"
+   ],
+   "emin": true
+  }
+ ]
+}

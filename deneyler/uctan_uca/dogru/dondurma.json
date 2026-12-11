@@ -1,0 +1,8 @@
+{
+ "not": "Yöntem çalıştırılmadan önce donduruldu (2026-12-12). Durum: i09 kullanıcı onayı bekliyor. Değişiklik: dosya + yeni özet + degisiklikler'e tarih, sebep. Özet satır sonları LF'ye çevrilerek alınır (git autocrlf).",
+ "dosyalar": {
+  "i09.json": "44d8373def5c5bb04a86c062aae532ffebb220029e1b540c3bea8ff733c3827e",
+  "oi09.py": "6a33fb5caeb5cb2069730f9ebce678562ddd546038aada2e8f22bd05bd7d94da"
+ },
+ "degisiklikler": []
+}
