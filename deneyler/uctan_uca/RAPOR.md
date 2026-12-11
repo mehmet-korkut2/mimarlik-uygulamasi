@@ -112,3 +112,68 @@ Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
    ölçeğinden. Bunlar boy doğruluğuna girmez (yalnız yazılı ve türetilmiş duvarlar ölçülür: 14 duvar, 2si çizgisiz).
 7. **Pencereler doğru plana girmedi** (7 dikdörtgen sembol): ölçüsüz, v4 pencere bulmuyor ve duvar boyunu değiştirmiyor.
    Açıklık sayısında ayrıca not edilir.
+
+## 3. Sonuç: i09 (1. oturum, 2026-12-12) — doğru plan kullanıcı onayı bekliyor
+
+`python -m deneyler.uctan_uca.calistir i09` → `sonuclar/i09.json`; çizimler `output/uctan_uca/i09_K*.dxf|dwg|png`
+(git dışı). Doğru plan onaylanmadan önceki sonuçlar; kullanıcı bir şeyi değiştirirse yeniden üretilir.
+
+### 3.1 Okuma v3: 9 sayıdan 1 yer
+
+- Florence'ın ham karo okumasında sayıların çoğu var ("7 m", "2 m", "4m", "5 m", "1.5", "3,5 m").
+- Ama okuma v3'ün yer kümelemesi (`puanla_karo_qwen.tespitler`, 03–07 için konmuş **tek hane süzgeci**: tam kısmı tek
+  basamaklı sayıyı atar) i09'un bütün sayılarını siliyor, çünkü hepsi tek basamaklı metre (7; 3,5; 8,5; 3; 1,5; 4; 2;
+  5). Geriye 1 yer kalıyor ("3,5", alt sol, emin değil).
+- **Metre krokilerinde okuma v3 bu haliyle çalışmıyor.** "Florence ürüne alınırken yapılacaklar" listesine eklenmeli
+  (tek hane süzgeci birime bağlı olmalı). Yöntem değiştirilmedi.
+
+### 3.2 Kâhin merdiveni
+
+| Basamak | Aşama 2 sorusu (tür) | İskelet düzeltmesi | **Toplam** | Boy doğru (14) | Eksik | Sessiz hata | Başarı |
+|---|---|---|---|---|---|---|---|
+| K0 | 77 (boy 75, açı 1, okuma 1); 64'ü sahte duvar hakkında | 71 (64 sil + 7 ekle) | **148** (sahte duvar soruları olmadan 84) | 8 | 6 | 0 | hayır |
+| K1 | 8 (boy 7, bağlama 1) | 0 | **8** | 14 | 0 | 0 | evet |
+| K2 | 8 (boy 7, bağlama 1) | 0 | **8** | 14 | 0 | 0 | evet |
+| K3a | 9 (bağlama 7, boy 2) | 0 | **9** | 14 | 0 | 0 | evet |
+| K3 | 4 (boy 4) | 0 | **4** | 14 | 0 | 0 | evet |
+
+**Kapı (ayrı, toplama karışmadı):** K0'da 6 açıklık adayı → 6 "kapı mı?" sorusu (kâhin: 3 kapı, 3 yok); doğru plandaki 6
+açıklıktan 3'ü adaylarda yok → 3 kapı düzeltmesi. **Kapı toplamı 9.** K1–K3'te kapılar doğru iskeletten (0).
+
+**Aşama 1 (K0):** 77 çizgili duvar bulundu, 13'ü doğruyla eşleşti, 64 sahte (ölçü çizgileri, ok uçları, ızgara
+tikleri, yazı altı karalamalar), 7 doğru duvar eşsiz. 3 oda bulundu (doğru 7).
+
+**DXF karşılaştırma (duvar yüzleri, ≤ 10 cm, ≤ 2°):**
+- K1–K3: 16 doğru yüzün 14'ü eşleşiyor, eşleşenlerin hepsi ≤ 2 cm (ortalama 0,6–0,7 cm), açıklık 5/5.
+- Kalan 2 yüz: B (bilinmez) kapı yerleri doğru planda ölçek varsayılanıyla, programda pikselden konuyor.
+- **K0'da hizalama başarısız** (kayma 9 m; 35 program yüzünün 2'si eşleşti). K0 planı iskelet düzeltilmeden
+  kullanılamaz: orta duvarın üst kısmı kaymış, sahte duvarlar sarkıyor (`output/uctan_uca/i09_K0.png`).
+- "Boy" ölçütü bunu göremiyor: K0'da eşleşen 8 duvarın boyu doğru, sessiz hata 0. **Boy ölçütü konum hatasını
+  ölçmüyor;** K0 için DXF karşılaştırması ve gözle bakış gerekli.
+
+### 3.3 En çok hata üreten aşama (sayıyla): Aşama 1
+
+| Pay | Yanlış/eksik duvar boyu (E) | Toplam soru + düzeltme |
+|---|---|---|
+| Aşama 1 (K0 → K1) | **6 → 0 (6/6)** | **148 → 8 (−140; sahte duvar soruları olmadan −76)** |
+| Okuma değeri (K1 → K2) | 0 | 0 (bulunan tek yer zaten doğruydu) |
+| Eksik sayılar (K2 → K3a) | 0 | +1 (7 boy sorusu 7 bağlama sorusuna dönüştü) |
+| Bağlama (K3a → K3) | 0 | −5 |
+| Kalan (K3: çözücü / kroki) | 0 | 4 (yazılmamış duvarlar: boy soruları) |
+
+K0'daki 6 yanlış duvarın nedeni tek tek (hepsi Aşama 1):
+- **Sahte kavşakla bölünme (4):** R2 (sağ, 5 m) ölçü çizgisi tikleriyle 5 parçaya; L1 ve L3 (sol) ikişer parçaya;
+  O4 (orta) sahte bir yatay çizgiyle. Doğru duvarın tek bir eşi kalmıyor.
+- **Kesikli sınır duvar sanıldı (2):** R3 ve B2 (teras): v4 kesikli çizgiyi duvar buldu; doğru planda çizgisiz sınır.
+
+**Yorum (Claude):**
+- i09'da hatanın tamamı Aşama 1'den. Doğru iskeletle hat, okuma neredeyse hiç çalışmasa da (9 sayıdan 1) başarı
+  ölçütünü tutuyor: 8 soruyla bütün boylar doğru.
+- Bu kâhinin iyimserliği: "boy" sorusunda kullanıcı sayıyı krokiden okuyup yazıyor (kâhin hep doğru yazıyor).
+  Okuma kötüyken soru az görünse de kullanıcı işi el ile yazmaya kayıyor (K1'de 7 boy sorusu).
+- Aşama 1'in asıl zararı sahte duvarların sayısından çok **sahte kavşaklar**: ölçü çizgileri duvarı kesince gerçek
+  duvar parçalanıyor ve eşleşmiyor. Geliştirmede ölçülen F1 (~0,6) bu etkiyi kısmen gösteriyordu; uçtan uca bedeli
+  çok daha büyük (148'e 8).
+- Bağlama: bütün sayılar doğru okunsa bile 9 sayının 7'si için bağlama sorusu çıkıyor (K3a). i09'da sayılar dış
+  ölçü çizgilerinde, duvardan uzakta; program hangi duvar olduğuna emin olamıyor.
+- Tek kroki, internet krokisi, doğru planı bizim okumamız: genelleme yok. i02 ve i06 kullanıcı onayından sonra.
