@@ -268,3 +268,95 @@ K0'daki 6 yanlış duvarın nedeni tek tek (hepsi Aşama 1):
 - Bağlama: bütün sayılar doğru okunsa bile 9 sayının 7'si için bağlama sorusu çıkıyor (K3a). i09'da sayılar dış
   ölçü çizgilerinde, duvardan uzakta; program hangi duvar olduğuna emin olamıyor.
 - Tek kroki, internet krokisi, doğru planı bizim okumamız: genelleme yok. i02 ve i06 kullanıcı onayından sonra.
+
+## 4. Sonuç: 2. oturum (i02, i06; i09 yeni çözümlemelerle yeniden) — doğru planlar kullanıcı onayı bekliyor
+
+`python -m deneyler.uctan_uca.calistir i02 i06` ve `... i09` → `sonuclar/<kod>.json`. i09'un yeniden koşusu ilk koşuyla
+aynı sayıları verdi (K0 148, K1 8, K2 8, K3a 9, K3 4). Okuma v3: i02 17 yer (19 sayının 17'si bulundu), i06 30 yer
+(42 sayının 26'sı; 0 emin).
+
+### 4.1 Kâhin merdiveni (toplam = Aşama 2 sorusu + iskelet düzeltmesi; boy: değeri bilinen duvarlar)
+
+| Kroki | K0 (v4) | K0 (n5, iyimser) | K1 | K2 | K3a | K3 |
+|---|---|---|---|---|---|---|
+| i09 toplam | 148 | 111 | 8 | 8 | 9 | 4 |
+| i09 boy doğru / sessiz | 8/14 / 0 | 10/14 / 0 | 14/14 / 0 | 14/14 / 0 | 14/14 / 0 | 14/14 / 0 |
+| i02 toplam | 103 | 74 | 8 | 4 | 7 | 9 |
+| i02 boy doğru / sessiz | 8/20 / 2 | 14/20 / 2 | 15/20 / 5 | 13/20 / 7 | 16/20 / 4 | **20/20 / 0** |
+| i06 toplam | 151 | 102 | 25 | 24 | 31 | 1 |
+| i06 boy doğru / sessiz | 1/8 / 1 | 1/8 / 2 | 1/8 / 7 | 2/8 / 6 | 0/8 / 8 | 6/8 / 2 |
+
+**Kapı (ayrı):** "kapı mı?" sorusu + kapı düzeltmesi: i09 6 + 3, i02 12 + 3, i06 10 + 5 (n5: 6 + 2, 7 + 3, 4 + 4).
+
+**Başarı ölçütü** (toplam ≤ 20, bilinen her duvar ≤ 2 cm, sessiz 0): i09 K1–K3; i02 yalnız K3; i06 hiçbir basamakta.
+
+### 4.2 K0 işlemlerinin türleri (v4; neden × sil / ekle / soru; RAPOR 1.5 A)
+
+| Neden | i09 | i02 | i06 | Toplam (402) |
+|---|---|---|---|---|
+| Sahte: gerçek duvar parçası (kopya, kısa parça, çift çizginin ikinci yüzü) — sil + soru | 22 + 22 | 34 + 26 | 22 + 17 | **143 (%36)** |
+| Sahte: ölçü çizgisi — sil + soru | 20 + 19 | 0 | 40 + 30 | **109 (%27)** |
+| Sahte: diğer (ızgara, pencere sembolü, karalama) | 18 + 18 | 5 + 5 | 1 + 2 | 49 (%12) |
+| Sahte: kapı sembolü | 2 + 3 | 0 | 1 + 0 | 6 |
+| Sahte: çizgisiz sınır (kesikli) | 2 + 2 | 0 | 0 | 4 |
+| Sahte: yazı | 0 | 0 | 0 | 0 |
+| Eksik: bölünmüş (ekle) | 6 | 10 | 7 | 23 (%6) |
+| Eksik: birleşik | 0 | 0 | 0 | 0 |
+| Eksik: kaçan (ekle) | 1 | 6 | 3 | 10 (%2) |
+| Soru: gerçek duvar (açı, boy) | 12 | 10 | 2 | 24 |
+| Soru: sayı (bağlama, okuma) | 1 | 7 | 26 | 34 |
+| **K0 toplamı** | **148** | **103** | **151** | **402** |
+
+i02'de ölçü çizgisi 0: A4 etiketinde i02 için tek ölçü çizgisi var (krokide ölçüler çizgisiz yazılmış).
+
+### 4.3 Aşama 1'de neyi düzeltirsek ne kazanırız (karşı-olgusal K0 toplamı; kazanç = K0 − karşı-olgusal)
+
+| Düzeltme | i09 | i02 | i06 | Toplam kazanç |
+|---|---|---|---|---|
+| Gerçek duvar boyunca sahte parçalar silinmiş | −43 | −58 | −49 | **−150** |
+| Ölçü çizgisi sahteleri silinmiş | −40 | — | **−80** | **−120** |
+| Bölünmüş / birleşik duvarlar doğru duvarla değiştirilmiş | −30 | −43 | −37 | −110 |
+| "Diğer" sahteler silinmiş | −36 | −10 | −4 | −50 |
+| Kapı sembolü sahteleri silinmiş | −5 | — | −2 | −7 |
+| Kesikli sınır sahteleri silinmiş | −4 | — | — | −4 |
+| Kaçan duvarlar eklenmiş | 0 | +2 | 0 | +2 |
+
+Kazançlar toplanmaz (etkileşir). Okuma ve bağlama değişmedi.
+
+### 4.4 Yorum (Claude)
+
+- **Aşama 1'in sorunu duvarı bulamamak değil, fazladan ve parçalı çizgi.** Kaçan duvarı eklemek hiç kazandırmıyor
+  (+2, 0, 0). İşlemlerin %63'ü iki kalemden geliyor:
+  - gerçek duvar boyunca fazladan parçalar (kopya, kısa parça; i06'da çift çizgili duvarın ikinci yüzü);
+  - duvar sanılan ölçü çizgileri.
+- Bölünme düzeltmesi (−110) bunların bir kısmıyla örtüşüyor: aynı sorunun "gerçek duvar tek parça olsun" yüzü.
+- **Ölçü çizgileri:** i06'da tek başına en büyük kalem (−80). i09'da ikinci (−40). i02'de yok (ölçüler çizgisiz).
+- **En büyük kazanç için Aşama 1'de yapılacak iş (öneri):**
+  1. çakışan / paralel yakın parçaları tek duvara indirmek (çift çizgide iki yüz → bir duvar + kalınlık);
+  2. ölçü çizgisini duvardan ayırmak (tik / ok ucu, ince çizgi, sayıya yakınlık).
+- **Gerçek veriyle ince ayar (n5, tohum 1, kroki dışarıda):** K0 toplamı 402 → 287 (−%29; i09 −37, i02 −29, i06 −49).
+  - Boyu doğru duvar: i09 8 → 10, i02 8 → 14, i06 1 → 1.
+  - Başarı ölçütünden hâlâ çok uzak (74–111 işlem).
+  - Bu sayı iyimser (RAPOR 1.5 C): ince ayarın ayarları bu 6 kroki üstünde seçildi.
+- **Doğru iskeletle de (K1–K3a) yeni sorunlar çıktı. Aşama 1 dışındaki üç hata, hepsi sessiz:**
+  - **Birim (i02):** program krokinin birimini "cm" seçiyor. Alt sıradaki "3,5" ve "1,8" (metre) 3,5 ve 1,8 cm oluyor
+    (A1, A2, Z2, U1: 178–525 cm sessiz hata). Bu, CLAUDE.md'deki "birimsiz değerlerde birim" maddesi.
+  - **Dış toplam bağlama (i02, i06):** "1100" bir iç duvara (L2) soru sorulmadan bağlanıyor, 800 cm zincirleme sessiz
+    hata (i02 K1, K2, n5). i06'da dış zincir ölçüleri (21 sayı) 20–31 bağlama sorusu üretiyor; yanlış bağlananlar 200–560 cm.
+    Ürünün kısıt modelinde "dış ölçü" yok.
+  - **Kalınlık (i06):** ürün yazılı kalınlıkları ("15", "10", "20") kullanmıyor, varsayımı (dış 25 / iç 10) uyguluyor.
+    Doğru değer ve doğru iskeletle bile her duvar 5–15 cm kayıyor (K2), hepsi sessiz.
+- **i06 K3'teki 2 hata (R, A2: 2,5 cm)** önceden yazılan çözücü kuralının sonucu (madde 2.3/6; teras alt kenarı 20 ile
+  Ch2 alt duvarı 15 aynı düğümde). Doğru plana uydurulmadı.
+- **"En çok hata üreten aşama" (sayıyla):**
+  - İşlem sayısında üç krokide de Aşama 1: K0 → K1 farkı 140, 95, 126.
+  - Yanlış boyda ise kroki kroki değişiyor:
+    - i09: Aşama 1 (6/6);
+    - i02: Aşama 1 7, bağlama + eksik sayı 7 (doğru değer okuma payı −2: değerler doğrulaşınca yanlış bağlama
+      büyüdü);
+    - i06: Aşama 1 0, okuma 1, bağlama + eksik sayı 4, çözücü 2. Doğru iskeletle de 7/8 yanlış; kalınlık ve dış ölçü
+      bağlaması.
+- Sınırlar:
+  - 3 internet krokisi; doğru planlar bizim okumamız (onay bekliyor).
+  - Kâhin iyimser: boy sorusunda hep doğru sayıyı yazıyor.
+  - Toplam sahte duvar sorularını da sayıyor (üst sınır).

@@ -1,0 +1,925 @@
+{
+ "kroki": "i02",
+ "olcek": 2.1671957671957673,
+ "karakter_h": 27.0,
+ "okuma_yeri": 17,
+ "k2_yerler": {
+  "eslesen_yer": 17,
+  "okuma_yeri": 17,
+  "dogru_sayi": 19
+ },
+ "K0": {
+  "soru": 48,
+  "soru_tur": {
+   "baglama": 1,
+   "okuma": 6,
+   "boy": 41
+  },
+  "sahte_soru": 31,
+  "bilinmez_cevap": 7,
+  "boy": {
+   "duvar": 20,
+   "ayni": 8,
+   "eksik": 10,
+   "mae_cm": 10.0,
+   "en_buyuk_cm": 50.0
+  },
+  "E": 12,
+  "sessiz": [
+   "P2",
+   "U2"
+  ],
+  "hatalar": {
+   "U1": null,
+   "U2": 50.0,
+   "U3": 0.0,
+   "R1": null,
+   "R2": 0.0,
+   "R3": null,
+   "A1": null,
+   "A2": null,
+   "A3": null,
+   "L1": null,
+   "L2": null,
+   "L3": null,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 50.0,
+   "S1": 0.0,
+   "Q1": 0.0,
+   "Z1": null,
+   "Z2": 0.0
+  },
+  "kapanma": {
+   "Oda 1": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1"
+  ],
+  "belirsiz": 31,
+  "iskelet": {
+   "bulunan": 56,
+   "eslesen": 17,
+   "sahte_sil": 39,
+   "eksik_ekle": 16,
+   "eksik_duvarlar": [
+    "U1",
+    "R1",
+    "R3",
+    "A1",
+    "A3",
+    "L1",
+    "L2",
+    "L3",
+    "Y1",
+    "Y2",
+    "Y3",
+    "W3b",
+    "W3d",
+    "Q2",
+    "Z1",
+    "C1"
+   ],
+   "oda": 1,
+   "dogru_oda": 10
+  },
+  "birim": "cm",
+  "toplam": 103,
+  "kapi": {
+   "kapi_sorusu": 12,
+   "cevaplar": {
+    "kapi": 6,
+    "duvar": 4,
+    "yok": 2
+   },
+   "kapi_duzeltmesi": 3,
+   "dogru_aciklik": 9
+  },
+  "h_asama1": 28.2624,
+  "model": "unet24_v4",
+  "turler": {
+   "tablo": {
+    "gercek_parca": {
+     "sil": 34,
+     "ekle": 0,
+     "soru": 26
+    },
+    "cizgisiz_sinir": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "olcu_cizgisi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "kapi_sembolu": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "yazi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "diger": {
+     "sil": 5,
+     "ekle": 0,
+     "soru": 5
+    },
+    "birlesik": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "bolunmus": {
+     "sil": 0,
+     "ekle": 10,
+     "soru": 0
+    },
+    "kacan": {
+     "sil": 0,
+     "ekle": 6,
+     "soru": 0
+    },
+    "gercek_duvar": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 10
+    },
+    "sayi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 7
+    }
+   },
+   "sahte": {
+    "b0_0": "gercek_parca",
+    "b1_0": "gercek_parca",
+    "b1_1": "gercek_parca",
+    "b3_0": "gercek_parca",
+    "b4_0": "diger",
+    "b5_0": "gercek_parca",
+    "b7_0": "gercek_parca",
+    "b9_0": "diger",
+    "b10_0": "gercek_parca",
+    "b11_0": "gercek_parca",
+    "b12_0": "gercek_parca",
+    "b13_0": "gercek_parca",
+    "b14_1": "gercek_parca",
+    "b15_0": "gercek_parca",
+    "b16_0": "gercek_parca",
+    "b17_1": "gercek_parca",
+    "b18_0": "gercek_parca",
+    "b19_0": "diger",
+    "b20_0": "gercek_parca",
+    "b20_1": "gercek_parca",
+    "b21_0": "gercek_parca",
+    "b22_0": "gercek_parca",
+    "b24_0": "gercek_parca",
+    "b25_0": "gercek_parca",
+    "b26_0": "gercek_parca",
+    "b27_0": "diger",
+    "b28_0": "gercek_parca",
+    "b29_0": "gercek_parca",
+    "b30_0": "gercek_parca",
+    "b33_0": "diger",
+    "g0": "gercek_parca",
+    "g1": "gercek_parca",
+    "g2": "gercek_parca",
+    "g3": "gercek_parca",
+    "g5": "gercek_parca",
+    "g6": "gercek_parca",
+    "g7": "gercek_parca",
+    "g9": "gercek_parca",
+    "g11": "gercek_parca"
+   },
+   "eksik": {
+    "U1": "bolunmus",
+    "R1": "kacan",
+    "R3": "kacan",
+    "A1": "kacan",
+    "A3": "bolunmus",
+    "L1": "bolunmus",
+    "L2": "bolunmus",
+    "L3": "bolunmus",
+    "Y1": "kacan",
+    "Y2": "kacan",
+    "Y3": "bolunmus",
+    "W3b": "bolunmus",
+    "W3d": "bolunmus",
+    "Q2": "bolunmus",
+    "Z1": "kacan",
+    "C1": "bolunmus"
+   },
+   "karsi_olgusal": {
+    "sil_gercek_parca": {
+     "toplam": 45,
+     "kazanc": 58,
+     "soru": 24,
+     "sahte_soru": 3,
+     "sahte_sil": 5,
+     "eksik_ekle": 16,
+     "boy_ayni": 9,
+     "E": 11,
+     "oda": 0
+    },
+    "sil_diger": {
+     "toplam": 93,
+     "kazanc": 10,
+     "soru": 43,
+     "sahte_soru": 26,
+     "sahte_sil": 34,
+     "eksik_ekle": 16,
+     "boy_ayni": 8,
+     "E": 12,
+     "oda": 1
+    },
+    "bol_birles": {
+     "toplam": 60,
+     "kazanc": 43,
+     "soru": 39,
+     "sahte_soru": 12,
+     "sahte_sil": 15,
+     "eksik_ekle": 6,
+     "boy_ayni": 14,
+     "E": 6,
+     "oda": 1
+    },
+    "kacan_ekle": {
+     "toplam": 105,
+     "kazanc": -2,
+     "soru": 56,
+     "sahte_soru": 35,
+     "sahte_sil": 39,
+     "eksik_ekle": 10,
+     "boy_ayni": 12,
+     "E": 8,
+     "oda": 2
+    }
+   }
+  },
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 22,
+     "eslesen": 3,
+     "eksik": 23,
+     "fazla": 19
+    },
+    "boy": {
+     "le_2cm": 3,
+     "mae_cm": 0.0,
+     "en_buyuk_cm": 0.0
+    },
+    "konum_mae_cm": 0.0,
+    "aciklik": {
+     "dogru": 8,
+     "program": 6,
+     "eslesen": 0,
+     "eksik": 8
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      279.8,
+      147.3
+     ]
+    }
+   }
+  }
+ },
+ "K0_n5": {
+  "soru": 41,
+  "soru_tur": {
+   "aci": 1,
+   "baglama": 3,
+   "okuma": 4,
+   "boy": 33
+  },
+  "sahte_soru": 22,
+  "bilinmez_cevap": 7,
+  "boy": {
+   "duvar": 20,
+   "ayni": 14,
+   "eksik": 4,
+   "mae_cm": 53.1,
+   "en_buyuk_cm": 800.0
+  },
+  "E": 6,
+  "sessiz": [
+   "L2",
+   "P2"
+  ],
+  "hatalar": {
+   "U1": 0.0,
+   "U2": null,
+   "U3": null,
+   "R1": 0.0,
+   "R2": 0.0,
+   "R3": 0.0,
+   "A1": 0.0,
+   "A2": null,
+   "A3": 0.0,
+   "L1": 0.0,
+   "L2": 800.0,
+   "L3": 0.0,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 50.0,
+   "S1": 0.0,
+   "Q1": 0.0,
+   "Z1": null,
+   "Z2": 0.0
+  },
+  "kapanma": {
+   "Oda 1": 0.0,
+   "Oda 2": 0.0,
+   "Oda 3": 0.0,
+   "Oda 4": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1",
+   "Oda 2",
+   "Oda 3",
+   "Oda 4"
+  ],
+  "belirsiz": 21,
+  "iskelet": {
+   "bulunan": 48,
+   "eslesen": 24,
+   "sahte_sil": 24,
+   "eksik_ekle": 9,
+   "eksik_duvarlar": [
+    "U2",
+    "U3",
+    "Y1",
+    "Y2",
+    "Y3",
+    "W3d",
+    "Q2",
+    "Z1",
+    "C1"
+   ],
+   "oda": 4,
+   "dogru_oda": 10
+  },
+  "birim": "cm",
+  "toplam": 74,
+  "kapi": {
+   "kapi_sorusu": 7,
+   "cevaplar": {
+    "kapi": 6,
+    "duvar": 1
+   },
+   "kapi_duzeltmesi": 3,
+   "dogru_aciklik": 9
+  },
+  "h_asama1": 28.2624,
+  "model": "a4ia_t1_n5_i02",
+  "turler": {
+   "tablo": {
+    "gercek_parca": {
+     "sil": 21,
+     "ekle": 0,
+     "soru": 20
+    },
+    "cizgisiz_sinir": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "olcu_cizgisi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "kapi_sembolu": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "yazi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "diger": {
+     "sil": 3,
+     "ekle": 0,
+     "soru": 2
+    },
+    "birlesik": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "bolunmus": {
+     "sil": 0,
+     "ekle": 6,
+     "soru": 0
+    },
+    "kacan": {
+     "sil": 0,
+     "ekle": 3,
+     "soru": 0
+    },
+    "gercek_duvar": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 12
+    },
+    "sayi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 7
+    }
+   },
+   "sahte": {
+    "b2_1": "diger",
+    "b3_0": "diger",
+    "b7_0": "gercek_parca",
+    "b8_0": "gercek_parca",
+    "b9_0": "gercek_parca",
+    "b10_1": "gercek_parca",
+    "b11_0": "diger",
+    "b14_0": "gercek_parca",
+    "b15_0": "gercek_parca",
+    "b16_0": "gercek_parca",
+    "b19_0": "gercek_parca",
+    "b20_0": "gercek_parca",
+    "b21_0": "gercek_parca",
+    "b22_0": "gercek_parca",
+    "b23_0": "gercek_parca",
+    "b25_0": "gercek_parca",
+    "b26_0": "gercek_parca",
+    "b27_0": "gercek_parca",
+    "g0": "gercek_parca",
+    "g1": "gercek_parca",
+    "g3": "gercek_parca",
+    "g4": "gercek_parca",
+    "g5": "gercek_parca",
+    "g6": "gercek_parca"
+   },
+   "eksik": {
+    "U2": "bolunmus",
+    "U3": "kacan",
+    "Y1": "kacan",
+    "Y2": "kacan",
+    "Y3": "bolunmus",
+    "W3d": "bolunmus",
+    "Q2": "bolunmus",
+    "Z1": "bolunmus",
+    "C1": "bolunmus"
+   }
+  },
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 22,
+     "eslesen": 3,
+     "eksik": 23,
+     "fazla": 19
+    },
+    "boy": {
+     "le_2cm": 2,
+     "mae_cm": 0.9,
+     "en_buyuk_cm": 2.8
+    },
+    "konum_mae_cm": 1.0,
+    "aciklik": {
+     "dogru": 8,
+     "program": 6,
+     "eslesen": 0,
+     "eksik": 8
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      -112.0,
+      797.4
+     ]
+    }
+   }
+  }
+ },
+ "K1": {
+  "soru": 8,
+  "soru_tur": {
+   "baglama": 2,
+   "okuma": 4,
+   "boy": 2
+  },
+  "sahte_soru": 0,
+  "bilinmez_cevap": 2,
+  "boy": {
+   "duvar": 20,
+   "ayni": 15,
+   "eksik": 0,
+   "mae_cm": 125.0,
+   "en_buyuk_cm": 800.0
+  },
+  "E": 5,
+  "sessiz": [
+   "L2",
+   "R2",
+   "S1",
+   "U1",
+   "U2"
+  ],
+  "hatalar": {
+   "U1": 50.0,
+   "U2": 50.0,
+   "U3": 0.0,
+   "R1": 0.0,
+   "R2": 800.0,
+   "R3": 0.0,
+   "A1": 0.0,
+   "A2": 0.0,
+   "A3": 0.0,
+   "L1": 0.0,
+   "L2": 800.0,
+   "L3": 0.0,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 0.0,
+   "S1": 800.0,
+   "Q1": 0.0,
+   "Z1": 0.0,
+   "Z2": 0.0
+  },
+  "kapanma": {
+   "Oda 1": 0.0,
+   "Oda 2": 0.0,
+   "Oda 3": 0.0,
+   "Oda 4": 0.0,
+   "Hol": 0.0,
+   "Banyo": 0.0,
+   "Dolap": 0.0,
+   "Oda 5": 0.0,
+   "Salon": 0.0,
+   "Giriş": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1",
+   "Oda 2",
+   "Oda 3",
+   "Oda 4",
+   "Hol",
+   "Banyo",
+   "Dolap",
+   "Oda 5",
+   "Salon",
+   "Giriş"
+  ],
+  "belirsiz": 0,
+  "birim": "cm",
+  "toplam": 8,
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 23,
+     "eslesen": 6,
+     "eksik": 20,
+     "fazla": 17
+    },
+    "boy": {
+     "le_2cm": 5,
+     "mae_cm": 0.9,
+     "en_buyuk_cm": 2.6
+    },
+    "konum_mae_cm": 0.6,
+    "aciklik": {
+     "dogru": 8,
+     "program": 8,
+     "eslesen": 1,
+     "eksik": 7
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      -8.3,
+      800.1
+     ]
+    }
+   }
+  }
+ },
+ "K2": {
+  "soru": 4,
+  "soru_tur": {
+   "baglama": 2,
+   "boy": 2
+  },
+  "sahte_soru": 0,
+  "bilinmez_cevap": 2,
+  "boy": {
+   "duvar": 20,
+   "ayni": 13,
+   "eksik": 0,
+   "mae_cm": 219.3,
+   "en_buyuk_cm": 820.0
+  },
+  "E": 7,
+  "sessiz": [
+   "A1",
+   "A2",
+   "L2",
+   "R2",
+   "S1",
+   "U1",
+   "Z2"
+  ],
+  "hatalar": {
+   "U1": 473.5,
+   "U2": 0.0,
+   "U3": 0.0,
+   "R1": 0.0,
+   "R2": 800.0,
+   "R3": 0.0,
+   "A1": 346.5,
+   "A2": 820.0,
+   "A3": 0.0,
+   "L1": 0.0,
+   "L2": 800.0,
+   "L3": 0.0,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 0.0,
+   "S1": 800.0,
+   "Q1": 0.0,
+   "Z1": 0.0,
+   "Z2": 346.5
+  },
+  "kapanma": {
+   "Oda 1": 0.0,
+   "Oda 2": 0.0,
+   "Oda 3": 0.0,
+   "Oda 4": 0.0,
+   "Hol": 0.0,
+   "Banyo": 0.0,
+   "Dolap": 0.0,
+   "Oda 5": 0.0,
+   "Salon": 0.0,
+   "Giriş": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1",
+   "Oda 2",
+   "Oda 3",
+   "Oda 4",
+   "Hol",
+   "Banyo",
+   "Dolap",
+   "Oda 5",
+   "Salon",
+   "Giriş"
+  ],
+  "belirsiz": 0,
+  "birim": "cm",
+  "toplam": 4,
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 24,
+     "eslesen": 4,
+     "eksik": 22,
+     "fazla": 20
+    },
+    "boy": {
+     "le_2cm": 4,
+     "mae_cm": 0.6,
+     "en_buyuk_cm": 1.4
+    },
+    "konum_mae_cm": 0.7,
+    "aciklik": {
+     "dogru": 8,
+     "program": 8,
+     "eslesen": 2,
+     "eksik": 6
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      -473.5,
+      -5.5
+     ]
+    }
+   }
+  }
+ },
+ "K3a": {
+  "soru": 7,
+  "soru_tur": {
+   "baglama": 5,
+   "boy": 2
+  },
+  "sahte_soru": 0,
+  "bilinmez_cevap": 2,
+  "boy": {
+   "duvar": 20,
+   "ayni": 16,
+   "eksik": 0,
+   "mae_cm": 69.8,
+   "en_buyuk_cm": 524.7
+  },
+  "E": 4,
+  "sessiz": [
+   "A1",
+   "A2",
+   "U1",
+   "Z2"
+  ],
+  "hatalar": {
+   "U1": 524.7,
+   "U2": 0.0,
+   "U3": 0.0,
+   "R1": 0.0,
+   "R2": 0.0,
+   "R3": 0.0,
+   "A1": 346.5,
+   "A2": 178.2,
+   "A3": 0.0,
+   "L1": 0.0,
+   "L2": 0.0,
+   "L3": 0.0,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 0.0,
+   "S1": 0.0,
+   "Q1": 0.0,
+   "Z1": 0.0,
+   "Z2": 346.5
+  },
+  "kapanma": {
+   "Oda 1": 0.0,
+   "Oda 2": 0.0,
+   "Oda 3": 0.0,
+   "Oda 4": 0.0,
+   "Hol": 0.0,
+   "Banyo": 0.0,
+   "Dolap": 0.0,
+   "Oda 5": 0.0,
+   "Salon": 0.0,
+   "Giriş": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1",
+   "Oda 2",
+   "Oda 3",
+   "Oda 4",
+   "Hol",
+   "Banyo",
+   "Dolap",
+   "Oda 5",
+   "Salon",
+   "Giriş"
+  ],
+  "belirsiz": 0,
+  "birim": "cm",
+  "toplam": 7,
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 20,
+     "eslesen": 9,
+     "eksik": 17,
+     "fazla": 11
+    },
+    "boy": {
+     "le_2cm": 7,
+     "mae_cm": 1.9,
+     "en_buyuk_cm": 10.7
+    },
+    "konum_mae_cm": 1.7,
+    "aciklik": {
+     "dogru": 8,
+     "program": 8,
+     "eslesen": 2,
+     "eksik": 6
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      525.6,
+      5.2
+     ]
+    }
+   }
+  }
+ },
+ "K3": {
+  "soru": 9,
+  "soru_tur": {
+   "boy": 9
+  },
+  "sahte_soru": 0,
+  "bilinmez_cevap": 0,
+  "boy": {
+   "duvar": 20,
+   "ayni": 20,
+   "eksik": 0,
+   "mae_cm": 0.0,
+   "en_buyuk_cm": 0.0
+  },
+  "E": 0,
+  "sessiz": [],
+  "hatalar": {
+   "U1": 0.0,
+   "U2": 0.0,
+   "U3": 0.0,
+   "R1": 0.0,
+   "R2": 0.0,
+   "R3": 0.0,
+   "A1": 0.0,
+   "A2": 0.0,
+   "A3": 0.0,
+   "L1": 0.0,
+   "L2": 0.0,
+   "L3": 0.0,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 0.0,
+   "S1": 0.0,
+   "Q1": 0.0,
+   "Z1": 0.0,
+   "Z2": 0.0
+  },
+  "kapanma": {
+   "Oda 1": 0.0,
+   "Oda 2": 0.0,
+   "Oda 3": 0.0,
+   "Oda 4": 0.0,
+   "Hol": 0.0,
+   "Banyo": 0.0,
+   "Dolap": 0.0,
+   "Oda 5": 0.0,
+   "Salon": 0.0,
+   "Giriş": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1",
+   "Oda 2",
+   "Oda 3",
+   "Oda 4",
+   "Hol",
+   "Banyo",
+   "Dolap",
+   "Oda 5",
+   "Salon",
+   "Giriş"
+  ],
+  "belirsiz": 9,
+  "toplam": 9,
+  "kisit": 17,
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 26,
+     "eslesen": 26,
+     "eksik": 0,
+     "fazla": 0
+    },
+    "boy": {
+     "le_2cm": 21,
+     "mae_cm": 2.2,
+     "en_buyuk_cm": 17.0
+    },
+    "konum_mae_cm": 1.8,
+    "aciklik": {
+     "dogru": 8,
+     "program": 8,
+     "eslesen": 8,
+     "eksik": 0
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      0.0,
+      -0.2
+     ]
+    }
+   }
+  }
+ }
+}
