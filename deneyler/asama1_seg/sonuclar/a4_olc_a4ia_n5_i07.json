@@ -1,0 +1,93 @@
+{
+ "gercekci:test": {
+  "ayar": {
+   "on_isleme": "yok",
+   "uzunlar": [
+    1024,
+    1536
+   ],
+   "birlestir": "max",
+   "acma_h": 0.1,
+   "kapama_h": 0.6,
+   "en_kucuk_alan_h2": 0.5,
+   "iskelet": "zhang",
+   "dp_h": 0.2,
+   "dal_h": 0.5,
+   "bosluk_h": 1.5,
+   "en_kisa_h": 1.0
+  },
+  "ornek": 300,
+  "duvar": {
+   "f1_ort": 0.7179,
+   "kesinlik": 0.6175,
+   "duyarlilik": 0.855,
+   "f1_toplam": 0.7171,
+   "eslesen": 6202,
+   "bulunan": 10044,
+   "dogru": 7254
+  },
+  "duvar_2h": {
+   "f1_ort": 0.7626,
+   "kesinlik": 0.6903,
+   "duyarlilik": 0.8598,
+   "f1_toplam": 0.7658,
+   "eslesen": 4950,
+   "bulunan": 7171,
+   "dogru": 5757
+  },
+  "ince": {
+   "<1.5": {
+    "dogru": 101,
+    "duyarlilik": 0.8515
+   },
+   "1.5-2.5": {
+    "dogru": 1632,
+    "duyarlilik": 0.8646
+   },
+   "2.5-4": {
+    "dogru": 3147,
+    "duyarlilik": 0.8716
+   },
+   ">=4": {
+    "dogru": 2374,
+    "duyarlilik": 0.8265
+   },
+   "soluk": {
+    "dogru": 344,
+    "duyarlilik": 0.7587
+   }
+  },
+  "yp_nedeni": {
+   "diger": 1410,
+   "yazi": 625,
+   "duvar_olcu": 603,
+   "cephe_olcu": 506,
+   "kagit_cercevesi": 197,
+   "kenar": 183,
+   "uzatma": 168,
+   "arsa": 150
+  },
+  "en_kotu": [
+   [
+    0.24,
+    "p001547_g0"
+   ],
+   [
+    0.264,
+    "p000289_g0"
+   ],
+   [
+    0.286,
+    "p000059_g0"
+   ],
+   [
+    0.304,
+    "p000358_g0"
+   ],
+   [
+    0.308,
+    "p001496_g0"
+   ]
+  ]
+ }
+}

@@ -979,6 +979,59 @@ ama bu sürümde eşleşmeyen doğru duvar), birini dışarıda bırak.
    (`kroki_h.koyuluk`) aynı krokide eşleşen gerçek duvar parçalarının ortanca koyuluğunun yarısından az.
 7. **Diğer:** kalanlar (emin olunmayanlar burada kalır).
 
+### 8.1 Sonuç: yazı kutusuyla bastırma işe yaramıyor, çünkü v4'ün sahte duvarlarının neredeyse hiçbiri yazı değil
+
+Kutu hizası gözle kontrol edildi (i08, i01: kutular yazı ve sayıların üstünde; `gorseller/a4/yazi_bastir/`, git
+dışı). Süzgeçten sonra kutu sayısı: i01 439, i02 158, i06 156, i07 244, i08 384, i09 43.
+
+**Ana sonuç: kroki başına h** (`sonuclar/a4_yazi_bastir.json`, `python -m deneyler.asama1_seg.a4.yazi_bastir`):
+
+| Sürüm | F1 ort. | F1 toplam | Kesinlik | Duyarlılık | Silinen sahte duvar (türüne göre) | Silinen gerçek duvar | İyileşen / kötüleşen | Birini dışarıda bırak |
+|---|---|---|---|---|---|---|---|---|
+| v4 | 0,537 | 0,548 | 0,412 | 0,815 | — | — | — | — |
+| v4 + yazı %70 | 0,534 | 0,545 | 0,412 | 0,805 | 3 (ölçü 2, yazı 1) | 2 | 1 / 1 | −0,005 … +0,002 |
+| v4 + yazı %50 | 0,532 | 0,542 | 0,412 | 0,795 | 5 (ölçü 3, yazı 1, duvar artığı 1) | 4 | 2 / 1 | −0,008 … +0,002 |
+
+Kroki kroki F1 (v4 / %70 / %50): i01 0,698 / 0,673 / 0,653 (silinen gerçek 2 / 4); i02 0,667 / 0,667 / 0,667;
+i06 0,225 / 0,233 / 0,233; i07 0,712 / 0,712 / 0,712; i08 0,466 / 0,466 / 0,470; i09 0,455 / 0,455 / 0,455.
+
+Sabit h: v4 0,583; %70 0,582 (silinen sahte 5, gerçek 2); %50 0,582 (sahte 6, gerçek 3); birini dışarıda bırak
+−0,004 … +0,005. i01'de iki h'de de yalnız gerçek duvar siliniyor: i01'de sayılar ve zincir tikleri duvara bitişik
+yazılmış (5.1 madde 3), kutu kısa duvarı örtüyor.
+
+**v4'ün sahte duvarları türlerine göre (kroki başına h; ilk iki sütun etiketten, diğerleri §8 kurallarıyla):**
+
+| Kroki | Ölçü | Teras sınırı | Kâğıt kenarı | Duvar artığı | Yazı | Tarama | Kapı yayı | Izgara / soluk | Diğer |
+|---|---|---|---|---|---|---|---|---|---|
+| i01 | 6 | 0 | 1 | 11 | 0 | 0 | 0 | 0 | 8 |
+| i02 | 0 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 5 |
+| i06 | 40 | 0 | 0 | 17 | 1 | 0 | 1 | 0 | 4 |
+| i07 | 0 | 0 | 0 | 4 | 0 | 5 | 2 | 0 | 16 |
+| i08 | 13 | 10 | 0 | 17 | 0 | 0 | 3 | 1 | 14 |
+| i09 | 19 | 0 | 0 | 13 | 0 | 0 | 0 | 5 | 8 |
+| **Toplam (238)** | **78** | 10 | 1 | **76** | **1** | 5 | 6 | 6 | 55 |
+
+Sabit h toplamı (199): ölçü 77, teras 5, duvar artığı 69, yazı 1, kapı yayı 5, ızgara 9, diğer 33.
+
+**Okuma:**
+1. **Yazı sahte duvar kaynağı değil** (238'in 1'i). Aşama 2'nin morfolojisi (açma, en küçük alan, en kısa parça)
+   yazıyı zaten siliyor. Bastırma, silinecek yazı bulamadığı için yalnız duvara yakın yazının altındaki gerçek duvarı
+   siliyor. **Öneri: alınmasın.**
+2. **"Diğer"in yarısı gerçek duvarın kendisi** ("duvar artığı", 76): bir doğru duvarın üstünde ama eşleşmeyen parça.
+   Ayrım (betikte, `artik_ayrim`): **29'u kopya** (o doğru duvar başka bir parçayla zaten eşleşmiş; çift çizginin iki
+   yüzü ya da parçalanma), **47'si yarım** (o doğru duvar hiç eşleşmemiş: model duvarı buluyor ama parça duvarın bir
+   kısmı olduğu için uç ortalaması ≤ 3 h ölçütünü geçemiyor). Sabit h'de 19 / 50. Boyları ortanca ~3 h, ~%35'i 2 h'den
+   kısa (tek seferlik sayım).
+   Yani F1 bunları hem sahte hem kayıp sayıyor; kullanıcı için bunlar "yanlış duvar" değil "eksik / bölünmüş duvar"
+   (uzatma ya da birleştirme düzeltmesi).
+3. Gerçekten modelin uydurduğu çizgiler: ölçü (78) + teras (10) + tarama / kapı yayı / ızgara (17) + diğer (55).
+   Ölçü kaynaklı olanlar hâlâ en büyük tek grup.
+4. Kural tabanlı alt türler kaba: tarama ve kapı yayı ancak 5–6 parça. "Diğer" 55'in neler olduğuna gözle bakılmadı.
+
+**Sonraya not (ayar araması yapılmadı, yalnız fikir):** "kopya" ve "yarım" parçalar için eğitimsiz bir yol var:
+aynı doğrultuda ve 1 h içindeki parçaları birleştirmek (ürünün `grafik` birleştirmesine benzer). Geliştirme setinde
+denenirse bu da ayar seçimi sayılır; önce sentetik doğrulamada denenmeli.
+
 ## 9. Deney 2: gerçek krokiyle ince ayarın değeri (birini dışarıda bırak; kullanıcı kararı 2026-12-11) — ayarlar SONUÇLARDAN ÖNCE
 
 Amaç yalnız ölçüm; hiçbir ince ayarlı model ürüne ya da temel modele taşınmaz. Ayarlar `a4/ince_ayar.json`'da
@@ -1016,6 +1069,118 @@ yan yana (v4: 3.2'deki değer, aynı hat).
 
 **Sınırlar (önceden):** tek tohum (eğitim rastgeleliğinin payı ölçülmüyor; denetim modeli bunun bir ölçüsünü verir);
 6 kroki küçük; gerçek maske kroki başına h'ye ve elle etikete bağlı.
+
+### 9.1 Uygulama notları (sonuçlardan önce yazılmayanlar)
+
+- Gerçek maskeler eğitimden önce gözle kontrol edildi (i07, i01: duvar şeridi çizgiyle örtüşüyor, pencere boşlukları
+  duvar değil, "bilmiyorum" bölgesi kayba girmiyor; `gorseller/a4/ince_ayar/`, git dışı).
+- Bir eğitim ~5,1 dk (600 adım). Toplam süre 16:24–18:29 (~2 saat; eğri dahil, 3 saat sınırının altında).
+- Sentetik ölçümün ilk denemesi 8 süreçle RAM'e sığmadı (16 GB); 4 süreçle yeniden çalıştırıldı (ayar değil, yalnız
+  süreç sayısı). Tahmin önbelleği aynı.
+- Eğri için seçilen krokiler (`random.Random(<kroki>)`): n = 1: i01←i06, i02←i06, i06←i01, i07←i06, i08←i09,
+  i09←i07; n = 3: i01←{i02, i06, i09}, i02←{i06, i07, i08}, i06←{i01, i02, i07}, i07←{i01, i06, i08},
+  i08←{i01, i02, i09}, i09←{i06, i07, i08}.
+
+### 9.2 Sonuç: 5 gerçek kroki, dışarıdaki krokide F1'i tutarlı biçimde artırıyor (kroki başına h); sentetikte küçük gerileme
+
+Sonuçlar `sonuclar/a4_ince_ayar.json`; tablolar `python -m deneyler.asama1_seg.a4.ince_ayar tablo`.
+
+**Ana sonuç: kroki başına h** (dışarıdaki krokide ana duvar F1):
+
+| Kroki | v4 | Denetim (n = 0) | n = 1 | n = 3 | **n = 5** | n = 5 − v4 | n = 5 − denetim |
+|---|---|---|---|---|---|---|---|
+| i01 | 0,698 | 0,741 | 0,553 | 0,686 | 0,706 | +0,008 | −0,035 |
+| i02 | 0,667 | 0,719 | 0,598 | 0,716 | 0,739 | +0,072 | +0,020 |
+| i06 | 0,225 | 0,174 | 0,282 | 0,256 | 0,400 | +0,175 | +0,226 |
+| i07 | 0,712 | 0,724 | 0,743 | 0,748 | 0,714 | +0,002 | −0,010 |
+| i08 | 0,466 | 0,377 | 0,362 | 0,339 | 0,425 | −0,041 | +0,048 |
+| i09 | 0,455 | 0,355 | 0,489 | 0,724 | 0,532 | +0,077 | +0,177 |
+| **Ortalama** | **0,537** | 0,515 | 0,505 | 0,578 | **0,586** | **+0,049** | +0,071 |
+
+| v4'e göre | İyileşen / kötüleşen | Ortalama fark | Birini dışarıda bırak |
+|---|---|---|---|
+| Denetim (n = 0) | 3 / 3 | −0,022 | −0,037 … −0,007 |
+| n = 1 | 3 / 3 | −0,033 | −0,051 … −0,010 |
+| n = 3 | 4 / 2 | +0,041 | −0,005 … +0,075 |
+| **n = 5** | **5 / 1** | **+0,049** | **+0,024 … +0,067 (tutarlı)** |
+
+n = 5'te toplam (6 kroki): kesinlik 0,412 → **0,473**, duyarlılık 0,815 → 0,815, bulunan parça 405 → 353; ölçü
+kaynaklı sahte duvar 78 → **54**, diğer 149 → 127, teras 10 → 5. Denetimde kesinlik 0,382 (kötüleşiyor).
+
+**Sabit h (ikincil):**
+
+| Kroki | v4 | Denetim | n = 1 | n = 3 | n = 5 |
+|---|---|---|---|---|---|
+| i01 | 0,864 | 0,818 | 0,621 | 0,771 | 0,809 |
+| i02 | 0,638 | 0,723 | 0,562 | 0,635 | 0,694 |
+| i06 | 0,256 | 0,304 | 0,381 | 0,304 | 0,426 |
+| i07 | 0,876 | 0,857 | 0,867 | 0,804 | 0,835 |
+| i08 | 0,536 | 0,444 | 0,412 | 0,436 | 0,442 |
+| i09 | 0,327 | 0,295 | 0,408 | 0,528 | 0,388 |
+| **Ortalama** | **0,583** | 0,574 | 0,542 | 0,580 | **0,599** |
+
+n = 5 − v4: 3 / 3, ortalama +0,016, birini dışarıda bırak −0,015 … +0,038 (**tutarlı değil**).
+
+**Sentetik gerçekçi test (300 plan, ana duvar F1 ortalaması, Aşama 2 hattı):**
+
+| Model | F1 ort. | Fark (v4) | Kesinlik | Duyarlılık |
+|---|---|---|---|---|
+| v4 | 0,740 | — | 0,637 | 0,871 |
+| Denetim (n = 0) | 0,743 | +0,004 | 0,641 | 0,870 |
+| n = 5, i01 dışarıda | 0,725 | −0,015 | 0,624 | 0,860 |
+| n = 5, i02 dışarıda | 0,735 | −0,004 | 0,648 | 0,854 |
+| n = 5, i06 dışarıda | 0,737 | −0,003 | 0,636 | 0,867 |
+| n = 5, i07 dışarıda | 0,718 | −0,022 | 0,618 | 0,855 |
+| n = 5, i08 dışarıda | 0,728 | −0,011 | 0,629 | 0,854 |
+| n = 5, i09 dışarıda | 0,724 | −0,016 | 0,621 | 0,856 |
+
+**Okuma:**
+1. **Ana sonuçta gerçek veri işe yarıyor:** 5 kroki ile dışarıdaki krokide ortalama +0,049; birini dışarıda bırakmanın
+   altı ortalamasının hepsi pozitif (§7.2'nin "tutarlı" tanımı). Aynı süre yalnız sentetikle eğitilen denetim modeli
+   −0,022; yani kazanç "fazladan eğitim"den değil gerçek veriden. Kazanç kesinlikten geliyor: daha az sahte duvar
+   (özellikle ölçü kaynaklı −%31), duyarlılık aynı.
+2. **Gürültü büyük:** denetim modeli tek başına kroki F1'ini −0,10 … +0,09 oynatıyor (iki h'de; tek tohum). Kroki tek tek
+   yorumlanmamalı (ör. i09 n = 3 0,724 ama n = 5 0,532). Ortalama ve tutarlılık daha güvenilir; o da 6 krokiye dayanıyor.
+3. **Kaç kroki eğrisi:** n = 1 denetimden de kötü (0,505; tek krokiye aşırı uyum); n = 3 0,578; n = 5 0,586. 3'ten
+   sonra artış yavaşlıyor görünüyor, ama 0,008'lik fark gürültünün içinde. Eğrinin doymuş olduğu söylenemez.
+4. **Sabit h'de kazanç küçük ve tutarsız** (+0,016). Eğitim maskeleri kroki başına h ile çizildi; sabit h ölçümü
+   başka morfoloji ve eşleştirme payı kullanıyor. Sonuç, ölçüm ayarına duyarlı; bu, ana sonuca güveni azaltıyor.
+5. **Sentetikte küçük gerileme:** 6 ince ayarlı modelin altısı da v4'ün altında (−0,003 … −0,022, ortalama −0,012);
+   denetim +0,004. Yarısı sentetik karışım unutmayı küçük tutuyor ama sıfırlamıyor. Büyüklük A3'teki v5'in
+   gerçekçi seviyedeki kaybıyla (−0,011) aynı düzeyde.
+6. **Geliştirme seti artık iki kez kullanıldı** (§7 ve bu deney); hiçbir ayar seçilmedi ama sonuç yine de A5'te
+   (test krokileri) doğrulanmadan gerçek başarı sayılmaz.
+
+## 10. Yorum (Claude): gerçek kroki toplamak mı, üreticiyi geliştirmek mi?
+
+**Kısa cevap: şu anki kanıta göre gerçek kroki toplamak daha verimli görünüyor; ama kanıt ince ve üretici işi
+bırakılmamalı.**
+
+Lehine olanlar:
+- A3–A4'te üreticiye yapılan her ekleme (v5: yalın / temiz / el / kâğıt karışımı; v6: ölçü sınıfı) gerçek krokide
+  ölçülebilir kazanç getirmedi (v6 geliştirme setinde v4 ile aynı: 0,537). Her biri günler süren iş.
+- 5 etiketli gerçek kroki ve 5 dakikalık ince ayar, dışarıdaki krokide +0,049 ve tutarlı bir artış verdi. Etiketleme
+  maliyeti: taslak modelden geliyor, insan yalnız numaralı kontrol listesini cevaplıyor.
+- Gerçek veri, üreticinin bilmediği şeyleri (5.1'deki eksik ölçü türleri, kesikli duvar, teras sınırı) tek tek
+  tanımlamadan öğretiyor: ölçü kaynaklı sahte duvar 78 → 54.
+
+Aleyhine ve dikkat edilecekler:
+- 6 kroki, tek tohum; kazanç sabit h ölçümünde tutarlı değil. Bir sonraki karar öncesi **aynı deney 3 tohumla**
+  tekrarlanmalı (~1,5 saat) ki +0,05'in gürültü olmadığı görülsün.
+- Sentetikte küçük ama düzenli bir gerileme var (−0,012). Gerçek veri arttıkça karışım oranı yeniden düşünülmeli.
+- Gerçek veri yalnız ölçülen şeyi düzeltiyor: Deney 1'e göre "diğer" sahte duvarların yarısı duvar artığı (kopya /
+  yarım). Bu, veriyle değil son işlemle (aynı doğrultudaki parçaları birleştirme) çözülecek bir sorun olabilir; hem
+  gerçek veri hem üretici için ortak kazanç.
+- Üretici hâlâ ucuz ölçek ve çeşit sağlıyor; gerçek veri az olduğu sürece ince ayar onun üstüne yapılıyor (v4 olmadan
+  5 krokiden model eğitilemez).
+
+**Önerim (karar kullanıcıda):**
+1. Mimarlık öğrencilerinden kroki toplamaya öncelik ver; her yeni krokiyi taslak + kontrol listesiyle etiketle. Hedef
+   20–30 kroki; eğrinin n = 5'ten sonra nereye gittiği ancak böyle görülür.
+2. Üreticiye yalnız gerçek krokilerde sayıyla görülen eksikleri ekle (oda içi uzun ölçü, kesikli duvar); genel "daha
+   gerçekçi" iyileştirmelerine şimdilik zaman ayırma.
+3. Ucuz son işlem denemesi: parça birleştirme (önce sentetik doğrulamada).
+4. A5'te (test krokileri) ürün adayı yine v4; ince ayarlı modeller yalnız ölçüm, ürüne taşınmıyor (kullanıcı kararı).
 
 ## Ürüne geçerken yapılacaklar
 
