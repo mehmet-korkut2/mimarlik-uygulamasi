@@ -1434,6 +1434,144 @@ Birleştirmesiz sonuçlar `sonuclar/a4_ince_ayar.json`, birleştirmeli sonuçlar
 bunu kopya 17, yarım 40'a indirdi (§11.1). Kalan yarımlar büyük boşluklu ya da kardeşsiz; modelin duvarı yarım
 bulması.
 
+## 15. A5 adayı (kullanıcı kararı 2026-12-11): "v4 + birleştirme" — SABİTLENDİ, A5 ÇALIŞTIRILMADI
+
+A5 (test krokileri 01–07, i03–i05; faz3_prototip donmuş doğru iskeletleriyle) bu adayla, aşağıdaki tanım
+değiştirilmeden bir kez çalıştırılacak. Bu turda test krokileri ve m01 açılmadı.
+
+| Parça | Değer |
+|---|---|
+| Model | `dataset/modeller/unet24_v4/en_iyi.pt` (sha256 ilk 16: `61ed5668c9a74370`; git dışı) |
+| Olasılık | `a4/ayarlar.json`: ön işlem yok, uzun kenar [1024, 1536] çok ölçekli, birleştirme `max` |
+| Morfoloji ve çizgi | `a4/ayarlar.json`: açma 0,1 h, kapama 0,6 h, en küçük alan 0,5 h², Zhang iskelet, dp 0,2 h, dal 0,5 h, boşluk 1,5 h, en kısa 1 h |
+| Parça birleştirme | `a4/birlestirme.json` (ce09e35): açı ≤ 15°, dik ≤ 1,5 h, boşluk ≤ 1,5 h, T koruma yok; kod `a4/birlestirme.birlesik_iskelet` (f5df901) |
+| Bölme | `dogru.bol` (doğru tarafla aynı birim; "Ürüne geçerken yapılacaklar" maddesi geçerli) |
+| Ölçüt | Ana: bütün parçalarla duvar F1 (`olc.duvar_olc`, ≤ 3 h, ≤ 10°, Macar). İkincil: duvar_2h, kesinlik / duyarlılık, YP + YN, ince duvar kovaları. Karşılaştırma: aynı hatta v4 (birleştirmesiz). |
+| h | **Ana: sabit h = 0,0138 × uzun kenar (2048'de 28,3 px).** İkincil: kroki başına h (`a4/kroki_h.py`, donmuş doğru iskeletten T). |
+
+**h seçimi Claude'un kararı, kontrol edilmeli.**
+- Geliştirme setinde ana sonuç kroki başına h'ydi. Ama o yöntem h'yi doğru duvarlardan ölçüyor: A5'te doğru iskeleti
+  çıkarımın içine sokar, ürün bunu yapamaz.
+- Sabit h ürünün gerçekten yapabileceği şey. Birleştirmenin kazancı iki h'de de geliştirme setinde tutarlıydı
+  (§11.1).
+- Yanlışsa maliyeti: A5'in ana sayısı geliştirme setinin ana sayısıyla aynı h tanımında olmaz.
+
+**A5'te yapılmayacaklar:** ayar araması, eşik değişikliği, ince ayarlı modeller (yalnız ölçüm, ürün adayı değil),
+m01 (yöntem v2 için saklı; ayrı kullanıcı kararı).
+
+## 16. i08 incelemesi: ince ayarlı modeller neden kötüleşiyor? (yeni deney yok)
+
+Kayıtlı olasılıklar üzerinde sayım (kroki başına h, birleştirmesiz). Görseller
+`gorseller/a4/i08_inceleme/` (git dışı); betik geçici, commit'lenmedi.
+
+| Model | F1 | Eşleşen / bulunan / doğru | Kaçan doğru duvar | Sahte: plan içi duvar artığı | Sahte: plan içi diğer | Sahte: plan dışı (teras + ölçü + diğer) | Doğru duvar üstünde ort. olasılık |
+|---|---|---|---|---|---|---|---|
+| v4 | 0,466 | 27 / 85 / 31 | 4 | 17 | 9 | 19 (teras 9, ölçü 5, diğer 5) | 0,80 |
+| n5 t0 | 0,425 | 24 / 82 / 31 | 7 | 27 | 15 | 7 | 0,86 |
+| n5 t1 | 0,438 | 23 / 74 / 31 | 8 | 23 | 13 | 7 | 0,86 |
+| n5 t2 | 0,397 | 23 / 85 / 31 | 8 | 26 | 13 | 16 | 0,85 |
+| n5 t3 | 0,426 | 23 / 77 / 31 | 8 | 26 | 12 | 8 | 0,86 |
+
+("Plan içi" = parçanın orta noktası doğru duvarların kapsayan kutusunda. "Diğer" plan içinde çoğunlukla ölçü
+çizgisi ve kapı yayı dışındaki kısa parçalar.)
+
+**Ne arttı:**
+- **Kaçan duvar** 4 → 7–8. Yeni kaçanlar d2, d3, d7, d23, d24: üstteki ve soldaki taralı duvar blokları, bir de
+  Séjour'un alt duvarında pencerenin iki yanı (kimlikler görselden eşleştirildi).
+- **Plan içindeki duvar artığı** 17 → 23–27 ve plan içi "diğer" 9 → 12–15. Bunlar gerçek duvarın üstündeki kısa,
+  zikzaklı parçalar ve kopyalar; çoğu taralı bloklarda.
+- **Azalanlar:** plan dışı sahte duvarlar (teras sınırı ve dış ölçüler, 19 → 7–16). İnce ayar burada da beklendiği
+  gibi çalışıyor.
+- Doğru duvarlar üstündeki ortalama olasılık 0,80 → 0,86: model duvarı daha emin buluyor; kayıp tespit değil,
+  biçimde.
+
+**Nerede:** neredeyse tamamı **pembe taralı kalın duvar bloklarında**:
+- üst ortadaki "2 m" bloğu;
+- SE1'in alt duvarı;
+- SE2–SE3'ün alt duvarı.
+
+v4 bu blokları dolu tahmin ediyor (olasılık haritasında beyaz dikdörtgen). İskeleti tek orta çizgi verir. n5
+modelleri blokların içini boşaltıyor (haritada koyu delikler). Delikli bir bölgenin iskeleti halka ve zikzak dallar
+oluşturuyor: tek duvar yerine iki paralel kenar ve kısa parçalar. Yani eşleşmeyen artıklar ve kaçan orta çizgi.
+
+**Tahmini neden (doğrulanmadı):** ince ayarın gerçek maske kuralı.
+- `ince_ayar.gercek_maske` çift çizgili krokilerde (i06, i07, i08) her duvarı **kroki başına tek bir kalınlıkla**
+  (T ortancası) bant olarak çiziyor. Bandın dışı arka plan (0); yalnız 0,25 h'lik halka kayba girmiyor.
+- i08'in taralı blokları T'nin ~2–3 katı kalın. i08 eğitimdeyken bile bu blokların bandı aşan içi "duvar değil"
+  diye öğretiliyor. Diğer krokilerden de "T'den kalın koyu bölge duvar değil" deseni geliyor.
+- Sentetik maskede taralı duvar dolu çizildiği için v4 dolduruyor; ince ayar bu alışkanlığı bozuyor.
+- İkincil: Séjour'un alt duvarında pencere sembolünün yanındaki duvar parçaları da bölünüyor. Pencere sembolü
+  gerçek etikette duvar değil.
+
+**Sonuç ve öneri (deney yapılmadı):**
+- i08'deki zarar ince ayarın genel bir zayıflığı değil, **gerçek etiket maskesinin kalınlık kuralından**
+  kaynaklanıyor olabilir.
+- Gelecek etiket düzeninde kalın / taralı duvarlar için duvar başına kalınlık (ya da blok çokgeni) yazılmalı ya da
+  taralı blok içi kayba sokulmamalı (255). §17'deki etiketleme betiği bunun için duvar başına kalınlık alanını
+  tutar.
+- Bu bir varsayım. Doğrulamak için düzeltilmiş maskeyle i08 dışarıda bırakılarak yeniden eğitim gerekir; bu turda
+  yapılmadı.
+
+## 17. Saha krokisi etiketleme düzeni (kullanıcı kararı 2026-12-11): `a4/saha_etiket.py`
+
+İç mimar ve mimardan gelecek gerçek (izinli, belgeli) saha krokileri için. i01–i09'daki düzenin
+(`gelistirme_etiket`) aynı mantığı; taslak artık **A5 adayıyla (v4 + birleştirme)**. Testler `test_saha_etiket.py`.
+
+**Gizlilik:**
+- Her şey `dataset/saha/` altında: git dışı, gizlilik hook'u da `dataset/`ı engelliyor.
+- Dosyalar k01, k02, … diye adlandırılıyor; kaynak dosya adı hiçbir yere yazılmıyor. Yalnız içerik özeti tutuluyor,
+  aynı fotoğrafın iki kez eklenmesini önlemek için.
+- Fotoğraf yeniden kodlanarak kopyalanıyor; EXIF (konum, cihaz, kişi) siliniyor.
+- `ornekler/` altındaki dosyalar (test krokileri, m01) reddediliyor.
+
+**Komutlar** (`.venv-deney`; ezdxf 1.4.5 bu ortama kuruldu, ürün ortamındakiyle aynı sürüm):
+
+| Adım | Komut | Ne yapar |
+|---|---|---|
+| 1 | `python -m deneyler.asama1_seg.a4.saha_etiket ekle <foto> --cizen ic_mimar\|mimar\|diger [--cad <dxf\|dwg>] [--katman DUVAR]` | Kopyalar, kaydeder (çizen, AutoCAD var mı, tarih), v4 olasılığı, v4 + birleştirme taslağı, numaralı kontrol görseli `gorsel/<kod>_kontrol.jpg` (yeşil emin, turuncu emin değil, mavi harf ölçü / CAD'de olmayan) ve kontrol listesi `kontrol/<kod>.md`. |
+| 2 (isteğe bağlı) | Claude görsele bakıp `inceleme/<kod>.json` yazar → `... saha_etiket kontrol <kod>` | Görsel ve liste yenilenir (i01–i09'daki inceleme anahtarları: sil, olcuye, ekle, …). |
+| 3 | `... saha_etiket cevap <kod> "sil 3 5; ölçü 7; duvar B; belirsiz 9; teras 11; üslup tek"` | Kısa cevap ayrıştırılır, etiket sabitlenir: `etiket/<kod>.json` (`saha_etiket_v1`). |
+| — | `... saha_etiket liste` | Kod, çizen, AutoCAD, tarih, durum. |
+
+**Kısa cevap dili:**
+- Sayılar duvar, harfler ölçü çizgisi. Komutlar: `sil`, `ölçü` (duvar → ölçü), `duvar` (ölçü → duvar), `emin`,
+  `belirsiz` / `emin değil`, `bilmiyorum` / `yoksay`, `teras` / `çerçeve`, `üslup tek|çift`, `kalan sil|ölçü`,
+  `tamam`.
+- Türkçe karakter ve büyük-küçük harf fark etmez. Anlaşılmayan komut hata verir; sessizce atlanmaz.
+
+**Etikete yazılanlar:**
+- i01–i09 etiketiyle aynı alanlar (duvarlar, ölçü çizgileri, yok sayılan, çerçeve, `ilk_durum`).
+- Ek olarak: `cizen` ("farklı elden" ölçümü için), `uslup`, **duvar başına `kalinlik_px`** (§16: taralı / kalın
+  duvarların ince ayar maskesinde kroki ortancasıyla çizilmemesi için), `T_px` ve `h_kroki` (üslup verilirse,
+  `a4_kroki_h.json` kalibrasyonuyla), cevap metni.
+- AutoCAD verildiyse: çizimdeki duvarlar (çizim birimiyle), birim, dönüşüm ve hizalama skoru. Faz 3 için gerçek
+  ölçüler buradan alınabilir.
+
+**AutoCAD çizimiyle:**
+- Kroki ölçekli olmadığı için çizim fotoğrafa doğrudan konamaz. Önce bütün çizim afin hizalanıyor: 8 yön (4 dönme ×
+  ayna) kapsayan kutuyla başlatılıyor, ICP ile iyileştiriliyor, iki yönlü yakınlık skoruyla seçiliyor.
+- Sonra her duvar ±3 h içinde paralel kaydırılarak mürekkepteki (v4 taslağındaki) karşılığına oturtuluyor.
+  Karşılığı olan (destek ≥ 0,6) "emin", olmayan "emin değil" (turuncu, kontrolde sorulur). CAD'de karşılığı
+  olmayan model çizgileri mavi harf (ölçü / başka mı?).
+- Katman verilmezse adında DUVAR / WALL geçen katmanlar okunuyor.
+- DWG, ODA File Converter ile okunuyor (`mimarlik.dwg` yalnız içe aktarılıyor).
+
+**Deneme** (i02 ile, geçici klasörde; sonra silindi):
+- Taslak yolu: 46 duvar, 16'sı emin değil.
+- AutoCAD yolu: i02 etiketinden afin bozulmuş (ölçek, ayna, kayma) yapay bir DXF ile denendi.
+  - Hizalama skoru 0,71.
+  - Uç hatası ortanca 5,5 px, en çok 22,6 px (< 1 h).
+  - 29 duvarın 22'si emin. Turuncular i02'nin soluk kesikli duvarları, mavi harfler kâğıt kenarı.
+- **Gerçek krokinin çarpıklığı afin değil** (yerel ölçek farkları); orada destek düşer, daha çok "emin değil" çıkar.
+  İlk gerçek AutoCAD'li krokide skora ve görsele bakılmalı (skor < 0,5 ise uyarı basılıyor).
+
+**Sınırlar:**
+- Taslağın "emin" kuralı yalnız v4 olasılığından: ortalama ≥ 0,85 ve boy ≥ 2 h. i01–i09'da iki modelin uyuşması
+  kullanılmıştı; v6 artık aday değil.
+- Ölçü çizgisi taslağı yok (v4'te ölçü kanalı yok); ölçü çizgilerini Claude incelemede ya da kullanıcı cevapta
+  işaretler.
+- "Eksik duvar" eklemek için koordinat gerekiyor. Kullanıcı yerini tarif eder, Claude incelemede ekler.
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
