@@ -1,0 +1,75 @@
+{
+ "kalibrasyon": {
+  "tek": {
+   "oran_T_h": 0.2402,
+   "oran_iqr": [
+    0.1957,
+    0.3657
+   ],
+   "n_dogrulama": 63,
+   "n_test": 64,
+   "test_tahmin_gercek_ortanca": 1.055,
+   "test_tahmin_gercek_p10_p90": [
+    0.676,
+    1.88
+   ],
+   "test_2kat_icinde": 0.906,
+   "test_1_5kat_icinde": 0.672
+  },
+  "cift": {
+   "oran_T_h": 0.9583,
+   "oran_iqr": [
+    0.8272,
+    1.121
+   ],
+   "n_dogrulama": 87,
+   "n_test": 86,
+   "test_tahmin_gercek_ortanca": 0.962,
+   "test_tahmin_gercek_p10_p90": [
+    0.715,
+    1.27
+   ],
+   "test_2kat_icinde": 1.0,
+   "test_1_5kat_icinde": 0.953
+  }
+ },
+ "sabit_h": 28.26,
+ "krokiler": {
+  "i01": {
+   "uslup": "tek",
+   "T_px": 4.87,
+   "olculen_duvar": 31,
+   "h": 20.29
+  },
+  "i02": {
+   "uslup": "tek",
+   "T_px": 7.39,
+   "olculen_duvar": 28,
+   "h": 30.75
+  },
+  "i06": {
+   "uslup": "cift",
+   "T_px": 23.57,
+   "olculen_duvar": 10,
+   "h": 24.6
+  },
+  "i07": {
+   "uslup": "cift",
+   "T_px": 14.18,
+   "olculen_duvar": 34,
+   "h": 14.8
+  },
+  "i08": {
+   "uslup": "cift",
+   "T_px": 22.83,
+   "olculen_duvar": 24,
+   "h": 23.82
+  },
+  "i09": {
+   "uslup": "tek",
+   "T_px": 11.18,
+   "olculen_duvar": 15,
+   "h": 46.53
+  }
+ }
+}

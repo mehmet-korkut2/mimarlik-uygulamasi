@@ -100,3 +100,19 @@ def test_ilk_durum_olcuye_tasinca_korunur():
     s = inceleme_uygula(e, {"olcuye": ["1"]})
     assert s["olcu_cizgileri"][0]["ilk_durum"] == "emin_degil"
     assert s["duvarlar"][0]["ilk_durum"] == "emin"
+
+
+def test_cevap_yoksay_cerceve_isaret():
+    from deneyler.asama1_seg.a4.gelistirme_etiket import inceleme_uygula
+    e = {"duvarlar": [{"id": "1", "a": (0, 0), "b": (90, 0), "durum": "emin_degil"},
+                      {"id": "2", "a": (0, 50), "b": (90, 50), "durum": "emin_degil"},
+                      {"id": "3", "a": (0, 99), "b": (90, 99), "durum": "emin"}],
+         "olcu_cizgileri": [{"id": "A", "a": (0, 200), "b": (90, 200), "tur": "olcu"}]}
+    s = inceleme_uygula(e, {"yoksay": ["1"], "olcu_yoksay": ["A"], "cerceveye": ["2"],
+                            "yoksay_ekle": [{"a": [5, 5], "b": [6, 6]}],
+                            "ekle": [{"a": [0, 300], "b": [90, 300], "isaret": "kesikli_cizim"}]})
+    assert [w["id"] for w in s["duvarlar"] if "id" in w] == ["3"]
+    assert s["duvarlar"][-1]["isaret"] == "kesikli_cizim"
+    assert sorted(y["a"][1] for y in s["yoksay"]) == [0, 5, 200]
+    assert s["cerceve_cizgileri"] == [{"a": (0.0, 50.0), "b": (90.0, 50.0), "tur": "teras_siniri"}]
+    assert s["olcu_cizgileri"] == []

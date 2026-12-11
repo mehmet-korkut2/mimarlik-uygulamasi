@@ -1,0 +1,11 @@
+{"_aciklama": "Kullanıcı kontrolü 2026-12-11. Dış çerçeve ve 11 bilinmiyor (mimara soruldu); 21, 27, 30 kolonlu terasın sınırı (duvar değil); 29'da pencere 972–1059; eksik ölçüler eklendi; O, T kesikli teras çizgisi parçası.",
+ "dusurme": false,
+ "yoksay": ["1", "18", "20", "31", "32", "11"],
+ "emin": ["4", "9"],
+ "cerceveye": ["21", "27", "30"], "cerceve_turu": "teras_siniri",
+ "sil": ["29"],
+ "ekle": [{"a": [860, 1573], "b": [972, 1573]}, {"a": [1059, 1574], "b": [1190, 1575]}],
+ "olcu_sil": ["C", "O", "T"],
+ "olcu_ekle": [{"a": [194, 236], "b": [1194, 236]}, {"a": [798, 311], "b": [1012, 311]},
+               {"a": [1035, 311], "b": [1175, 311]}, {"a": [1416, 410], "b": [1424, 1730]},
+               {"a": [216, 393], "b": [507, 393]}]}

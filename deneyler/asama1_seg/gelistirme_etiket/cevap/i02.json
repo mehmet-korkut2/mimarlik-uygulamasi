@@ -1,0 +1,6 @@
+{"_aciklama": "Kullanıcı kontrolü 2026-12-11. Kesikli '300' çizgileri duvar (üç ayrı oda), kesikli_cizim işaretli.",
+ "dusurme": false,
+ "emin": ["18"],
+ "olcu_sil": ["A", "B", "D", "E", "F"],
+ "ekle": [{"a": [255, 524], "b": [507, 519], "isaret": "kesikli_cizim"},
+          {"a": [260, 980], "b": [500, 978], "isaret": "kesikli_cizim"}]}

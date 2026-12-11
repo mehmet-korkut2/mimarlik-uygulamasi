@@ -199,14 +199,17 @@ def inceleme_uygula(taslak: dict, inc: dict) -> dict:
     """Taslağa inceleme/cevap uygula. Anahtarlar: sil, olcuye (duvar → ölçü), emin, emin_degil, ekle [{a, b,
     durum?, not?}], olcu_sil, duvara (ölçü → duvar, emin_degil), olcu_ekle [{a, b, tur?}], not {id: metin},
     kalan ("olcu" | "sil": adı geçmeyen taslak duvarları ölçüye taşınır ya da silinir). Eklenen bir duvarın
-    üstündeki taslak çizgileri (adı geçmiyorsa) düşer. Bilinmeyen kimlik → KeyError."""
+    üstündeki taslak çizgileri (adı geçmiyorsa) düşer (`dusurme`: false ile kapatılır). Kullanıcı cevabı için:
+    yoksay (duvar → yok sayılan bölge), olcu_yoksay (ölçü → yok sayılan bölge), yoksay_ekle [{a, b}], cerceveye
+    (duvar → `cerceve_cizgileri`, tür `cerceve_turu`, varsayılan "teras_siniri"), ekle içinde isaret (ör.
+    "kesikli_cizim"). Bilinmeyen kimlik → KeyError."""
     W = {w["id"]: w for w in taslak["duvarlar"]}
     O = {o["id"]: o for o in taslak["olcu_cizgileri"]}
-    for k in ("sil", "olcuye", "emin", "emin_degil"):
+    for k in ("sil", "olcuye", "emin", "emin_degil", "yoksay", "cerceveye"):
         for i in inc.get(k, []):
             if i not in W:
                 raise KeyError(f"{k}: {i}")
-    for k in ("olcu_sil", "duvara"):
+    for k in ("olcu_sil", "duvara", "olcu_yoksay"):
         for i in inc.get(k, []):
             if i not in O:
                 raise KeyError(f"{k}: {i}")
@@ -215,16 +218,26 @@ def inceleme_uygula(taslak: dict, inc: dict) -> dict:
             raise KeyError(f"not: {i}")
     h = float(taslak.get("h", 0.0))
     eklenen = [{"a": _t(e["a"]), "b": _t(e["b"]), "durum": e.get("durum", "emin"),
-                **({"not": e["not"]} if "not" in e else {})} for e in inc.get("ekle", [])]
-    anilan = {i for k in ("sil", "olcuye", "emin", "emin_degil") for i in inc.get(k, [])}
+                **({"not": e["not"]} if "not" in e else {}), **({"isaret": e["isaret"]} if "isaret" in e else {})}
+               for e in inc.get("ekle", [])]
+    anilan = {i for k in ("sil", "olcuye", "emin", "emin_degil", "yoksay", "cerceveye") for i in inc.get(k, [])}
+    dusur = eklenen if inc.get("dusurme", True) else []
+    yoksay = [dict(taslak.get("yoksay", [])[j]) for j in range(len(taslak.get("yoksay", [])))]
+    yoksay += [{"a": _t(W[i]["a"]), "b": _t(W[i]["b"]), "kaynak": "duvar"} for i in inc.get("yoksay", [])]
+    yoksay += [{"a": _t(O[i]["a"]), "b": _t(O[i]["b"]), "kaynak": "olcu"} for i in inc.get("olcu_yoksay", [])]
+    yoksay += [{"a": _t(e["a"]), "b": _t(e["b"]), "kaynak": "ek"} for e in inc.get("yoksay_ekle", [])]
+    cerceve = list(taslak.get("cerceve_cizgileri", []))
+    cerceve += [{"a": _t(W[i]["a"]), "b": _t(W[i]["b"]), "tur": inc.get("cerceve_turu", "teras_siniri")}
+                for i in inc.get("cerceveye", [])]
     kalan = inc.get("kalan")
     olcuye = list(inc.get("olcuye", []))
     duvarlar = []
     for w in taslak["duvarlar"]:
         i = w["id"]
-        if i in inc.get("sil", []) or i in inc.get("olcuye", []):
+        if i in inc.get("sil", []) or i in inc.get("olcuye", []) or i in inc.get("yoksay", []) \
+                or i in inc.get("cerceveye", []):
             continue
-        if i not in anilan and any(_uzerinde(w, e, h) for e in eklenen):
+        if i not in anilan and any(_uzerinde(w, e, h) for e in dusur):
             continue
         if i not in anilan and kalan == "olcu":
             olcuye.append(i)
@@ -243,13 +256,18 @@ def inceleme_uygula(taslak: dict, inc: dict) -> dict:
         if o["id"] in inc.get("duvara", []):
             duvarlar.append({"a": _t(o["a"]), "b": _t(o["b"]), "durum": "emin_degil"})
     duvarlar += eklenen
-    cik_o = set(inc.get("olcu_sil", [])) | set(inc.get("duvara", []))
+    cik_o = set(inc.get("olcu_sil", [])) | set(inc.get("duvara", [])) | set(inc.get("olcu_yoksay", []))
     olcu = [dict(o, a=_t(o["a"]), b=_t(o["b"]), tur=o.get("tur", "olcu")) for o in taslak["olcu_cizgileri"]
-            if o["id"] not in cik_o and not any(_uzerinde(o, e, h) for e in eklenen)]
+            if o["id"] not in cik_o and not any(_uzerinde(o, e, h) for e in dusur)]
     olcu += [{"a": _t(W[i]["a"]), "b": _t(W[i]["b"]), "tur": "olcu",
               **({"ilk_durum": W[i]["ilk_durum"]} if "ilk_durum" in W[i] else {})} for i in olcuye]
     olcu += [{"a": _t(e["a"]), "b": _t(e["b"]), "tur": e.get("tur", "olcu")} for e in inc.get("olcu_ekle", [])]
-    return dict(taslak, duvarlar=duvarlar, olcu_cizgileri=olcu)
+    out = dict(taslak, duvarlar=duvarlar, olcu_cizgileri=olcu)
+    if yoksay:
+        out["yoksay"] = yoksay
+    if cerceve:
+        out["cerceve_cizgileri"] = cerceve
+    return out
 
 
 def ilk_durum_isle(e: dict) -> dict:
@@ -298,13 +316,20 @@ def kontrol_ciz(g, e: dict, h: float):
     gri = cv2.cvtColor(cv2.cvtColor(g, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
     img = (gri * 0.55 + 115).clip(0, 255).astype(np.uint8)
     yazilar = []
+    for y in e.get("yoksay", []):                           # yok sayılan bölge: gri, kalın
+        cv2.line(img, tuple(int(round(v)) for v in y["a"]), tuple(int(round(v)) for v in y["b"]), (150, 150, 150),
+                 14, cv2.LINE_AA)
+    for c in e.get("cerceve_cizgileri", []):                # teras sınırı vb.: mor
+        cv2.line(img, tuple(int(round(v)) for v in c["a"]), tuple(int(round(v)) for v in c["b"]), (160, 40, 160),
+                 4, cv2.LINE_AA)
     for o in e["olcu_cizgileri"]:
         a, b = tuple(int(round(v)) for v in o["a"]), tuple(int(round(v)) for v in o["b"])
         cv2.line(img, a, b, OLCU_RENK, 3, cv2.LINE_AA)
         yazilar.append((o, OLCU_RENK, 0.6))
     for w in e["duvarlar"]:
         a, b = tuple(int(round(v)) for v in w["a"]), tuple(int(round(v)) for v in w["b"])
-        cv2.line(img, a, b, RENK[w["durum"]], 6, cv2.LINE_AA)
+        renk = (200, 200, 0) if w.get("isaret") == "kesikli_cizim" else RENK[w["durum"]]
+        cv2.line(img, a, b, renk, 6, cv2.LINE_AA)
         for q in (a, b):
             cv2.circle(img, q, 6, (0, 0, 0), -1, cv2.LINE_AA)
         yazilar.append((w, RENK[w["durum"]], 0.75))
@@ -405,5 +430,15 @@ def sabitle():
         print(k, len(s["duvarlar"]), "duvar", len(s["olcu_cizgileri"]), "ölçü", flush=True)
 
 
+def v1_gorsel():
+    """Sabit etiketin görseli (git dışı): yeşil duvar, camgöbeği kesikli çizilmiş duvar, mavi ölçü, mor teras
+    sınırı, gri yok sayılan bölge."""
+    (GORSEL / "v1").mkdir(parents=True, exist_ok=True)
+    for k, f in _dosyalar().items():
+        e = json.loads((KOK / "gelistirme_etiket_v1" / f"{k}.json").read_text(encoding="utf-8"))
+        cv2.imwrite(str(GORSEL / "v1" / f"{k}.jpg"), kontrol_ciz(_goruntu(f), e, e["h"]),
+                    [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+
 if __name__ == "__main__":
-    {"tahmin": tahmin, "taslak": taslak, "kontrol": kontrol, "sabitle": sabitle}[sys.argv[1]]()
+    {"tahmin": tahmin, "taslak": taslak, "kontrol": kontrol, "sabitle": sabitle, "v1_gorsel": v1_gorsel}[sys.argv[1]]()

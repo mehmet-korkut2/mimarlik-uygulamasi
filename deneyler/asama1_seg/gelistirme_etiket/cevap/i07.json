@@ -1,0 +1,5 @@
+{"_aciklama": "Kullanıcı kontrolü 2026-12-11. Cumbaların eğik kenarları (34, 37, 38, 39) baştan sona pencere (iki ince çizgi, içi beyaz); dolu uçlar 1 h'den kısa. 26'da 823–860 arası dar pencere. V, W bilinmiyor.",
+ "dusurme": false,
+ "sil": ["34", "37", "38", "39", "26"],
+ "olcu_yoksay": ["V", "W"],
+ "ekle": [{"a": [972, 682], "b": [979, 823]}, {"a": [981, 860], "b": [1008, 1430]}]}

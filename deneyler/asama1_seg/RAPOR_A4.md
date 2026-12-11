@@ -443,8 +443,9 @@ Kaynak: `sentetik/__init__.py`, `sentetik/negatif.py` (kod) ve geliştirme seti 
    çizgiler; i08: kırmızı, ok uçları duvara değiyor, bazıları birkaç odayı geçiyor; i01: "6,05" koridor boyunca uzun
    dikey çizgi, uçlarında çubuk). Üreticideki oda içi ölçü yalnız yatay ve kısa. **En önemli eksik:** bu çizgiler
    duvara paralel ve duvar boyunda; modelin en kolay duvar sanacağı tür.
-2. **Kesikli / noktalı ölçü çizgisi** (i02: "300" duvardan duvara kesikli çizgi, uçta nokta). Üreticide kesikli çizgi
-   yalnız teras / saçak için (maskede 0).
+2. ~~**Kesikli / noktalı ölçü çizgisi** (i02: "300" duvardan duvara kesikli çizgi, uçta nokta).~~ **Düzeltme
+   (2026-12-11, kullanıcı):** i02'deki bu çizgiler ölçü değil, **kesikli çizilmiş duvar** (7.4). Üreticide kesikli
+   çizgi yalnız teras / saçak için (maskede 0); kesikli duvar eksik (7.8).
 3. **Duvarın üstüne çizilmiş zincir bölme tikleri** (i01: zincir ölçünün bölme işaretleri doğrudan duvar çizgisinin
    üstünde, sayılar duvara bitişik). Üreticide tik yalnız ayrı ölçü çizgisinde.
 4. **Elemanlar arası açıklık ölçüsü** (i08: duvar ile arsa / çerçeve arası "1 m", "3,6 m", "2,25 m" kısa oklu
@@ -666,7 +667,8 @@ h = 0,0138 · 2048 ≈ 28 px (sentetik gerçekçi ortancası; gerçek h bilinmiy
   Kullanıcının "bilmiyorum" dediği duvarlar etikette **yok sayılan bölge** olur: onlarla eşleşen bulunan parça ne
   doğru ne sahte sayılır (F1'e girmez).
 - Birim ve eşleştirme testteki gibi: `dogru.bol` ile bölme, `duvar_eslesmesi` (uç ortalaması ≤ 3 h, açı ≤ 10°),
-  h = 0,0138 · 2048 ≈ 28 px (gerçek krokide h bilinmiyor; sentetik gerçekçi seviyenin ortancası).
+  h = 0,0138 · 2048 ≈ 28 px (gerçek krokide h bilinmiyor; sentetik gerçekçi seviyenin ortancası). **Sonradan
+  (kullanıcı kararı 2026-12-11):** ana sonuç kroki başına h (duvar kalınlığından), sabit 28 px ikincil (7.5).
 
 ### 7.2 Ölçülecek sürümler ve sayılar (adım 3)
 
@@ -707,6 +709,238 @@ Tek krokinin çarpıtmaması için:
   (kaçırılan) verilir.
 - Bu sayım ürünün ana ölçütü ("kaç düzeltmede doğru plan") için bir ön tahmindir: soru, düzeltmeden ucuzsa öneri
   anlamlıdır. Ekrana ve ürün koduna (`mimarlik/`) dokunulmaz.
+
+### 7.4 Kullanıcı cevaplarıyla yapılan etiket düzeltmeleri (2026-12-11) → `gelistirme_etiket_v1`
+
+Cevaplar `gelistirme_etiket/cevap/<k>.json` (kontrol görselinin numaralarıyla), sabitleme
+`python -m deneyler.asama1_seg.a4.gelistirme_etiket sabitle`. Düzeltilen yerlerin kontrol görselleri yeniden üretildi
+(`gorseller/a4/gelistirme_etiket/v1/`, git dışında); kullanıcıya gösterilmedi (kullanıcı isteği), Claude i08'i gözle
+kontrol etti.
+
+- **i01**
+  - 8 ("280") ve 23 ("6,05") duvardan ölçü katmanına alındı.
+  - 28 silindi; yerine iki duvar eklendi: 53'lük parça (245,1187)–(245,1275) ve 93,5'luk parça (247,1467)–(252,1660).
+    Aradaki 139'luk parça kullanıcı "bilmiyorum" dedi → yok sayılan bölge.
+  - 31, 32 "emin" yapıldı (duvar ucu).
+  - "165" duvarının sol ucundaki küçük kutu ("18"/"3") ölçüme girmesin: üç kenarı yok sayılan bölge.
+  - Bu krokide eklenen duvarların üstündeki taslak çizgilerinin kendiliğinden düşürülmesi kapatıldı (`dusurme: false`).
+- **i02**
+  - 18 "emin" yapıldı.
+  - Kesikli "300" çizgileri (A–B ve D–E–F) ölçü katmanından çıkarıldı; yerlerine iki **duvar** eklendi, işaret
+    `kesikli_cizim` (kullanıcı: kesikli çizilmiş duvar). Sonuçlar bu iki duvar dahil ve hariç verildi (7.5).
+  - Bölüm 5.1'deki "i02 kesikli ölçü çizgisi" tespiti bu yüzden **yanlıştı**: o çizgiler duvar (5.1 madde 2'ye not
+    düşüldü).
+- **i06:** 3 "emin" yapıldı.
+- **i07**
+  - Cumba köşegenleri (34, 37, 38, 39) silindi: yakından bakınca boylarının tamamı pencere; dolu uçları 1 h'den kısa
+    olduğu için duvar parçası kalmadı.
+  - V ve W ölçü çizgileri "bilmiyorum" → yok sayılan bölge.
+  - 26 silindi; içindeki küçük pencerenin (y 823–860) iki yanı iki duvar olarak eklendi: (972,682)–(979,823) ve
+    (981,860)–(1008,1430).
+- **i08**
+  - 1, 18, 20, 31, 32 (mimara soruldu) ve 11 "bilmiyorum" → yok sayılan bölge.
+  - 4, 9 "emin" yapıldı.
+  - 21, 27, 30 "hiçbiri": kolonlu teras sınırı; ayrı katman (`cerceve_cizgileri`, tür `teras_siniri`). Bunlara
+    oturan bulunan parça sahte duvar sayılır, nedeni "teras sınırı" diye ayrı yazılır. Küçük siyah kareler kolon.
+  - 29 silindi; kapının sağındaki pencereden bölünmüş iki duvar eklendi: (860,1573)–(972,1573) ve
+    (1059,1574)–(1190,1575).
+  - Ölçü çizgileri C, O, T silindi (O ve T ölçü değildi; C yanlış yerden başlıyordu). Yerine beş ölçü çizgisi
+    eklendi: 8,75 m (194,236)–(1194,236); SE2 1,5 m (798,311)–(1012,311); SE3 1,2 m (1035,311)–(1175,311); sağ
+    13,1 m (1416,410)–(1424,1730); C 3 m, SE1'in sol duvarından başlayarak (216,393)–(507,393).
+  - Garaj: orada duvar yok, etiket doğru (değişiklik yok).
+- **i09:** 11 silindi; 6'nın ucunun altındaki boşluktan (y 832–969) bölünmüş iki duvar eklendi: (702,407)–(704,832) ve
+  (705,969)–(708,1623).
+
+Kod tarafı: cevap biçimine yeni anahtarlar eklendi (`yoksay`, `olcu_yoksay`, `yoksay_ekle`, `cerceveye` +
+`cerceve_turu`, `isaret`); ölçüye taşınan çizgi ve her duvar kontrol aşamasındaki durumunu (`ilk_durum`) taşır
+(7.7'deki "gerçekten belirsiz" sayımı için). Testler: `test_gelistirme_etiket.py` (10).
+
+| Kroki | Duvar | Ölçü çizgisi | Yok sayılan bölge | Not |
+|---|---|---|---|---|
+| i01 | 32 | 4 | 4 | |
+| i02 | 29 | 1 | 0 | 2 duvar `kesikli_cizim` |
+| i06 | 11 | 37 | 0 | |
+| i07 | 36 | 23 | 2 | |
+| i08 | 24 | 24 | 6 | 3 teras sınırı |
+| i09 | 15 | 31 | 0 | |
+
+(Duvar sayısı etiketteki çizgi sayısı; ölçümde `dogru.bol` ile kesişimlerden bölündüğü için doğru duvar sayısı daha
+büyüktür, ve h'ye bağlıdır: 7.5.)
+
+### 7.5 Kroki başına h (kullanıcı kararı 2026-12-11) ve sabit h
+
+**Neden:** 7.1'deki h ≈ 28 px sentetik gerçekçi seviyenin ortancasıydı; gerçek krokide ölçek değişiyor. h ölçümde
+dört yerde kullanılır: son işlem eşikleri (açma, en kısa parça vb. h ile ölçeklenir), bölme (1 h'den kısa parça
+atılır), eşleştirme (uç ortalaması ≤ 3 h) ve yok sayılan bölge şeridi (1,5 h).
+
+**Ruling (Claude):** model çıkarımı h'ye göre değiştirilmedi: görsel uzun kenarı Aşama 2 ayarındaki [1024, 1536]
+çok ölçekli girişte kaldı. Kroki başına h yalnız son işlemi ve eşleştirmeyi etkiler. Yanlışsa maliyeti: ölçeği çok
+farklı krokilerde (i07, i09) model girdisi de ölçeklenmeliydi; bu ayrı deney.
+
+**Yöntem (`a4/kroki_h.py`):** h üreticide yazı yüksekliğidir, duvar kalınlığı değil; bu yüzden h doğrudan ölçülemez,
+duvar kalınlığından (T) geçilir.
+1. T: etiketteki her duvarın ortadaki %60'ında dik koyuluk profili (arka plan: 51 px gri kapanış), yarı yükseklik
+   genişliği, ±40 px pencere; duvarlar üzerinden ortanca. Çift çizgili krokide (i06, i07, i08) iki dış çizgi arası.
+2. r = T / h oranı aynı yöntemle sentetik gerçekçi doğrulama görsellerinde (uzun kenar 2048) ölçüldü; hata sentetik
+   test görsellerinde:
+
+| Üslup | r (ortanca, IQR) | Test: tahmin/gerçek ortanca | p10–p90 | 1,5 kat içinde | 2 kat içinde |
+|---|---|---|---|---|---|
+| Tek çizgi (63 / 64 görsel) | 0,240 (0,196–0,366) | 1,06 | 0,68–1,88 | %67 | %91 |
+| Çift çizgi (87 / 86) | 0,958 (0,827–1,121) | 0,96 | 0,72–1,27 | %95 | %100 |
+
+3. h_kroki = T / r.
+
+| Kroki | Üslup | T (px) | Ölçülen duvar | h_kroki (px) | Sabit h |
+|---|---|---|---|---|---|
+| i01 | tek | 4,9 | 31 | 20,3 | 28,3 |
+| i02 | tek | 7,4 | 28 | 30,8 | 28,3 |
+| i06 | çift | 23,6 | 10 | 24,6 | 28,3 |
+| i07 | çift | 14,2 | 34 | 14,8 | 28,3 |
+| i08 | çift | 22,8 | 24 | 23,8 | 28,3 |
+| i09 | tek | 11,2 | 15 | 46,5 | 28,3 |
+
+**Uyarı:** tek çizgili krokide yöntem zayıf (üçte birinde 1,5 kattan fazla hata): kalem kalınlığı yazı boyuyla
+gevşek ilişkili. i09'un 46,5 px'i bu yüzden şüpheli (kalın kalem de olabilir). Çift çizgide güvenilir.
+
+**İki h'nin sonuçlarını karşılaştırırken:** h değişince bulunan parçalar, doğru duvar bölmesi ve eşleştirme payı
+değişir; F1 düzeyi iki h arasında karşılaştırılmaz (ör. i07: kroki_h 0,712, sabit 0,876; çünkü h yarıya iniyor ve
+eşleştirme payı daralıyor). Karşılaştırma **aynı h içinde sürümler arasında** yapılır.
+
+### 7.6 Sonuç (adım 3): hiçbir sürüm geliştirme setinde tutarlı biçimde v4'ten iyi değil
+
+**Ana sonuç: kroki başına h, i02'nin kesikli duvarları dahil.**
+
+| Sürüm | F1 ort. | F1 toplam | Kesinlik | Duyarlılık | Silinen gerçek duvar (temele / v4'e göre) | Ölçü kaynaklı sahte | Teras sınırı sahte | Diğer sahte | İyileşen / kötüleşen kroki | Birini dışarıda bırak: fark ort. (en küçük … en büyük) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| v4 | 0,537 | 0,548 | 0,412 | 0,815 | — | 78 | 10 | 150 | — | — |
+| v6 | 0,537 | 0,554 | 0,426 | 0,795 | 19 / 19 | 64 | 3 | 153 | 3 / 3 | −0,009 … +0,015 |
+| v6 + bastırma | 0,543 | 0,558 | 0,444 | 0,751 | 14 / 26 | 45 | 5 | 143 | 3 / 3 | −0,012 … +0,042 |
+| v6 + temkinli | 0,540 | 0,558 | 0,430 | 0,795 | 3 / 18 | 60 | 5 | 151 | 3 / 3 | −0,011 … +0,019 |
+| v4 + açma 0,2 h | 0,572 | 0,559 | 0,437 | 0,776 | 11 / 11 | 65 | 9 | 131 | 2 / 4 | −0,024 … +0,053 |
+
+(Toplam: 205 doğru duvar; "temel" v6'nın iki bastırması için v6, açma ve v6 için v4. "Diğer sahte" = ölçü ya da
+teras katmanına oturmayan sahte duvar; v4'te 1'i kâğıt kenarı. Etikette yazı kutuları yok, bu yüzden yazı ayrı
+sayılmadı; 7.1'deki "her sahte duvarın nedeni etikette vardır" cümlesi fazla iddialıydı: incelemede silinen çizgiler
+(ızgara, kapı yayı, taralı blok kenarı, yazı) nedenleriyle saklanmadı, hepsi "diğer"de.)
+
+Kroki kroki: F1 (kesinlik / duyarlılık); ö = kalan ölçü kaynaklı sahte duvar.
+
+| Kroki (h) | v4 | v6 | v6 + bastırma | v6 + temkinli | v4 + açma 0,2 h |
+|---|---|---|---|---|---|
+| i01 (20) | 0,698 (0,59 / 0,86); ö 6 | 0,621 (0,53 / 0,74); ö 7 | 0,525 (0,46 / 0,60); ö 6 | 0,621 (0,53 / 0,74); ö 7 | 0,660 (0,58 / 0,77); ö 4 |
+| i02 (31) | 0,667 (0,62 / 0,72); ö 0 | 0,708 (0,64 / 0,79); ö 0 | 0,659 (0,64 / 0,67); ö 0 | 0,737 (0,67 / 0,81); ö 0 | 0,635 (0,64 / 0,63); ö 0 |
+| i06 (25) | 0,225 (0,14 / 0,63); ö 40 | 0,213 (0,14 / 0,50); ö 30 | 0,312 (0,21 / 0,63); ö 22 | 0,187 (0,12 / 0,44); ö 29 | 0,222 (0,14 / 0,63); ö 39 |
+| i07 (15) | 0,712 (0,61 / 0,86); ö 0 | 0,748 (0,65 / 0,88); ö 0 | 0,768 (0,68 / 0,88); ö 0 | 0,761 (0,67 / 0,88); ö 0 | 0,718 (0,62 / 0,86); ö 0 |
+| i08 (24) | 0,466 (0,32 / 0,87); ö 13 | 0,446 (0,31 / 0,81); ö 10 | 0,442 (0,31 / 0,81); ö 6 | 0,450 (0,31 / 0,81); ö 8 | 0,413 (0,28 / 0,81); ö 14 |
+| i09 (47) | 0,455 (0,31 / 0,87); ö 19 | 0,483 (0,33 / 0,91); ö 17 | 0,553 (0,40 / 0,91); ö 11 | 0,483 (0,33 / 0,91); ö 16 | 0,786 (0,67 / 0,96); ö 8 |
+
+Silinen gerçek duvar, kroki kroki (temele göre / v4'e göre):
+
+| Sürüm | i01 | i02 | i06 | i07 | i08 | i09 |
+|---|---|---|---|---|---|---|
+| v6 | 8 / 8 | 3 / 3 | 3 / 3 | 2 / 2 | 2 / 2 | 1 / 1 |
+| v6 + bastırma | 6 / 13 | 5 / 5 | 1 / 1 | 0 / 2 | 1 / 3 | 1 / 2 |
+| v6 + temkinli | 1 / 8 | 1 / 2 | 1 / 3 | 0 / 2 | 0 / 2 | 0 / 1 |
+| v4 + açma 0,2 h | 4 / 4 | 4 / 4 | 1 / 1 | 0 / 0 | 2 / 2 | 0 / 0 |
+
+**i02'nin kesikli duvarları hariç** (o iki duvar yok sayılan bölge): yalnız i02 değişir.
+
+| | v4 | v6 | v6 + bastırma | v6 + temkinli | v4 + açma |
+|---|---|---|---|---|---|
+| i02 F1, kesikli dahil | 0,667 | 0,708 | 0,659 | 0,737 | 0,635 |
+| i02 F1, kesikli hariç | 0,705 | 0,674 | 0,683 | 0,705 | 0,667 |
+| F1 ort., hariç | 0,543 | 0,531 | 0,547 | 0,535 | 0,578 |
+| Birini dışarıda bırak, hariç | — | −0,022 … 0,000 | −0,015 … +0,039 | −0,021 … +0,005 | −0,025 … +0,052 |
+
+v6 kesikli duvarları kısmen buluyor, v4 bulmuyor: dahil edilince v6 i02'de öne geçiyor, hariçte v4 önde.
+
+**Sabit h = 28 px (ikincil):**
+
+| Sürüm | F1 ort. (dahil / hariç) | F1 toplam | Kesinlik | Duyarlılık | Silinen (temele / v4'e) | Ölçü sahte | İyileşen / kötüleşen | Birini dışarıda bırak (dahil) |
+|---|---|---|---|---|---|---|---|---|
+| v4 | 0,583 / 0,588 | 0,577 | 0,447 | 0,813 | — | 77 | — | — |
+| v6 | 0,572 / 0,567 | 0,566 | 0,434 | 0,813 | 15 / 15 | 68 | 4 / 2 | −0,028 … +0,014 |
+| v6 + bastırma | 0,567 / 0,574 | 0,569 | 0,457 | 0,753 | 15 / 22 | 41 | 4 / 2 | −0,045 … +0,033 |
+| v6 + temkinli | 0,552 / 0,556 | 0,548 | 0,421 | 0,783 | 9 / 17 | 63 | 4 / 2 | −0,043 … −0,004 (**tutarlı kötü**) |
+| v4 + açma 0,2 h | 0,590 / 0,595 | 0,596 | 0,483 | 0,778 | 14 / 14 | 58 | 3 / 3 | −0,035 … +0,047 |
+
+Sabit h kroki kroki (F1): i01 v4 0,864 / v6 0,731 / bastırma 0,605 / temkinli 0,702 / açma 0,674; i02 0,638 / 0,716 /
+0,674 / 0,667 / 0,628; i06 0,256 / 0,329 / 0,387 / 0,282 / 0,250; i07 0,876 / 0,886 / 0,897 / 0,886 / 0,899; i08
+0,536 / 0,436 / 0,451 / 0,440 / 0,545; i09 0,327 / 0,336 / 0,388 / 0,336 / 0,545. (Tam tablolar:
+`python -m deneyler.asama1_seg.a4.gelistirme_olc tablo`.)
+
+**Okuma:**
+1. **Ana sonuçta (kroki başına h) hiçbir sürüm tutarlı değil.** Hepsinin birini-dışarıda-bırak aralığı sıfırı
+   içeriyor; iyileşen / kötüleşen kroki sayıları 3/3 ya da 2/4.
+2. **v4 + açma 0,2 h'nin ortalama kazancı (+0,035) tek krokiden:** i09 0,455 → 0,786; i09 çıkınca fark −0,024.
+   Diğer 4 krokide kötüleşiyor. i09'un h'si (46,5) şüpheli (7.5); açma h ile ölçeklendiği için i09'da büyük açma
+   uygulanmış oluyor. "Tek krokinin çarpıtması" tam bu.
+3. **Bastırma ölçü kaynaklı sahte duvarı azaltıyor ama gerçek duvar siliyor:** ölçü sahte 78 → 45 (v4'e göre
+   −%42), ama v4'ün bulduğu 26 gerçek duvarı kaybediyor (13'ü i01: ince tek çizgili duvarlar, 5.3'te görülen risk).
+   Kazanç i06 ve i09'da (yoğun ölçü), kayıp i01 ve i02'de (ince kalem).
+4. **Temkinli bastırma neredeyse hiçbir şey yapmıyor:** v6'ya göre 3 gerçek duvar kaybı, 4 ölçü sahtesi az (64 →
+   60). Sabit h'de tutarlı biçimde kötü.
+5. **Ölçü kaynaklı sahte duvar en büyük grup değil:** v4'te 78'e karşı "diğer" 150. Geliştirme setinde kesinliği
+   asıl düşüren ölçü dışı işaretler (yazı, ızgara, tarama, kapı yayı; ayrılmadı) ve parçalanma.
+6. **Krokiler arası fark sürümler arası farktan çok büyük:** i06 0,19–0,31, i07 0,71–0,77. i06 (çift çizgili, yoğun
+   zincir ölçülü) her sürümde başarısız.
+
+**Öneri:** v4 temel model olarak kalır (kullanıcı kararıyla zaten öyle). Bu geliştirme setine göre bastırma, temkinli
+bastırma ya da açma 0,2 h'ye geçmek için kanıt yok; hiçbiri A5'e (test krokileri) aday olarak taşınmamalı. Sıradaki
+kazanç ölçü kanalı ince ayarında değil, (a) üreticiye 5.1'deki eksik çeşitleri eklemekte ve (b) "diğer" sahte
+duvarların neden olduğunu ayırmakta (yazı kutusu etiketi) görünüyor. Karar kullanıcıda.
+
+### 7.7 Sonuç (adım 4): "bu çizgi duvar mı, ölçü çizgisi mi?" sorusu
+
+Kural 7.3'teki gibi, v6'nın (bastırmasız) parçaları. Ana sonuç kroki başına h:
+
+| Kroki | Parça | Soru (aralık 0,1 / **0,2** / 0,3) | Soruların doğru sınıfı (0,2): duvar / ölçü / diğer / yok sayılan | Soru yerinde | Gerçekten belirsiz | Kaçırılan | Düz kural yanlış (toplam) |
+|---|---|---|---|---|---|---|---|
+| i01 | 61 | 6 / **14** / 19 | 3 / 1 / 9 / 1 | 3 | 2 | 7 | 10 |
+| i02 | 53 | 2 / **5** / 5 | 2 / 0 / 3 / 0 | 1 | 0 | 0 | 1 |
+| i06 | 59 | 2 / **7** / 10 | 0 / 7 / 0 / 0 | 3 | 0 | 20 | 23 |
+| i07 | 69 | 2 / **3** / 3 | 0 / 0 / 0 / 3 | 0 | 3 | 0 | 0 |
+| i08 | 89 | 4 / **5** / 7 | 0 / 3 / 2 / 0 | 1 | 0 | 5 | 6 |
+| i09 | 64 | 4 / **6** / 7 | 0 / 3 / 3 / 0 | 0 | 0 | 12 | 12 |
+| **Toplam** | 395 | 20 / **40** / 51 | 5 / 14 / 17 / 4 | **8** | **5** | **44** | 52 |
+
+Sabit h'de toplam: 382 parça, soru 28 / **50** / 57; 0,2'de soru yerinde 10, gerçekten belirsiz 4, kaçırılan 41,
+düz kural yanlış 51 (i09'da soru 16'ya çıkıyor).
+
+("Soru yerinde" ve "kaçırılan" yalnız doğru sınıfı duvar ya da ölçü olan parçaları sayar. "Diğer" parçalar da
+sayılırsa, yani düz kuralın duvar diye tuttuğu ama ne duvar ne ölçü olan çizgi de hata sayılırsa: 0,2'de 40 sorunun
+15'i bir hatayı önlüyor, düz kuralın toplam hatası 195.)
+
+**Okuma:**
+1. **Soru kroki başına ortalama ~7** (3–14). Ama 40 sorunun yalnız 15'i bir hatayı önlüyor (8 duvar / ölçü, 7
+   "diğer"); 21'inde düz kural zaten doğruydu (soru fazladan bir tıklama), 4'ü yok sayılan bölgede. 17 sorunun doğru
+   cevabı "ikisi de değil".
+2. **Gerçekten belirsiz çizgi az:** 5 (i01'de 2, i07'de 3; i07'dekiler kullanıcının "bilmiyorum" dediği V, W
+   çevresi). İnsanın da duraksadığı çizgi ile modelin duraksadığı çizgi pek örtüşmüyor.
+3. **Asıl sorun soru bandının dışında:** düz kuralın 52 hatasının 44'ü sorulmuyor; bunların 42'si modelin duvar
+   sandığı ölçü çizgisi ve 40'ında `p_ölçü < 0,3`: model bu ölçü çizgilerini **hiç ölçü olarak tanımıyor** (i06'da
+   20, i09'da 12; zincir ölçüler, oda içi uzun ölçüler; 5.1'de üreticide olmayan ya da dar kapsanan türler). Aralığı
+   genişletmek bunu çözmez (0,3'te 51 soru, kaçırılan yine ~40).
+
+**Ürün önerisi (kod yok):**
+- **Şimdi önerilmez.** Bu haliyle soru, 6 krokide 40 etkileşim ekleyip 8 (diğerlerle 15) düzeltmeyi önlüyor;
+  "kaç düzeltmede doğru plan" ölçütünde net kazanç yok, büyük olasılıkla kayıp.
+- Sonraya: ölçü kanalı gerçek krokilerdeki ölçü türlerini tanıdıktan sonra (üretici eklemeleri) yeniden sayılmalı.
+  O zaman soru tasarımı: **üç cevap** (duvar / ölçü çizgisi / ikisi de değil, çünkü soruların ~%40'ı üçüncü tür),
+  çizgi krokide vurgulu, tek tıkla cevap; soruların öncelik sırası boy (uzun çizgi planı daha çok değiştirir).
+  Yalnız aralık 0,1–0,2 arası; ekran her cevabı ve süreyi kaydetmeli (ana ölçüt).
+- Alternatif (daha ucuz olabilir): soru sormak yerine, bastırılan çizgileri planda soluk göstermek ve kullanıcıya
+  "geri al" imkânı vermek; maliyeti yalnız yanlış bastırmalarda bir tıklama. Bunun sayımı bu turda yapılmadı.
+
+### 7.8 Bu turda üreticiye ileride eklenecekler listesine eklenen
+
+- **Kesikli çizilmiş duvar** (i02, kullanıcı cevabı). Üreticide kesikli çizgi var (`plan["kesikli"]`, teras /
+  saçak) ama maskede 0, yani "duvar değil" diye öğretiliyor; kesikli çizilmiş duvar hiç yok. Eklenirse kesikli
+  teras/saçak ile ayrımı da öğretilmeli (ikisi aynı görünüyor; ayıran bağlam).
+- 5.1'deki altı eksik ölçü türü geçerli; 7.7'deki kaçırılan ölçü çizgileri (zincir ve oda içi uzun ölçüler) bunların
+  önemini sayıyla gösteriyor.
+- Kolonlu teras sınırı (i08: küçük siyah kare kolonlar arasında çizgi): duvar değil; üreticide yok.
 
 ## Ürüne geçerken yapılacaklar
 
