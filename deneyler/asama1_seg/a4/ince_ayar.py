@@ -7,6 +7,7 @@ Modeller `dataset/modeller/a4ia_*` (git dışı), dışarıdaki kroki olasılık
     PYTHONIOENCODING=utf-8 .venv-deney/Scripts/python -m deneyler.asama1_seg.a4.ince_ayar ana       # 6 tur + denetim
     ... ince_ayar sentetik     # seviye_gercekci test, ana 6 model + denetim
     ... ince_ayar egri         # n = 1, 3
+    ... ince_ayar tohumlar     # §12 Deney 4: tohum 1–3, n = 5 + denetim
 """
 
 import argparse
@@ -157,12 +158,12 @@ def _dongu(yukle):
 
 # ---------------------------------------------------------------- eğitim ve ölçüm
 
-def egit_bir(ad: str, egitim_krokileri: list) -> dict:
+def egit_bir(ad: str, egitim_krokileri: list, tohum: int = 0) -> dict:
     from deneyler.asama1_seg import veri_seti
     from deneyler.asama1_seg.egit import yukle_model
     A = ayar_oku()
     torch.backends.cudnn.benchmark = False
-    torch.manual_seed(0)
+    torch.manual_seed(tohum)
     model, _ = yukle_model("unet24_v4")
     model.train()
     opt = torch.optim.AdamW(model.parameters(), lr=A["lr"], weight_decay=A["agirlik_curume"])
@@ -193,7 +194,7 @@ def egit_bir(ad: str, egitim_krokileri: list) -> dict:
         opt.step()
         kayiplar.append(float(L))
     dk = round((time.time() - t0) / 60, 2)
-    kayit = {"tur": 0, "adim": A["adim"], "dk": dk, "kayip_ilk50": round(float(np.mean(kayiplar[:50])), 4),
+    kayit = {"tur": 0, "tohum": tohum, "adim": A["adim"], "dk": dk, "kayip_ilk50": round(float(np.mean(kayiplar[:50])), 4),
              "kayip_son50": round(float(np.mean(kayiplar[-50:])), 4), "egitim_krokileri": egitim_krokileri}
     out = MODELLER / ad
     out.mkdir(parents=True, exist_ok=True)
@@ -250,11 +251,11 @@ def _sonuc_yaz(S):
     SONUC.write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def tur(ad: str, egitim: list, olculecek: list) -> None:
+def tur(ad: str, egitim: list, olculecek: list, tohum: int = 0) -> None:
     from deneyler.asama1_seg.a4.calistir import ayar_oku as asama2
     S = _sonuc_oku()
     if ad not in S["egitim"]:
-        S["egitim"][ad] = egit_bir(ad, egitim)
+        S["egitim"][ad] = egit_bir(ad, egitim, tohum)
         _sonuc_yaz(S)
     ayar0, hs = asama2(), _hs()
     for k in olculecek:
@@ -271,6 +272,23 @@ def ana():
     tur("a4ia_n0", [], list(GELISTIRME))
     for k in GELISTIRME:
         tur(f"a4ia_n5_{k}", [x for x in GELISTIRME if x != k], [k])
+
+
+TOHUMLAR = (1, 2, 3)
+
+
+def model_adi(tohum: int, n: int, kroki: str | None = None) -> str:
+    """Deney 2 (tohum 0) adları değişmez; Deney 4 (§12) a4ia_t{tohum}_..."""
+    on = "a4ia" if tohum == 0 else f"a4ia_t{tohum}"
+    return f"{on}_n0" if n == 0 else f"{on}_n{n}_{kroki}"
+
+
+def tohumlar():
+    """RAPOR_A4 §12 Deney 4: ayarlar aynı, tohum 1–3; yalnız n = 5 (6 tur) ve denetim."""
+    for t in TOHUMLAR:
+        tur(model_adi(t, 0), [], list(GELISTIRME), t)
+        for k in GELISTIRME:
+            tur(model_adi(t, 5, k), [x for x in GELISTIRME if x != k], [k], t)
 
 
 def egri():
@@ -339,9 +357,9 @@ def tablolar() -> str:
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
-    a.add_argument("is_", choices=["ana", "egri", "sentetik", "tablo"])
+    a.add_argument("is_", choices=["ana", "egri", "sentetik", "tablo", "tohumlar"])
     g = a.parse_args()
     if g.is_ == "tablo":
         print(tablolar())
     else:
-        {"ana": ana, "egri": egri, "sentetik": sentetik}[g.is_]()
+        {"ana": ana, "egri": egri, "sentetik": sentetik, "tohumlar": tohumlar}[g.is_]()

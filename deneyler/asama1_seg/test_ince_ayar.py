@@ -63,3 +63,11 @@ def test_egri_secimi_sabit_ve_disaridakini_icermez():
     assert a == egri_secimi("i06", kr, 3) and len(a) == 3 and "i06" not in a and set(a) <= set(kr)
     b = egri_secimi("i06", kr, 1)
     assert len(b) == 1 and "i06" not in b
+
+
+def test_model_adi_tohum0_eski_adlar():
+    from deneyler.asama1_seg.a4.ince_ayar import model_adi
+    assert model_adi(0, 0) == "a4ia_n0"
+    assert model_adi(0, 5, "i01") == "a4ia_n5_i01"
+    assert model_adi(2, 0) == "a4ia_t2_n0"
+    assert model_adi(3, 5, "i09") == "a4ia_t3_n5_i09"

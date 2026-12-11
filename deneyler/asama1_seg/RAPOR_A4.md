@@ -1182,6 +1182,100 @@ Aleyhine ve dikkat edilecekler:
 3. Ucuz son işlem denemesi: parça birleştirme (önce sentetik doğrulamada).
 4. A5'te (test krokileri) ürün adayı yine v4; ince ayarlı modeller yalnız ölçüm, ürüne taşınmıyor (kullanıcı kararı).
 
+## 11. Deney 3: parça birleştirme (son işlem, eğitim yok; kullanıcı kararı 2026-12-11) — kural ve arama SONUÇLARDAN ÖNCE
+
+Kullanıcı kararı: aynı doğrultudaki, aynı hatta duran ve arası kısa olan parçalar tek duvarda birleşsin, bindiren
+kopyalar tek parçaya insin. Eşikler h cinsinden. Ayar yalnız sentetik doğrulamada (gerçekçi + el) aranır;
+geliştirme krokilerinde arama yok. Kapı ve pencere boşluğu kapatılmamalı. Ana ölçüt değişmez. Kod:
+`a4/birlestirme.py`, testler `test_birlestirme.py`.
+
+**Teşhis (aramadan önce; sentetik yalın + temiz doğrulama, 100'er plan, v4; geliştirme krokileri kullanılmadı).**
+Eşleşmeyen ama bir doğru duvarın üstünde duran parçalar (Deney 1'deki "duvar artığı" kuralı) neden mevcut
+birleştirmeden (`cizgi._birlestir`: açı ≤ 6°, dik ≤ 0,5 h, boşluk ≤ 1,5 h) geçmiş, en yakın kardeş parçaya göre:
+
+| Neden | yalın (178 artık) | temiz (618 artık) |
+|---|---|---|
+| Kardeşle açı > 6° | 32 | 133 |
+| Kardeşle dik uzaklık > 0,5 h | 28 | 142 |
+| `bol` sahte T noktasında bölmüş (temas noktasında başka parçanın ucu) | 25 | 142 |
+| Boşluk > 1,5 h (açılırsa kapı riski) | 79 | 165 |
+| Kardeşsiz (model duvarın yalnız bir kısmını bulmuş) | 13 | 28 |
+| Diğer | 1 | 8 |
+
+("+T" ile işaretli açı / dik vakaları açı / dik satırında; teşhis betiği geçici, commit'lenmedi.)
+
+Açı ve dik eşiği gevşetilerek ~%40, T kuralıyla ~%25 yakalanabilir; büyük boşluklu parçalar ve kardeşsizler
+birleştirmeyle çözülmez.
+
+**Kural (sıra):**
+1. `cizgi.parcalar` (v4 hattı; mevcut 6° / 0,5 h / 1,5 h birleştirmesi dahil), ama 1 h süzgeci KAPALI: 1 h'den kısa
+   kırıntılar da bir duvara katılabilsin.
+2. **Birleştirme** (tekrarlı, uzun parça önce): iki parça açı farkı ≤ A, kısa parçanın iki ucunun uzun parçanın
+   doğrusuna uzaklığı ≤ D·h ve uzun parçanın doğrultusunda aradaki boşluk ≤ G·h ise (negatif boşluk = bindirme =
+   kopya) uzun parçanın hattında, ikisini kapsayan tek parça olur.
+3. 1 h süzgeci (v4 ile aynı).
+4. **T koruma** (Claude'un eklemesi, teşhisteki sahte T bölmesi için): bölme doğru taraftakiyle aynı `dogru.bol`;
+   ama yalnız boyu ≥ T·h olan parçaların uçları / kesişimleri başka bir duvarı böler. Kısa parçanın kendisi yine
+   bölünür. T = 0 kapalı. Bu, bulunan tarafın birimini değiştirmez (doğru taraf aynı); yalnız kısa sahte
+   parçaların gerçek duvarı parçalamasını önler. Gerçek kısa duvarın oluşturduğu T'yi de görmezden geleceği için
+   aramaya bırakıldı.
+
+**Izgara (96 ayar + v4):** A ∈ {6, 10, 15}°, D ∈ {0,5; 0,75; 1; 1,5} h, G ∈ {1,5; 1,75} h, T ∈ {0, 2, 3, 4} h.
+G < 2 h: üreticideki en dar açıklık pencere 2,0 h, kapı 2,2–3,8 h (`sentetik/plan.py`).
+
+**Arama kümesi ve seçim:** `seviye_gercekci` + `seviye_el` doğrulama, 300'er plan, v4 olasılıkları (ayarlar.json'daki
+Aşama 2 hattı). Skor: iki seviyenin görüntü başına ortalama duvar F1'inin ortalaması (ana ölçüt, `ayar_ara` ile
+aynı). Seçim:
+- Kapatılan açıklık oranı v4'ünkinden en çok 1 puan fazla olan ayarlar arasından en yüksek skor;
+- en yüksek skora 0,001 kadar yakın olanlardan en dar eşikli olan (önce küçük T, sonra D, A, G);
+- skor v4'ten en az +0,005 değilse **birleştirme yok**.
+
+**Kapatılan açıklık:** sentetik doğru açıklıklar (kapı, pencere; `dogru_iskelet(e).acikliklar`) üzerinde 2 px adımla
+noktalar. Nokta, açısı ≤ 10° bir bulunan duvarın üstüne izdüşüyor ve ona ≤ 1 h uzaktaysa örtülü sayılır. Noktaların
+≥ %50'si örtülüyse açıklık kapalıdır. "Yanlışlıkla kapatılan": v4 + birleştirmede kapalı, v4'te açık olan açıklık.
+Geliştirme etiketinde açıklık yok. Vekil olarak aynı hatta (açı ≤ 6°, dik ≤ 0,6 h) iki doğru duvar arasındaki
+1–15 h boşluklar kullanılır (kapı / pencere / geçit adayı); aynı kuralla sayılır.
+
+**Seçimden sonra (seçilen ayar commit'lendikten sonra):**
+- a) Sentetik test, 6 seviye × 300 plan: v4 ve v4 + birleştirme için F1 ort., kesinlik, duyarlılık, YP + YN ve
+  kapatılan açıklık.
+- b) Geliştirme krokileri (kroki başına h ana, sabit h ikincil; kesikli dahil; `yoksay` süzgeci önceki gibi):
+  - kroki başına F1, kesinlik, duyarlılık;
+  - duvar artığı (yarım / kopya) sayısının değişimi (Deney 1 kuralı);
+  - YP + YN;
+  - kapatılan boşluk vekili;
+  - birini dışarıda bırakma tutarlılığı.
+
+**"İyi çıktı" tanımı** (Deney 4'te birleştirmeli ölçümü ana yapmak için):
+- sentetik testte gerçekçi ve el seviyelerinin ikisinde de F1 ≥ +0,005;
+- hiçbir seviyede −0,005'ten fazla düşüş yok;
+- geliştirme setinde (kroki başına h) ortalama F1 v4'ten düşük değil.
+
+Tutmazsa Deney 4 birleştirmeli de ölçülür, ama ikincil sayılır.
+
+**"Kaç düzeltmede doğru plan" vekili:** YP + YN, yani her sahte parça 1 silme, her kaçan duvar 1 çizim (geometri
+düzeltmesi sayılmaz). Örnek: aynı duvarda iki yarım parça = 2 sahte + 1 kaçan = 3 işlem. Birleşip eşleşirse
+0 işlem.
+
+## 12. Deney 4: ince ayar tekrarı, 3 tohum (kullanıcı kararı 2026-12-11) — düzen SONUÇLARDAN ÖNCE
+
+- Ayarlar `a4/ince_ayar.json` (9adaab4) aynen; yalnız tohum değişir. Yalnız n = 5 (6 tur, birini dışarıda bırak) ve
+  denetim modeli (n = 0); eğri yok, sentetik gerileme ölçümü yok (istenmedi).
+- **Tohumlar 1, 2, 3** (yeni koşular, `torch.manual_seed`). Not: Deney 2'de gerçek veri artırması (`GercekKume`,
+  `np.random.default_rng()`) ve sentetik kesitler tohumlanmamıştı. Bu tekrarda da aynı kod kullanılıyor; yani her
+  koşu bağımsız bir rastgele tekrar, birebir yeniden üretilemez. Deney 2'nin koşusu "tohum 0" diye ayrıca
+  gösterilir.
+- Modeller `a4ia_t{tohum}_n0`, `a4ia_t{tohum}_n5_{kroki}` (git dışı). Toplam 21 eğitim × ~5 dk ≈ 1,8 saat.
+- Ölçüm: kroki başına h ana, sabit h ikincil; birleştirmesiz. Deney 3 "iyi çıktı" ise birleştirmeli de (v4 de
+  birleştirmeli).
+- Rapor:
+  - tohum başına ortalama kazanç (n5 − v4 ve n5 − aynı tohumun n0'ı);
+  - 3 tohumun ortalaması;
+  - %95 güven aralığı iki yolla: krokiler üzerinden bootstrap (6 kroki yeniden örneklenir, kroki kazancı 3 tohumun
+    ortalaması, 10 000 tekrar) ve tohumlar üzerinden t aralığı (n = 3, geniş);
+  - **tutarlı iyileşme:** 3 tohumun üçünde de n5 > v4 olan kroki sayısı (ayrıca n5 > n0 olan);
+  - tohum 0 dahil 4 tohumlu ortalama ikincil.
+
 ## Ürüne geçerken yapılacaklar
 
 > Kullanıcı isteği (2026-12-09). Şimdi uygulanmadı; ürün kodu (`mimarlik/`) değişmedi.
