@@ -125,7 +125,7 @@ Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
   basamaklı sayıyı atar) i09'un bütün sayılarını siliyor, çünkü hepsi tek basamaklı metre (7; 3,5; 8,5; 3; 1,5; 4; 2;
   5). Geriye 1 yer kalıyor ("3,5", alt sol, emin değil).
 - **Metre krokilerinde okuma v3 bu haliyle çalışmıyor.** "Florence ürüne alınırken yapılacaklar" listesine eklenmeli
-  (tek hane süzgeci birime bağlı olmalı). Yöntem değiştirilmedi.
+  (tek hane süzgeci birime bağlı olmalı; birim metre ise kapanmalı). Yöntem değiştirilmedi; CLAUDE.md listesine yazıldı.
 
 ### 3.2 Kâhin merdiveni
 

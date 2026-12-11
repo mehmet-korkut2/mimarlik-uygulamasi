@@ -181,6 +181,10 @@ Girdi: `ornekler/03_*` – `ornekler/07_*`.
 - [ ] **Eğik çizgi → virgül:** "0/15", "9/15" gibi okumalar kalemle yazılmış virgül ("0,15"); düzeltilmeli. **0,xx
   değerler ayrıştırılmalı** (03–07 ayrıştırıcısı `puanla_03_07.sayilar` tam kısmı 0 olanı atıyor; metrik zincirde
   duvar kalınlıkları kaybolur). Örnek: `deneyler/internet_krokileri/puanla.ayristir`.
+- [ ] **Tek hane süzgeci birime bağlı olmalı** (uçtan uca v1, i09, 2026-12-12): okuma v3'ün yer kümelemesi
+  (`puanla_karo_qwen.tespitler`, 03–07 cm krokileri için) tam kısmı tek basamaklı sayıyı atıyor. **Birim metre ise
+  süzgeç kapanmalı:** i09'da 9 sayının hepsi tek basamaklı metre (7; 3,5; 2; …), 1 yer kaldı. Şimdi düzeltilmedi
+  (`deneyler/uctan_uca/RAPOR.md` 3.1).
 - [ ] **~700 px altı fotoğraf:** "fotoğraf çok küçük" uyarısı (i06 344 px: 8/42, "350" uydurması).
 - [ ] **Birimsiz değerlerde birim:** sayıya bitişik "m"/"M" iyi okunuyor; birimsiz değerin birimi krokinin genelinden
   (baskın birim, değerin büyüklüğü) çıkarılmalı; karışık krokide (i01, i02) sorulmalı. Mimarın cevabı: görüşme 2, A-10.
