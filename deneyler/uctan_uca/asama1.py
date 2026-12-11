@@ -92,17 +92,27 @@ def odalari_bul(isk: Iskelet, h: float) -> Iskelet:
     return Iskelet(isk.kroki, isk.duvarlar, isk.acikliklar, isk.kolonlar, odalar(isk, h))
 
 
-def iskelet_cikar(kod: str) -> tuple[Iskelet, float]:
+def olasilik_al(kod: str, model: str = "unet24_v4"):
+    """Duvar olasılığı (2048 çerçevesi): v4 A4 geliştirme önbelleğinden; ince ayarlı model (a4ia_*, kroki dışarıda
+    bırakılarak eğitilmiş) A4 ince ayar önbelleğinden (RAPOR 1.5 C)."""
+    if model.startswith("a4ia"):
+        from deneyler.asama1_seg.a4.ince_ayar import olasilik as ia_olasilik
+        return ia_olasilik(model, kod)
+    from deneyler.asama1_seg.a4.gelistirme_etiket import olasilik
+    return olasilik(kod, model)["p_d"]
+
+
+def iskelet_cikar(kod: str, model: str = "unet24_v4") -> tuple[Iskelet, float]:
     """Geliştirme krokisi → (bulunan iskelet: duvarlar + açıklık adayları + odalar, sabit h), 2048 çerçevesi."""
     from deneyler.asama1_seg.a4.birlestirme import ayar_oku_b, birlesik_iskelet
     from deneyler.asama1_seg.a4.calistir import ayar_oku
-    from deneyler.asama1_seg.a4.gelistirme_etiket import H_ORAN, UZUN, olasilik
+    from deneyler.asama1_seg.a4.gelistirme_etiket import H_ORAN, UZUN
     from deneyler.asama1_seg.a4.morfoloji import maske_temizle
     from deneyler.uctan_uca.krokiler import kroki_yolu
     kroki_yolu(kod)                                            # izin listesi
     a, b = ayar_oku(), ayar_oku_b()
     h = H_ORAN * UZUN
-    p = olasilik(kod, "unet24_v4")["p_d"]
+    p = olasilik_al(kod, model)
     isk = birlesik_iskelet(maske_temizle(p, h, a), h, a, b)
     isk = Iskelet(kod, [Duvar(w.id, tuple(map(float, w.a)), tuple(map(float, w.b)), "tek") for w in isk.duvarlar])
     return odalari_bul(aciklik_adaylari(isk, h), h), h

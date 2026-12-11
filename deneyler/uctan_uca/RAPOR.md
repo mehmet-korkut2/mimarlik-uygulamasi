@@ -109,9 +109,10 @@ biliniyor: bu i09 için önceden kayıt değil).
   4. *kapı sembolü*: noktalarının ≥ 0,5'i bir doğru açıklığa ≤ 1,5 h;
   5. *yazı*: noktalarının ≥ 0,5'i bir doğru sayı kutusunun (0,5 h büyütülmüş) içinde;
   6. *diğer* (ızgara, pencere sembolü, çerçeve, karalama).
-- **Eksik duvar nedeni** (eşleşmeyen doğru çizgili duvar w): bulunan duvarların (eşleşmiş ya da sahte) w'yi örtüşme
-  oranı ≥ 0,5 ise örtüyor sayılır; örten bulunanlardan biri başka bir doğru duvarla eşleşmişse *birleşik* (bulunan duvar
-  birden çok doğru duvarı kapsıyor), değilse *bölünmüş* (parçalar eşleşmiyor); örtülmüyorsa *kaçan*.
+- **Eksik duvar nedeni** (eşleşmeyen doğru çizgili duvar w): *örten* = tek başına w'nin noktalarının ≥ %20'sini
+  (≤ 1 h, açı ≤ 10°) örten bulunan duvar (eşleşmiş ya da sahte; uca değen komşu sayılmaz — bu eşik testlerde, sonuçlardan
+  önce eklendi). Örtenlerin birleşimi w'nin ≥ 0,5'ini örtüyorsa: örtenlerden biri başka bir doğru duvarla eşleşmişse
+  *birleşik* (bulunan duvar birden çok doğru duvarı kapsıyor), değilse *bölünmüş* (parçalar eşleşmiyor); değilse *kaçan*.
 - **Aşama 2 soruları**: açı ve boy soruları sorulan duvarın nedenine yazılır (sahte duvar → o sahtenin nedeni; gerçek
   duvar → "gerçek duvar"); bağlama ve okuma soruları "sayı" diye ayrı.
 - Dağılım tablosu: neden × (silme / ekleme / soru), toplamı K0 toplamına eşit.

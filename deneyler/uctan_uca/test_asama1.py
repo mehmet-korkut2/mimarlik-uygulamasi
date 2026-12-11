@@ -40,3 +40,15 @@ def test_cok_uzun_bosluk_aday_olmaz():
 def test_acik_uclu_iskelet_odasiz_hata_yok():
     isk = Iskelet("t", [_w("x1", (0, 0), (300, 0)), _w("x2", (0, 100), (0, 400))])
     assert odalari_bul(aciklik_adaylari(isk, H), H).odalar == []
+
+
+def test_olasilik_model_secimi():
+    """v4 geliştirme önbelleğinden, ince ayarlı model (a4ia_*) A4 ince ayar önbelleğinden (kroki dışarıda bırakılmış)."""
+    import numpy as np
+    from deneyler.uctan_uca.asama1 import olasilik_al
+    from deneyler.uctan_uca.krokiler import REPO
+    v4 = olasilik_al("i09", "unet24_v4")
+    n5 = olasilik_al("i09", "a4ia_t1_n5_i09")
+    assert np.array_equal(v4, np.load(REPO / "dataset/a4_gelistirme/i09_unet24_v4.npz")["p_d"].astype(np.float32))
+    assert np.array_equal(n5, np.load(REPO / "dataset/a4_ince_ayar/a4ia_t1_n5_i09_i09.npz")["p_d"].astype(np.float32))
+    assert v4.shape == n5.shape and not np.array_equal(v4, n5)

@@ -133,11 +133,9 @@ def kapi_turu(isk: Iskelet, dogru: Iskelet, h: float) -> tuple[Iskelet, dict]:
                   "dogru_aciklik": len(dogru.acikliklar)}
 
 
-def k0(kod: str, yerler, hc: float) -> tuple[dict, Iskelet, object]:
-    from deneyler.uctan_uca.asama1 import iskelet_cikar
+def _k0_olc(kod: str, isk: Iskelet, h: float, yerler, hc: float) -> tuple[dict, object, dict]:
+    """Bulunan (kapıları işlenmiş, odalı) iskelette eşleştirme + Aşama 2 + ölçüm. → (sonuç, çözüm, ek)"""
     d, olcu = dogru_iskelet(kod), yukle_olcu(kod)
-    isk0, h = iskelet_cikar(kod)
-    isk, kapi = kapi_turu(isk0, d, h)
     es = duvar_eslesmesi(isk, d, h)                            # {doğru id: bulunan id}
     eb = set(es.values())
     sahte = [w.id for w in isk.duvarlar if w.cizgi != "yok" and w.id not in eb]
@@ -147,9 +145,49 @@ def k0(kod: str, yerler, hc: float) -> tuple[dict, Iskelet, object]:
     r = _olc(c, olcu, es, kayit, kh)
     r.update(iskelet={"bulunan": len([w for w in isk.duvarlar if w.cizgi != "yok"]), "eslesen": len(es),
                       "sahte_sil": len(sahte), "eksik_ekle": len(eksik), "eksik_duvarlar": eksik,
-                      "oda": len(isk.odalar), "dogru_oda": len(d.odalar)},
-             kapi=kapi, birim=birim, h_asama1=h)
+                      "oda": len(isk.odalar), "dogru_oda": len(d.odalar)}, birim=birim)
     r["toplam"] = r["soru"] + len(sahte) + len(eksik)
+    return r, c, {"es": es, "kayit": kayit}
+
+
+def olcu_cizgileri(kod: str) -> list:
+    """A4 geliştirme etiketinin ölçü ve uzatma çizgileri (2048 çerçevesi)."""
+    from deneyler.asama1_seg.a4.gelistirme_etiket import KOK
+    e = json.loads((KOK / "gelistirme_etiket_v1" / f"{kod}.json").read_text(encoding="utf-8"))
+    return [(tuple(o["a"]), tuple(o["b"])) for o in e["olcu_cizgileri"]]
+
+
+def turler_ve_kazanc(kod: str, isk: Iskelet, h: float, r: dict, ek: dict, yerler, hc: float,
+                     karsi_olgusal: bool = True) -> dict:
+    """RAPOR 1.5 A–B: K0 işlemlerinin nedenlere dağılımı ve karşı-olgusal K0 toplamları."""
+    from deneyler.uctan_uca.asama1 import odalari_bul
+    from deneyler.uctan_uca.turler import dagilim, kf_iskeletleri
+    d, olcu, k = dogru_iskelet(kod), yukle_olcu(kod), olcek(kod)
+    g = dagilim(isk, d, ek["es"], ek["kayit"], olcu_cizgileri(kod), [_kutu(s, k) for s in olcu["sayilar"]], h)
+    assert g["toplam"] == r["toplam"], (g["toplam"], r["toplam"])
+    out = {"tablo": g["tablo"], "sahte": g["sahte"], "eksik": g["eksik"]}
+    if karsi_olgusal:
+        out["karsi_olgusal"] = {}
+        for ad, ki in kf_iskeletleri(isk, d, ek["es"], g, h).items():
+            rr, _, _ = _k0_olc(kod, odalari_bul(ki, h), h, yerler, hc)
+            out["karsi_olgusal"][ad] = {"toplam": rr["toplam"], "kazanc": r["toplam"] - rr["toplam"],
+                                        "soru": rr["soru"], "sahte_soru": rr["sahte_soru"],
+                                        "sahte_sil": rr["iskelet"]["sahte_sil"],
+                                        "eksik_ekle": rr["iskelet"]["eksik_ekle"],
+                                        "boy_ayni": rr["boy"]["ayni"], "E": rr["E"], "oda": rr["iskelet"]["oda"]}
+            print(f"  karşı-olgusal {ad}: toplam {rr['toplam']} (kazanç {r['toplam'] - rr['toplam']})", flush=True)
+    return out
+
+
+def k0(kod: str, yerler, hc: float, model: str = "unet24_v4", karsi_olgusal: bool = True
+       ) -> tuple[dict, Iskelet, object]:
+    from deneyler.uctan_uca.asama1 import iskelet_cikar
+    d = dogru_iskelet(kod)
+    isk0, h = iskelet_cikar(kod, model)
+    isk, kapi = kapi_turu(isk0, d, h)
+    r, c, ek = _k0_olc(kod, isk, h, yerler, hc)
+    r.update(kapi=kapi, h_asama1=h, model=model)
+    r["turler"] = turler_ve_kazanc(kod, isk, h, r, ek, yerler, hc, karsi_olgusal)
     return r, isk, c
 
 
@@ -195,7 +233,11 @@ def calistir(kod: str) -> dict:
     yerler = okuma_yerleri(kod, k)
     y2, y2_ozet = dogru_degerli_yerler(yerler, olcu, k, hc)
     out = {"kroki": kod, "olcek": k, "karakter_h": hc, "okuma_yeri": len(yerler), "k2_yerler": y2_ozet}
-    for ad, f in (("K0", lambda: k0(kod, yerler, hc)), ("K1", lambda: k_dogru_iskelet(kod, yerler, hc)),
+    from deneyler.asama1_seg.a4.ince_ayar import model_adi
+    n5 = model_adi(1, 5, kod)                                  # RAPOR 1.5 C: yalnız K0, iyimser
+    for ad, f in (("K0", lambda: k0(kod, yerler, hc)),
+                  ("K0_n5", lambda: k0(kod, yerler, hc, model=n5, karsi_olgusal=False)),
+                  ("K1", lambda: k_dogru_iskelet(kod, yerler, hc)),
                   ("K2", lambda: k_dogru_iskelet(kod, y2, hc)),
                   ("K3a", lambda: k_dogru_iskelet(kod, butun_dogru_yerler(olcu, k), hc)), ("K3", lambda: k3(kod))):
         r, isk, c = f()
