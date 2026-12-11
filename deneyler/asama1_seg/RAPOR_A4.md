@@ -1257,6 +1257,76 @@ Tutmazsa Deney 4 birleştirmeli de ölçülür, ama ikincil sayılır.
 düzeltmesi sayılmaz). Örnek: aynı duvarda iki yarım parça = 2 sahte + 1 kaçan = 3 işlem. Birleşip eşleşirse
 0 işlem.
 
+### 11.1 Sonuç: birleştirme her yerde küçük ama tutarlı kazanç; "iyi çıktı" tanımını tutuyor
+
+**Seçim** (`a4/birlestirme.json`, ce09e35; test ve geliştirme ölçümünden önce commit'lendi):
+- Ayar: A = 15°, D = 1,5 h, G = 1,5 h, T = 0.
+- Doğrulama skoru 0,7227 → 0,7614: gerçekçi 0,724 → 0,772, el 0,722 → 0,751.
+- Kapalı açıklık oranı 0,049 → 0,058, sınırın (+1 puan) içinde.
+
+Seçimle ilgili üç not:
+- **A ve D ızgaranın üst ucunda.** Daha geniş eşikler belki daha iyi, ama ızgara önceden konduğu için
+  genişletilmedi. Sıralama tek yönlü: A = 15 bütün ilk 12'de, D büyüdükçe skor artıyor. G = 1,75 hep biraz kötü.
+- **T koruma işe yaramadı.** T = 2 her ayarda ~0,002–0,004 kötü. Teşhisteki "sahte T" bölmelerinin bir kısmı gerçek
+  kısa duvar T'si olmalı.
+- **Geometri payı:** 15°'ye kadar farklı iki parça, uzun parçanın hattında birleşiyor. Bu, eğik duvarlar için
+  geometri payıdır, kesinlik değil. Açılar ürün çiziminde düzeltilmeli (bu deneyin ölçütü yalnız eşleşme).
+
+**a) Sentetik test** (300 plan / seviye, `sonuclar/a4_birlestirme.json`):
+
+| Seviye | F1 v4 | F1 + birl. | Fark | Kesinlik | Duyarlılık | YP + YN | Yanlışlıkla kapatılan açıklık (kapı) / toplam |
+|---|---|---|---|---|---|---|---|
+| yalın | 0,890 | 0,896 | +0,006 | 0,873 → 0,884 | 0,899 → 0,899 | 1696 → 1602 | 8 (1) / 2668 |
+| temiz | 0,722 | 0,750 | +0,029 | 0,624 → 0,670 | 0,861 → 0,864 | 4833 → 4115 | 19 (7) / 2668 |
+| kâğıt | 0,717 | 0,744 | +0,027 | 0,610 → 0,657 | 0,867 → 0,865 | 5037 → 4302 | 24 (8) / 2668 |
+| el | 0,728 | 0,758 | +0,030 | 0,595 → 0,643 | 0,899 → 0,894 | 5230 → 4417 | 29 (16) / 2668 |
+| gerçekçi | 0,740 | 0,777 | +0,038 | 0,637 → 0,705 | 0,871 → 0,869 | 4537 → 3591 | 19 (8) / 2625 |
+| foto | 0,737 | 0,781 | +0,044 | 0,643 → 0,711 | 0,873 → 0,875 | 4435 → 3478 | 20 (6) / 2626 |
+
+- Kazanç kesinlikten geliyor, duyarlılık aynı. YP + YN %6 (yalın) ile %22 (foto) arası azalıyor.
+- **Yanlışlıkla kapatılan açıklık az:** seviye başına 8–29 (açıklıkların %0,3–1,1'i). Bunların 1–16'sı kapı (kapıların
+  en çok %1,2'si), kalanı pencere.
+- Pencere daha çok kapanıyor: üreticide en dar pencere 2,0 h; model pencere sembolünü kısmen duvar sanınca boşluk
+  1,5 h'nin altına inebiliyor.
+
+**b) Geliştirme krokileri** (kroki başına h ana; kesikli dahil):
+
+| Kroki | F1 v4 → birl. | Kesinlik | Duyarlılık | Kopya | Yarım | YP + YN | Kapalı boşluk vekili |
+|---|---|---|---|---|---|---|---|
+| i01 | 0,698 → 0,774 | 0,587 → 0,720 | 0,860 → 0,837 | 4 → 0 | 7 → 3 | 32 → 21 | 0 → 0 (6) |
+| i02 | 0,667 → 0,681 | 0,620 → 0,646 | 0,721 → 0,721 | 1 → 0 | 13 → 12 | 31 → 29 | 3 → 3 (16) |
+| i06 | 0,225 → 0,233 | 0,137 → 0,143 | 0,625 → 0,625 | 4 → 3 | 13 → 12 | 69 → 66 | 0 → 0 (2) |
+| i07 | 0,712 → 0,726 | 0,609 → 0,641 | 0,857 → 0,837 | 4 → 5 | 0 → 0 | 34 → 31 | 0 → 0 (14) |
+| i08 | 0,466 → 0,519 | 0,318 → 0,370 | 0,871 → 0,871 | 9 → 4 | 8 → 7 | 62 → 50 | 2 → 2 (9) |
+| i09 | 0,455 → 0,460 | 0,308 → 0,312 | 0,870 → 0,870 | 7 → 5 | 6 → 6 | 48 → 47 | 0 → 0 (5) |
+| **Toplam / ort.** | **0,537 → 0,566** | 0,412 → 0,447 | 0,815 → 0,805 | **29 → 17** | **47 → 40** | **276 → 244** | 5 → 5 (52) |
+
+- 6 krokinin 6'sı iyileşti, ortalama +0,028. Birini dışarıda bırakma +0,019 … +0,033 (tutarlı).
+- Yeni kapatılan boşluk (vekil): 0.
+- **Sabit h:** 0,583 → 0,614 (+0,031, iyileşen 3 / kötüleşen 2, birini dışarıda bırakma +0,022 … +0,040, tutarlı).
+  Kopya 19 → 14, yarım 50 → 31, YP + YN 236 → 206.
+- **Duyarlılıktaki küçük düşüş** (i01, i07; 2–3 duvar): büyük olasılıkla iki gerçek duvar tek parçaya birleşmiş.
+  Gözle bakılmadı.
+- **"İyi çıktı" tanımı tuttu:** gerçekçi +0,038 ve el +0,030 (ikisi de ≥ +0,005), hiçbir seviyede düşüş yok,
+  geliştirme ortalaması yükseldi. Deney 4 birleştirmeli de ana ölçülür.
+
+**"Kaç düzeltmede doğru plan" açısından:**
+- **Kazanılan işlem:** birleşmiş bir duvar kullanıcıya 1–3 işlem kazandırır.
+  - Kopya birleşince: 1 silme.
+  - İki yarım parça tek eşleşen duvara dönüşünce: 2 silme + 1 çizim = 3 işlem. Gerçek ekranda büyük olasılıkla 1
+    silme + 1 uç sürükleme = 2.
+- **Vekil (YP + YN):**
+  - Geliştirme setinde 276 → 244: kroki başına ~5 işlem daha az (%12).
+  - Sentetik gerçekçide plan başına ~3 (%21).
+- **Vekilin sınırları:**
+  - Geometri düzeltmesini (açı, uç kayması) saymıyor. 15°'lik birleştirme, eğik çizilmiş bir duvarı düzleştirebilir
+    ya da biraz kaydırabilir. O zaman "eşleşen ama düzeltilecek" duvar olur.
+  - Yanlışlıkla kapatılan kapı ise kullanıcıya 1 "böl" işlemi ekler, ve kapıyı fark etmesi gerekir.
+- **Beklenti:** kapı kapatma sentetikte binde ~6, geliştirmede 0. Bu yüzden net kazanç büyük olasılıkla pozitif;
+  ama "kaç düzeltme" ancak düzeltme ekranında gerçek işlemle ölçülebilir.
+- **Kalan artıklar** (yarım 40) çoğunlukla > 1,5 h boşluklu ya da kardeşsiz. Birleştirmeyle değil, modelle (gerçek
+  veri) ya da kullanıcı düzeltmesiyle çözülür.
+
 ## 12. Deney 4: ince ayar tekrarı, 3 tohum (kullanıcı kararı 2026-12-11) — düzen SONUÇLARDAN ÖNCE
 
 - Ayarlar `a4/ince_ayar.json` (9adaab4) aynen; yalnız tohum değişir. Yalnız n = 5 (6 tur, birini dışarıda bırak) ve
@@ -1275,6 +1345,94 @@ düzeltmesi sayılmaz). Örnek: aynı duvarda iki yarım parça = 2 sahte + 1 ka
     ortalaması, 10 000 tekrar) ve tohumlar üzerinden t aralığı (n = 3, geniş);
   - **tutarlı iyileşme:** 3 tohumun üçünde de n5 > v4 olan kroki sayısı (ayrıca n5 > n0 olan);
   - tohum 0 dahil 4 tohumlu ortalama ikincil.
+
+### 12.1 Sonuç: kazanç tohumdan bağımsız (+0,07), ama krokiden krokiye çok farklı; i08 hep kötüleşiyor
+
+21 eğitim, her biri 5,0–5,9 dk (toplam 1,9 saat). Tablolar: `python -m deneyler.asama1_seg.a4.tohum_analiz`.
+Birleştirmesiz sonuçlar `sonuclar/a4_ince_ayar.json`, birleştirmeli sonuçlar `sonuclar/a4_birlestirme.json`
+("ince_ayar"). Deney 3 "iyi çıktı" olduğu için ikisi de ana.
+
+**Kroki başına F1, kroki başına h, birleştirmesiz** (t0 = Deney 2):
+
+| Kroki | v4 | n5 t0 | n5 t1 | n5 t2 | n5 t3 | n0 t1 | n0 t2 | n0 t3 |
+|---|---|---|---|---|---|---|---|---|
+| i01 | 0,698 | 0,706 | 0,747 | 0,667 | 0,694 | 0,673 | 0,779 | 0,713 |
+| i02 | 0,667 | 0,739 | 0,867 | 0,761 | 0,835 | 0,725 | 0,723 | 0,717 |
+| i06 | 0,225 | 0,400 | 0,424 | 0,406 | 0,467 | 0,272 | 0,250 | 0,244 |
+| i07 | 0,712 | 0,714 | 0,721 | 0,734 | 0,726 | 0,724 | 0,711 | 0,724 |
+| i08 | 0,466 | 0,425 | 0,438 | 0,397 | 0,426 | 0,368 | 0,400 | 0,400 |
+| i09 | 0,455 | 0,532 | 0,560 | 0,564 | 0,533 | 0,500 | 0,460 | 0,352 |
+
+**Kazanç (n5 − v4), tohum 1–3:**
+
+| Ölçüm | t1 | t2 | t3 | 3 tohum ort. | %95 GA, krokiler (bootstrap) | %95 GA, tohumlar (t) | Tutarlı iyileşen / kötüleşen (6) | 4 tohum ort. (t0 dahil) |
+|---|---|---|---|---|---|---|---|---|
+| kroki h, birleştirmesiz | +0,089 | +0,051 | +0,076 | **+0,072** | +0,005 … +0,145 | +0,024 … +0,120 | 4 / 1 | +0,066 |
+| sabit h, birleştirmesiz | +0,074 | +0,061 | +0,044 | **+0,060** | −0,028 … +0,151 | +0,022 … +0,097 | 3 / 3 | +0,049 |
+| kroki h, birleştirmeli | +0,077 | +0,071 | +0,061 | **+0,070** | −0,011 … +0,155 | +0,050 … +0,089 | 3 / 2 | +0,063 |
+| sabit h, birleştirmeli | +0,085 | +0,081 | +0,050 | **+0,072** | +0,001 … +0,143 | +0,025 … +0,119 | 3 / 1 | +0,060 |
+
+**Denetime göre (n5 − aynı tohumun n0'ı):**
+- Kroki h: birleştirmesiz +0,068, birleştirmeli +0,060.
+- Sabit h: birleştirmesiz +0,070, birleştirmeli +0,089.
+- Tutarlı iyileşen 3, kötüleşen 0–1.
+
+**Denetim − v4:** −0,017 … +0,009. Fazladan eğitimin kendisi bir şey katmıyor; kazanç gerçek veriden.
+
+**Okuma:**
+1. **Tohum gürültüsü küçük, kroki farkı büyük.** Dört ölçümde de üç tohumun üçü pozitif (+0,044 … +0,089).
+   Tohumlar üzerinden t aralığı sıfırı dışarıda bırakıyor. Deney 2'nin +0,049'u (t0) dağılımın alt ucundaymış.
+2. **Krokiler üzerinden bootstrap aralığı geniş** ve iki ölçümde sıfırı içine alıyor. Kazanç birkaç krokiden geliyor:
+   - **i02, i06, i09** her tohumda büyük kazanç (+0,08 … +0,24);
+   - **i07** küçük ama tutarlı artı;
+   - **i01** karışık;
+   - **i08 her tohumda kötüleşiyor** (kroki h, birleştirmesiz −0,03 … −0,07). Dört ölçümün üçünde böyle; yalnız
+     sabit h, birleştirmeli karışık.
+   
+   Yani "5 gerçek kroki her krokiye yardım eder" değil: krokilerin çoğuna yardım ediyor, birine (i08: kırmızı ölçü,
+   kolonlu teras, çok renkli) zarar veriyor. 6 krokiyle bunun nedeni ayrılamaz.
+3. **Birleştirme ile ince ayar üst üste biniyor:** kroki h ortalaması v4 0,537 → birleştirme 0,566 → ince ayar +
+   birleştirme 0,635 (3 tohum ort.; tohum başına 0,642 / 0,637 / 0,627). İkisi farklı hataları düzeltiyor: ince ayar ölçü kaynaklı sahte duvarları,
+   birleştirme parçalanmayı.
+4. Not: gerçek veri artırması tohumlanmamıştı (§12). Tekrarlar bağımsız rastgele koşu; birebir yeniden üretilemez.
+
+## 13. Yorum (Claude), Deney 3–4'ten sonra
+
+- **Parça birleştirme ucuz ve güvenli bir kazanç.**
+  - Sentetikte her seviyede, geliştirme setinde 6 krokinin 6'sında F1 arttı (kroki h +0,028).
+  - Kapı kapatma sentetikte binde ~6, geliştirmede 0.
+  - A5'te ürün adayı olarak "v4 + birleştirme" ölçülmeli. Ayar şimdiden commit'li (`a4/birlestirme.json`); A5'te
+    değiştirilmemeli.
+  - Ürüne alınırken 15°'lik birleştirmenin geometriyi nasıl bozduğu ayrıca kontrol edilmeli (açı düzeltmesi).
+- **İnce ayarın kazancı 3 tohumla doğrulandı:**
+  - +0,06 … +0,07, tohumdan bağımsız.
+  - Denetim modeli ~0 (−0,017 … +0,009); yani kazanç gerçek veriden.
+  - Ama kazanç 6 krokinin 3–4'ünden geliyor ve i08'de düzenli bir zarar var. Krokiler üzerinden güven aralığı geniş
+    (+0,005 … +0,145 ana ölçümde).
+  - "Gerçek kroki toplamak daha verimli" yargısı güçlendi. Ama bu gerçek dağılımın çeşitliliğini de gösteriyor: 20–30
+    kroki toplanmadan hangi kroki türünün zarar gördüğü anlaşılamaz.
+- **Sonraki adım önerisi (karar kullanıcıda):**
+  1. Kroki toplama ve etiketleme (öncelik).
+  2. i08'in neden kötüleştiğine gözle bakmak (geliştirme seti, izinli).
+  3. A5'te "v4 + birleştirme" ana aday; ince ayarlı model ürün adayı değil (kullanıcı kararı), yalnız ölçüm.
+
+## 14. Gerçek krokide sayıyla görülen üretici eksikleri (güncel liste, 2026-12-11)
+
+> Kullanıcı kararı (2026-12-11): üreticiye ekleme yapılmaz; bu liste güncel tutulur. Sayılar geliştirme setinden
+> (i01, i02, i06–i09; kroki başına h, v4) ve kaynağı yanında. Test krokileri ve m01 açılmadı.
+
+| # | Eksik | Sayı (kaynak) | Not |
+|---|---|---|---|
+| 1 | **Oda içi / duvardan duvara uzun ölçü çizgisi** (yatay ve dikey, çift oklu; i07, i08, i01) ve **zincir ölçü** (i06, i09) | Ölçü kaynaklı sahte duvar 78 / 238, en büyük tek grup (§8.1). Düz kuralın kaçırdığı 44 hatanın 42'si model ölçü çizgisini duvar sanmış, 40'ında `p_ölçü < 0,3` (§7.7; i06 20, i09 12). Gerçek veriyle ince ayar 78 → 54 (§9.2). | Üreticideki oda içi ölçü yalnız yatay ve kısa (5.1 madde 1). En önemli eksik. |
+| 2 | **Kolonlu teras / arsa sınırı** (i08: küçük siyah kolonlar arası çizgi) | Teras sınırı sahte duvar 10 (§8.1). | Üreticide yok. |
+| 3 | **Kesikli çizilmiş duvar** (i02) | Sayı ayrıca çıkarılmadı (§7.4: i02'nin kesikli çizgileri kullanıcı cevabıyla duvar). | Üreticide kesikli çizgi yalnız teras / saçak ve maskede 0. Eklenirse kesikli teras ile ayrımı da öğretilmeli. |
+| 4 | **Duvara bitişik zincir tikleri ve sayılar** (i01) | Yazı bastırma i01'de 2–4 gerçek duvarı sildi (§8.1). Sahte duvar kaynağı değil. | Üreticide tik yalnız ayrı ölçü çizgisinde (5.1 madde 3). |
+| 5 | Tarama, kapı yayı, ızgara / soluk çizgi | 5 / 6 / 6 (§8.1). | Küçük. Öncelik değil. |
+| 6 | Elemanlar arası açıklık ölçüsü (i08), serbest uzun oklu toplam ölçü (i07), sayı altı çizgi (i02, i09) | Ayrı sayılmadı. Madde 1'in "ölçü" sayısının içinde. | 5.1 madde 4–6. |
+
+**Üretici eksiği OLMAYAN, son işlemle çözülen:** duvar artığı 76 (kopya 29, yarım 47; §8.1). Parça birleştirme
+bunu kopya 17, yarım 40'a indirdi (§11.1). Kalan yarımlar büyük boşluklu ya da kardeşsiz; modelin duvarı yarım
+bulması.
 
 ## Ürüne geçerken yapılacaklar
 
