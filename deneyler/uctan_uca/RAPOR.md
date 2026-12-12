@@ -467,6 +467,55 @@ Okunan her sayı (tek sayılı ölçü okuması) için, Aşama 2'ye girmeden ön
 değeri bilinen duvar, sessiz hata (> 2 cm, sorusuz, belirsiz değil). Önce düzeltmesiz K0/K1 bu koşucuyla yeniden
 (taban; 2. oturumun sayılarıyla aynı olmalı).
 
+### 5.6 Sonuç (a–d), 2026-12-12
+
+`python -m deneyler.uctan_uca.calistir --duzeltme <yok|a|ab|abc|abcd> i09 i02 i06`. Düzeltmesiz taban 2. oturumun
+sayılarıyla aynı çıktı (bölüm 4). Toplam / boy doğru / sessiz:
+
+| Etiket | i09 K0 | i09 K1 | i02 K0 | i02 K1 | i06 K0 | i06 K1 |
+|---|---|---|---|---|---|---|
+| yok (taban) | 148 / 8/14 / 0 | 8 / 14/14 / 0 | 103 / 8/20 / 2 | 8 / 15/20 / 5 | 151 / 1/8 / 1 | 25 / 1/8 / 7 |
+| a | aynı | aynı | aynı | aynı | aynı | aynı |
+| a+b | aynı | aynı | aynı | aynı | aynı | aynı |
+| a+b+c | 149 / 8/14 / 0 | 8 / 14/14 / 0 | **118 / 10/20 / 0** | **14 / 20/20 / 0** | **181 / 2/8 / 0** | 28 / 1/8 / **7** |
+| a+b+c+d | = a+b+c | = a+b+c | = a+b+c | = a+b+c | = a+b+c | = a+b+c |
+
+Kapı ("kapı mı?" + kapı düzeltmesi) her satırda aynı: i09 6 + 3, i02 12 + 3, i06 10 + 5.
+
+- **(a)** Sentetik seçim: paralel birleştirme yok (F1 kazancı 0,0042 < 0,005); kalınlık etiketi W = 0,5 h (dengeli
+  doğruluk 0,906; ızgaranın üst ucu, ızgara genişletilmedi). "cift" etiketi: i09 4 (eşleşenlerden O1, doğruda
+  tek), i02 2, i06 17 (eşleşen W4, W8, SL; üçü de doğruda cift). Sayılara etkisi yok: K0'da etiketin değdiği
+  duvarların boyu başka nedenlerle (sahte / eksik parça) zaten yanlış ya da sorulu.
+- **(b)** Hiçbir krokide birim sorusu gerekmedi (birim_belirsiz 0). i02 "3,5" artık m; ürünün değer alternatifleri
+  350'yi zaten buluyordu, sonuç değişmedi.
+- **(c)** i02'nin bütün sessiz hataları (K0 2, K1 5) soruya döndü; K1'de 20/20 duvar doğru (6 bağlama, 4 okuma,
+  4 boy sorusu: 8 → 14 işlem). i06 K0 sessiz 1 → 0 (+30 işlem). **i06 K1'de 7 sessiz hata sürüyor** (5.7).
+- **(d)** Hiçbir krokide yazılı kalınlık okunmadı (kalinlik_okunan boş): okuma v3 i06'da "15", "10", "20"yi
+  ayrı sayı olarak vermiyor (çok sayılı okumalar "120 145", "240,100 10", "140 150 10"; ürün yalnız tek sayılı
+  okumayı kullanıyor) ve i06'nın 30 okumasının 17'si "350" uydurması. Varsayım (dış 25 / iç 10) alan "cift"
+  duvarlar (`kalinlik_varsayilan`): i09 K0 4 (b2_4, b2_5, b8_0, b25_0), i02 K0 2 (b16_0, b33_0), i06 K0 17,
+  i06 K1 11 (U, L, R, A1, A2, M, W9, W4, W8, SL, ST; doğru planda bütün duvarlar). i09 ve i02 K1'de cift duvar yok.
+
+### 5.7 (e) Değer denetimi bağlamadan sonra da; bağımsız doğrulama — KURAL SONUÇTAN ÖNCE (2026-12-12)
+
+**Nereden çıktı (açıkça):** 5.6'dan sonra i06 K1'in 7 sessiz hatasının tanısı (geliştirme krokisinde; eşik yok,
+ayar yok). İki genel boşluk bulundu; (c)'nin "sayı sessizce kullanılmaz" amacının eksik kalan iki yolu:
+1. Ürün, **bağlaması sorulmuş** bir sayının değerini bir daha hiç denetlemiyor (`sorular`: `baglama:` sorulduysa
+   atla). i06: y28 (okunan "350", uydurma) kâhinin cevabıyla L'nin 2. parçasına bağlandı, değeri sorulmadı;
+   L 990 (doğru 875), kapanmayla M ve R de bozuldu (115, 110 cm). (c) madde 4'ün ters yönü.
+2. **Aynı hedefe bağlı, emin olmayan iki okuma birbirini doğruluyor** (`_dogrulaniyor`: "bu sayı olmadan aynı boy
+   çıkıyor mu" — diğer uydurma "350" çıkarıyor). i06: y17 + y20 (W9), y25 + y26 (U).
+
+Kurallar (Aşama2E, bayrak "e"; ölçümden önce):
+1. Bağlama sorusu cevaplanmış (hedef ≠ "hiçbiri"), değeri cevaplanmamış, emin olmayan sayı ürünün okuma kuralından
+   geçer: çelişkili (|artık| > 3σ) ya da doğrulanmıyorsa **okuma sorusu** ("Bu sayı kaç?"). Kâhin: kutusuna en
+   yakın doğru sayının değeri (ürünün kâhin kuralı).
+2. Bir sayının doğrulanmasında, o sayıyla birlikte **aynı hedefe (duvar / parça / dış çift) bağlı, emin olmayan
+   ve değeri cevaplanmamış** diğer sayılar da çıkarılır (doğrulama yalnız bağımsız kaynakla: emin okuma, cevaplanmış
+   değer, başka hedeflerin kısıtları, kapanma).
+- Ölçüm: a+b+c+d+e (`abcde`), i09, i02, i06, K0 ve K1; 5.6'daki tabloyla karşılaştırılır. Beklenen yön: sessiz
+  hata ↓, soru ↑. Temizlik ölçümü (bölüm 6) önceden yazıldığı gibi a–d üstünde kalır.
+
 ## 6. Kural tabanlı temizlik (kullanıcı kararı 5, 3. oturum) — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
 
 Aşama 1 son işlemi, veri gerekmez (`temizlik.py`). Her kural ayrı commit; etkisi i09, i02, i06'da **yalnız K0'da**

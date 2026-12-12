@@ -1,0 +1,369 @@
+{
+ "kroki": "i09",
+ "duzeltme": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "olcek": 4.112449799196787,
+ "karakter_h": 15.0,
+ "okuma_yeri": 1,
+ "K0": {
+  "soru": 78,
+  "soru_tur": {
+   "aci": 1,
+   "okuma": 1,
+   "baglama": 1,
+   "boy": 75
+  },
+  "sahte_soru": 65,
+  "bilinmez_cevap": 4,
+  "boy": {
+   "duvar": 14,
+   "ayni": 8,
+   "eksik": 6,
+   "mae_cm": 0.0,
+   "en_buyuk_cm": 0.0
+  },
+  "E": 6,
+  "sessiz": [],
+  "hatalar": {
+   "U1": 0.0,
+   "U2": 0.0,
+   "R1": 0.0,
+   "R2": null,
+   "R3": null,
+   "L1": null,
+   "L2": 0.0,
+   "L3": null,
+   "B1": 0.0,
+   "B2": null,
+   "O1": 0.0,
+   "O2": 0.0,
+   "O4": null,
+   "O5": 0.0
+  },
+  "kapanma": {
+   "Oda 1": 0.0,
+   "Oda 2": 0.0,
+   "Oda 3": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1",
+   "Oda 2",
+   "Oda 3"
+  ],
+  "belirsiz": 64,
+  "asama2_ek": {
+   "birimler": {
+    "y00": "m"
+   },
+   "birim_belirsiz": 0,
+   "R": null,
+   "dis_adayli_sayi": 0,
+   "kalinlik_okunan": {},
+   "kalinlik_varsayilan": [
+    "b2_4",
+    "b2_5",
+    "b8_0",
+    "b25_0"
+   ],
+   "kalinlik_son": {}
+  },
+  "iskelet": {
+   "bulunan": 77,
+   "eslesen": 13,
+   "sahte_sil": 64,
+   "eksik_ekle": 7,
+   "eksik_duvarlar": [
+    "R2",
+    "L1",
+    "L3",
+    "O3",
+    "O4",
+    "K1",
+    "SA1"
+   ],
+   "oda": 3,
+   "dogru_oda": 7
+  },
+  "birim": "m",
+  "toplam": 149,
+  "kapi": {
+   "kapi_sorusu": 6,
+   "cevaplar": {
+    "kapi": 3,
+    "yok": 3
+   },
+   "kapi_duzeltmesi": 3,
+   "dogru_aciklik": 6,
+   "emin_karar": {},
+   "yanlis_emin": 0
+  },
+  "h_asama1": 28.2624,
+  "model": "unet24_v4",
+  "turler": {
+   "tablo": {
+    "gercek_parca": {
+     "sil": 22,
+     "ekle": 0,
+     "soru": 22
+    },
+    "cizgisiz_sinir": {
+     "sil": 2,
+     "ekle": 0,
+     "soru": 2
+    },
+    "olcu_cizgisi": {
+     "sil": 20,
+     "ekle": 0,
+     "soru": 20
+    },
+    "kapi_sembolu": {
+     "sil": 2,
+     "ekle": 0,
+     "soru": 3
+    },
+    "yazi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "diger": {
+     "sil": 18,
+     "ekle": 0,
+     "soru": 18
+    },
+    "birlesik": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "bolunmus": {
+     "sil": 0,
+     "ekle": 6,
+     "soru": 0
+    },
+    "kacan": {
+     "sil": 0,
+     "ekle": 1,
+     "soru": 0
+    },
+    "gercek_duvar": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 11
+    },
+    "sayi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 2
+    }
+   },
+   "sahte": {
+    "b0_0": "olcu_cizgisi",
+    "b0_1": "gercek_parca",
+    "b0_2": "gercek_parca",
+    "b0_4": "gercek_parca",
+    "b0_5": "gercek_parca",
+    "b0_6": "olcu_cizgisi",
+    "b0_7": "olcu_cizgisi",
+    "b1_0": "olcu_cizgisi",
+    "b1_3": "olcu_cizgisi",
+    "b1_4": "olcu_cizgisi",
+    "b2_0": "olcu_cizgisi",
+    "b2_2": "gercek_parca",
+    "b2_3": "gercek_parca",
+    "b2_4": "gercek_parca",
+    "b2_5": "gercek_parca",
+    "b2_6": "gercek_parca",
+    "b2_7": "cizgisiz_sinir",
+    "b3_0": "olcu_cizgisi",
+    "b3_2": "cizgisiz_sinir",
+    "b4_0": "diger",
+    "b4_2": "gercek_parca",
+    "b4_3": "gercek_parca",
+    "b5_0": "olcu_cizgisi",
+    "b5_1": "olcu_cizgisi",
+    "b6_0": "gercek_parca",
+    "b6_2": "diger",
+    "b7_2": "diger",
+    "b9_0": "olcu_cizgisi",
+    "b10_0": "olcu_cizgisi",
+    "b10_1": "gercek_parca",
+    "b11_0": "olcu_cizgisi",
+    "b11_1": "gercek_parca",
+    "b12_0": "olcu_cizgisi",
+    "b13_0": "diger",
+    "b13_1": "diger",
+    "b14_0": "diger",
+    "b15_0": "diger",
+    "b16_0": "gercek_parca",
+    "b16_1": "gercek_parca",
+    "b17_0": "diger",
+    "b18_0": "gercek_parca",
+    "b19_0": "olcu_cizgisi",
+    "b20_0": "diger",
+    "b21_0": "olcu_cizgisi",
+    "b21_1": "olcu_cizgisi",
+    "b22_0": "diger",
+    "b23_0": "diger",
+    "b24_0": "diger",
+    "b24_1": "diger",
+    "b25_0": "gercek_parca",
+    "b25_1": "gercek_parca",
+    "b26_0": "diger",
+    "b27_0": "diger",
+    "b28_0": "gercek_parca",
+    "b29_0": "olcu_cizgisi",
+    "b30_0": "olcu_cizgisi",
+    "b31_0": "kapi_sembolu",
+    "b32_0": "diger",
+    "b33_0": "olcu_cizgisi",
+    "b34_0": "diger",
+    "b35_0": "gercek_parca",
+    "b36_0": "kapi_sembolu",
+    "b37_0": "diger",
+    "g2": "gercek_parca"
+   },
+   "eksik": {
+    "R2": "bolunmus",
+    "L1": "bolunmus",
+    "L3": "bolunmus",
+    "O3": "kacan",
+    "O4": "bolunmus",
+    "K1": "bolunmus",
+    "SA1": "bolunmus"
+   }
+  },
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 16,
+     "program": 43,
+     "eslesen": 0,
+     "eksik": 16,
+     "fazla": 43
+    },
+    "boy": {
+     "le_2cm": 0,
+     "mae_cm": null,
+     "en_buyuk_cm": null
+    },
+    "konum_mae_cm": null,
+    "aciklik": {
+     "dogru": 5,
+     "program": 3,
+     "eslesen": 0,
+     "eksik": 5
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      9.3,
+      -1450.6
+     ]
+    }
+   }
+  }
+ },
+ "K1": {
+  "soru": 8,
+  "soru_tur": {
+   "baglama": 1,
+   "boy": 7
+  },
+  "sahte_soru": 0,
+  "bilinmez_cevap": 1,
+  "boy": {
+   "duvar": 14,
+   "ayni": 14,
+   "eksik": 0,
+   "mae_cm": 0.0,
+   "en_buyuk_cm": 0.0
+  },
+  "E": 0,
+  "sessiz": [],
+  "hatalar": {
+   "U1": 0.0,
+   "U2": 0.0,
+   "R1": 0.0,
+   "R2": 0.0,
+   "R3": 0.0,
+   "L1": 0.0,
+   "L2": 0.0,
+   "L3": 0.0,
+   "B1": 0.0,
+   "B2": 0.0,
+   "O1": 0.0,
+   "O2": 0.0,
+   "O4": 0.0,
+   "O5": 0.0
+  },
+  "kapanma": {
+   "Chambre": 0.0,
+   "Cuisine": 0.0,
+   "S.B": 0.0,
+   "Hol": 0.0,
+   "Chambre 2": 0.0,
+   "Salon": 0.0,
+   "Teras": 0.0
+  },
+  "dogrulanamadi": [
+   "Chambre",
+   "Cuisine",
+   "S.B",
+   "Hol",
+   "Chambre 2",
+   "Salon",
+   "Teras"
+  ],
+  "belirsiz": 0,
+  "asama2_ek": {
+   "birimler": {
+    "y00": "m"
+   },
+   "birim_belirsiz": 0,
+   "R": null,
+   "dis_adayli_sayi": 0,
+   "kalinlik_okunan": {},
+   "kalinlik_varsayilan": [],
+   "kalinlik_son": {}
+  },
+  "birim": "m",
+  "toplam": 8,
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 16,
+     "program": 16,
+     "eslesen": 14,
+     "eksik": 2,
+     "fazla": 2
+    },
+    "boy": {
+     "le_2cm": 14,
+     "mae_cm": 0.6,
+     "en_buyuk_cm": 1.6
+    },
+    "konum_mae_cm": 0.4,
+    "aciklik": {
+     "dogru": 5,
+     "program": 5,
+     "eslesen": 5,
+     "eksik": 0
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      0.2,
+      0.1
+     ]
+    }
+   }
+  }
+ }
+}
