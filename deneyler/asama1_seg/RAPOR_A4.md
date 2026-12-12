@@ -1533,6 +1533,13 @@ oluşturuyor: tek duvar yerine iki paralel kenar ve kısa parçalar. Yani eşle�
 | 3 | `... saha_etiket cevap <kod> "sil 3 5; ölçü 7; duvar B; belirsiz 9; teras 11; üslup tek"` | Kısa cevap ayrıştırılır, etiket sabitlenir: `etiket/<kod>.json` (`saha_etiket_v1`). |
 | — | `... saha_etiket liste` | Kod, çizen, AutoCAD, tarih, durum. |
 
+**Hazırlık denetimi (2026-12-12, uçtan uca dalı):** testler (10) ve geçici klasörde bir geliştirme krokisinin
+kopyasıyla baştan sona deneme (ekle → kontrol görseli/listesi → yineleme reddi → cevap → sabitleme → liste) çalışıyor.
+Eklenenler: okunamayan biçimde (telefonun HEIC'i) anlaşılır hata ve hiçbir şey kaydetmeme; internet krokisi için
+`--kaynak <url>` (yalnız http/https, kayıtta). **Giriş klasörü:** yeni fotoğraflar `dataset/gelen/`'e (git dışı);
+`ornekler/` altındakiler test krokilerini korumak için reddedilir (kural daraltılmadı). Not: taslakta i09 kopyası için
+71 duvarın 38'i "emin değil" çıktı; ilk krokilerde kontrol listesi uzun olabilir.
+
 **Kısa cevap dili:**
 - Sayılar duvar, harfler ölçü çizgisi. Komutlar: `sil`, `ölçü` (duvar → ölçü), `duvar` (ölçü → duvar), `emin`,
   `belirsiz` / `emin değil`, `bilmiyorum` / `yoksay`, `teras` / `çerçeve`, `üslup tek|çift`, `kalan sil|ölçü`,

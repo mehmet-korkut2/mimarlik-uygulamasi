@@ -94,3 +94,21 @@ def test_kontrol_listesi_numaralari_icerir():
          "olcu_cizgileri": [{"id": "A", "a": (0, 50), "b": (100, 50)}]}
     t = kontrol_listesi("k01", e)
     assert "k01" in t and "2" in t and "A" in t and "üslup" in t
+
+
+def test_internet_kaynagi_yalniz_baglanti_olarak_kaydedilir():
+    k = kayit_ekle({}, "k01", "diger", False, "abc", kaynak="https://ornek.org/plan")
+    assert k["k01"]["kaynak"] == "https://ornek.org/plan"
+    with pytest.raises(ValueError):                                     # dosya adı (kişisel olabilir) kaynak olamaz
+        kayit_ekle({}, "k02", "diger", False, "x", kaynak="C:/Users/ali/IMG_0001.jpg")
+
+
+def test_okunamayan_bicim_acik_hata_ve_kayit_yok(tmp_path, monkeypatch):
+    """Telefon HEIC'i ya da bozuk dosya: anlaşılır hata, hiçbir şey kaydedilmez."""
+    from deneyler.asama1_seg.a4 import saha_etiket as s
+    monkeypatch.setattr(s, "SAHA", tmp_path / "saha")
+    f = tmp_path / "IMG_0001.heic"
+    f.write_bytes(b"\x00\x00\x00\x18ftypheic" + b"\x00" * 64)
+    with pytest.raises(ValueError, match="JPG"):
+        s.ekle(str(f), "ic_mimar")
+    assert not (tmp_path / "saha" / "kayit.json").exists() and not (tmp_path / "saha" / "kroki").exists()

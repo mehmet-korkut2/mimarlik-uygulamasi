@@ -6,7 +6,10 @@ dosya adı hiçbir yere yazılmaz, fotoğrafın EXIF'i yeniden kodlamayla silini
 (`ornekler/` altı) reddedilir.
 
 Akış (i01–i09'daki `gelistirme_etiket` düzeniyle aynı mantık):
-1. `ekle <foto> --cizen ic_mimar|mimar|diger [--cad <dxf|dwg>] [--katman DUVAR ...]`
+Yeni fotoğraflar git dışı giriş klasörüne konur: `dataset/gelen/` (`ornekler/` altındakiler reddedilir). İnternet
+krokisinde `--kaynak <bağlantı>` (yalnız http/https; telif takibi için). JPG/PNG okunur; HEIC (telefon) önce JPG'ye.
+
+1. `ekle <foto> --cizen ic_mimar|mimar|diger [--kaynak <url>] [--cad <dxf|dwg>] [--katman DUVAR ...]`
    kopyala → v4 olasılığı (Aşama 2 ayarı) → **v4 + birleştirme** (A5 adayı, `birlestirme.json`) ile taslak.
    AutoCAD çizimi verilirse taslak ondan: kroki ölçekli olmadığı için çizim önce fotoğrafa afin hizalanır
    (`hizala`), sonra her duvar mürekkepteki karşılığına kaydırılır (`cad_taslak`); karşılığı olan "emin", olmayan
@@ -55,12 +58,15 @@ def yeni_kod(mevcut) -> str:
     return f"k{n + 1:02d}"
 
 
-def kayit_ekle(kayit: dict, kod: str, cizen: str, cad: bool, ozet: str) -> dict:
-    """Kaynak dosya adı TUTULMAZ (kişisel bilgi olabilir); yalnız içerik özeti (yineleme denetimi için)."""
+def kayit_ekle(kayit: dict, kod: str, cizen: str, cad: bool, ozet: str, kaynak: str | None = None) -> dict:
+    """Kaynak dosya adı TUTULMAZ (kişisel bilgi olabilir); yalnız içerik özeti (yineleme denetimi için).
+    kaynak: internet krokisinin bağlantısı (yalnız http/https)."""
     if cizen not in CIZENLER:
         raise ValueError(f"çizen {CIZENLER} olmalı: {cizen}")
-    return {**kayit, kod: {"cizen": cizen, "cad": bool(cad), "ozet": ozet,
-                           "tarih": datetime.date.today().isoformat()}}
+    if kaynak is not None and not re.match(r"https?://", kaynak):
+        raise ValueError("kaynak yalnız bağlantı (http/https) olabilir, dosya adı değil")
+    k = {"cizen": cizen, "cad": bool(cad), "ozet": ozet, "tarih": datetime.date.today().isoformat()}
+    return {**kayit, kod: {**k, **({"kaynak": kaynak} if kaynak else {})}}
 
 
 def yasak_yol(yol) -> bool:
@@ -348,7 +354,7 @@ def _kontrol_yaz(kod: str) -> dict:
     return e
 
 
-def ekle(foto: str, cizen: str, cad: str | None = None, katmanlar=None) -> str:
+def ekle(foto: str, cizen: str, cad: str | None = None, katmanlar=None, kaynak: str | None = None) -> str:
     if yasak_yol(foto) or (cad and yasak_yol(cad)):
         raise PermissionError("ornekler/ altındaki krokiler (test krokileri, m01) bu betikle açılmaz")
     if cizen not in CIZENLER:
@@ -358,8 +364,13 @@ def ekle(foto: str, cizen: str, cad: str | None = None, katmanlar=None) -> str:
     kayit = _oku(_yol("kayit.json"), {})
     if any(v["ozet"] == ozet for v in kayit.values()):
         raise FileExistsError("bu fotoğraf zaten eklenmiş")
-    kod = yeni_kod(kayit)
     g0 = cv2.imdecode(np.frombuffer(ham, np.uint8), cv2.IMREAD_COLOR)       # yeniden kodlama: EXIF silinir
+    if g0 is None:
+        raise ValueError(f"görüntü okunamadı ({Path(foto).suffix or 'uzantısız'}): JPG ya da PNG olmalı "
+                         "(telefonun HEIC fotoğrafını önce JPG'ye çevirin)")
+    if kaynak is not None:
+        kayit_ekle({}, "_", cizen, False, ozet, kaynak)                    # kaynak biçimini kopyalamadan önce denetle
+    kod = yeni_kod(kayit)
     _yol("kroki").mkdir(parents=True, exist_ok=True)
     cv2.imencode(".jpg", g0, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tofile(str(_yol("kroki", f"{kod}.jpg")))
     g = _goruntu(kod)
@@ -385,7 +396,7 @@ def ekle(foto: str, cizen: str, cad: str | None = None, katmanlar=None) -> str:
             w["id"] = f"t{i + 1}"
         t.update(duvarlar=ws, olcu_cizgileri=[], kaynak="v4_birlestirme")
     _yaz(_yol("taslak", f"{kod}.json"), t)
-    _yaz(_yol("kayit.json"), kayit_ekle(kayit, kod, cizen, bool(cad), ozet))
+    _yaz(_yol("kayit.json"), kayit_ekle(kayit, kod, cizen, bool(cad), ozet, kaynak))
     e = _kontrol_yaz(kod)
     print(kod, len(e["duvarlar"]), "duvar,", sum(w["durum"] == "emin_degil" for w in e["duvarlar"]),
           "emin değil,", len(e["olcu_cizgileri"]), "ölçü adayı →", _yol("kontrol", f"{kod}.md"))
@@ -421,7 +432,7 @@ def cevap(kod: str, metin: str) -> dict:
 def liste() -> None:
     for k, v in sorted(_oku(_yol("kayit.json"), {}).items()):
         durum = "etiketli" if _yol("etiket", f"{k}.json").exists() else "kontrolde"
-        print(k, v["cizen"], "AutoCAD" if v["cad"] else "-", v["tarih"], durum)
+        print(k, v["cizen"], "AutoCAD" if v["cad"] else "-", v["tarih"], durum, v.get("kaynak", ""))
 
 
 if __name__ == "__main__":
@@ -430,6 +441,7 @@ if __name__ == "__main__":
     e = alt.add_parser("ekle")
     e.add_argument("foto")
     e.add_argument("--cizen", required=True, choices=CIZENLER)
+    e.add_argument("--kaynak", help="internet krokisinin bağlantısı (http/https)")
     e.add_argument("--cad")
     e.add_argument("--katman", nargs="+")
     k = alt.add_parser("kontrol")
@@ -440,7 +452,7 @@ if __name__ == "__main__":
     alt.add_parser("liste")
     g = a.parse_args()
     if g.komut == "ekle":
-        ekle(g.foto, g.cizen, g.cad, g.katman)
+        ekle(g.foto, g.cizen, g.cad, g.katman, g.kaynak)
     elif g.komut == "kontrol":
         _kontrol_yaz(g.kod)
     elif g.komut == "cevap":
