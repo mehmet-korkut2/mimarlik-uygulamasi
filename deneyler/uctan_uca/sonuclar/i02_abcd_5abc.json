@@ -1,0 +1,296 @@
+{
+ "kroki": "i02",
+ "duzeltme": [
+  "5a",
+  "5b",
+  "5c",
+  "a",
+  "b",
+  "c",
+  "d"
+ ],
+ "olcek": 2.1671957671957673,
+ "karakter_h": 27.0,
+ "okuma_yeri": 17,
+ "K0": {
+  "soru": 63,
+  "soru_tur": {
+   "baglama": 10,
+   "okuma": 4,
+   "boy": 49
+  },
+  "sahte_soru": 37,
+  "bilinmez_cevap": 7,
+  "boy": {
+   "duvar": 20,
+   "ayni": 10,
+   "eksik": 10,
+   "mae_cm": 0.0,
+   "en_buyuk_cm": 0.0
+  },
+  "E": 10,
+  "sessiz": [],
+  "hatalar": {
+   "U1": null,
+   "U2": 0.0,
+   "U3": 0.0,
+   "R1": null,
+   "R2": 0.0,
+   "R3": null,
+   "A1": null,
+   "A2": null,
+   "A3": null,
+   "L1": null,
+   "L2": null,
+   "L3": null,
+   "W2": 0.0,
+   "W3a": 0.0,
+   "P1": 0.0,
+   "P2": 0.0,
+   "S1": 0.0,
+   "Q1": 0.0,
+   "Z1": null,
+   "Z2": 0.0
+  },
+  "kapanma": {
+   "Oda 1": 0.0
+  },
+  "dogrulanamadi": [
+   "Oda 1"
+  ],
+  "belirsiz": 37,
+  "asama2_ek": {
+   "birimler": {
+    "y00": "cm",
+    "y01": "cm",
+    "y02": "cm",
+    "y03": "cm",
+    "y04": "cm",
+    "y05": "cm",
+    "y06": "cm",
+    "y07": "cm",
+    "y08": "cm",
+    "y09": "cm",
+    "y10": "cm",
+    "y11": "cm",
+    "y12": "cm",
+    "y13": "cm",
+    "y14": "m",
+    "y15": "cm",
+    "y16": "cm"
+   },
+   "birim_belirsiz": 0,
+   "R": 1.0395733559985314,
+   "dis_adayli_sayi": 13,
+   "kalinlik_okunan": {},
+   "kalinlik_varsayilan": [
+    "b16_0",
+    "b33_0"
+   ],
+   "kalinlik_son": {}
+  },
+  "iskelet": {
+   "bulunan": 56,
+   "eslesen": 17,
+   "sahte_sil": 39,
+   "eksik_ekle": 16,
+   "eksik_duvarlar": [
+    "U1",
+    "R1",
+    "R3",
+    "A1",
+    "A3",
+    "L1",
+    "L2",
+    "L3",
+    "Y1",
+    "Y2",
+    "Y3",
+    "W3b",
+    "W3d",
+    "Q2",
+    "Z1",
+    "C1"
+   ],
+   "oda": 1,
+   "dogru_oda": 10
+  },
+  "birim": "m",
+  "toplam": 122,
+  "kapi": {
+   "kapi_sorusu": 12,
+   "cevaplar": {
+    "kapi": 6,
+    "duvar": 4,
+    "yok": 2
+   },
+   "kapi_duzeltmesi": 3,
+   "dogru_aciklik": 9,
+   "emin_karar": {},
+   "yanlis_emin": 0
+  },
+  "h_asama1": 28.2624,
+  "model": "unet24_v4",
+  "turler": {
+   "tablo": {
+    "gercek_parca": {
+     "sil": 34,
+     "ekle": 0,
+     "soru": 32
+    },
+    "cizgisiz_sinir": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "olcu_cizgisi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "kapi_sembolu": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "yazi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "diger": {
+     "sil": 5,
+     "ekle": 0,
+     "soru": 5
+    },
+    "birlesik": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 0
+    },
+    "bolunmus": {
+     "sil": 0,
+     "ekle": 10,
+     "soru": 0
+    },
+    "kacan": {
+     "sil": 0,
+     "ekle": 6,
+     "soru": 0
+    },
+    "gercek_duvar": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 12
+    },
+    "sayi": {
+     "sil": 0,
+     "ekle": 0,
+     "soru": 14
+    }
+   },
+   "sahte": {
+    "b0_0": "gercek_parca",
+    "b1_0": "gercek_parca",
+    "b1_1": "gercek_parca",
+    "b3_0": "gercek_parca",
+    "b4_0": "diger",
+    "b5_0": "gercek_parca",
+    "b7_0": "gercek_parca",
+    "b9_0": "diger",
+    "b10_0": "gercek_parca",
+    "b11_0": "gercek_parca",
+    "b12_0": "gercek_parca",
+    "b13_0": "gercek_parca",
+    "b14_1": "gercek_parca",
+    "b15_0": "gercek_parca",
+    "b16_0": "gercek_parca",
+    "b17_1": "gercek_parca",
+    "b18_0": "gercek_parca",
+    "b19_0": "diger",
+    "b20_0": "gercek_parca",
+    "b20_1": "gercek_parca",
+    "b21_0": "gercek_parca",
+    "b22_0": "gercek_parca",
+    "b24_0": "gercek_parca",
+    "b25_0": "gercek_parca",
+    "b26_0": "gercek_parca",
+    "b27_0": "diger",
+    "b28_0": "gercek_parca",
+    "b29_0": "gercek_parca",
+    "b30_0": "gercek_parca",
+    "b33_0": "diger",
+    "g0": "gercek_parca",
+    "g1": "gercek_parca",
+    "g2": "gercek_parca",
+    "g3": "gercek_parca",
+    "g5": "gercek_parca",
+    "g6": "gercek_parca",
+    "g7": "gercek_parca",
+    "g9": "gercek_parca",
+    "g11": "gercek_parca"
+   },
+   "eksik": {
+    "U1": "bolunmus",
+    "R1": "kacan",
+    "R3": "kacan",
+    "A1": "kacan",
+    "A3": "bolunmus",
+    "L1": "bolunmus",
+    "L2": "bolunmus",
+    "L3": "bolunmus",
+    "Y1": "kacan",
+    "Y2": "kacan",
+    "Y3": "bolunmus",
+    "W3b": "bolunmus",
+    "W3d": "bolunmus",
+    "Q2": "bolunmus",
+    "Z1": "kacan",
+    "C1": "bolunmus"
+   }
+  },
+  "temizlik": {
+   "silinen": {},
+   "silinen_gercek": {},
+   "soru": {
+    "5c": 4
+   },
+   "soru_toplam": 4,
+   "cevaplar": {
+    "duvar": 4
+   },
+   "hayir_gercek": 0
+  },
+  "cizim": {
+   "dwg": true,
+   "karsilastirma": {
+    "duvar": {
+     "dogru": 26,
+     "program": 28,
+     "eslesen": 2,
+     "eksik": 24,
+     "fazla": 26
+    },
+    "boy": {
+     "le_2cm": 1,
+     "mae_cm": 1.3,
+     "en_buyuk_cm": 2.6
+    },
+    "konum_mae_cm": 1.0,
+    "aciklik": {
+     "dogru": 8,
+     "program": 6,
+     "eslesen": 0,
+     "eksik": 8
+    },
+    "hizalama": {
+     "aci": 0.0,
+     "kayma_cm": [
+      223.3,
+      1.9
+     ]
+    }
+   }
+  }
+ }
+}
