@@ -578,6 +578,33 @@ kullanılan, emin olmayan ve değeri cevaplanmamış bütün diğer sayılar da 
 gerçekten aynı ölçüyü taşıyan duvarlarda (iki eşit oda) soru artar.
 Ölçüm: `abcdefg`, i09, i02, i06, K0 ve K1.
 
+### 5.12 Sonuç (f) ve (g), i06 ST ölçüm dışı (2026-12-12)
+
+Toplam / boy doğru / sessiz (i06 satırları 5.10 kuralıyla: ST eksikse eklenmez, ST boy sorusu sayılmaz):
+
+| | i09 K0 | i09 K1 | i02 K0 | i02 K1 | i06 K0 | i06 K1 |
+|---|---|---|---|---|---|---|
+| a–e (5.8) | 149 / 8/14 / 0 | 9 / 14/14 / 0 | 118 / 10/20 / 0 | 14 / 20/20 / 0 | 180 / 2/8 / 0 | 38 / 2/8 / 6 |
+| a–e, ST ölçüm dışı | = | = | = | = | **179** / 2/8 / 0 | **37** / 2/8 / 6 |
+| a–f (kalınlık sorusu) | 150 / 8/14 / 0 | 9 / 14/14 / 0 | 119 / 10/20 / 0 | 14 / 20/20 / 0 | 180 / 2/8 / 0 | 32 / 2/8 / 6 |
+| **a–g** | 150 / 8/14 / 0 | 9 / 14/14 / 0 | 123 / 10/20 / 0 | 14 / 20/20 / 0 | 180 / 2/8 / 0 | **38 / 3/8 / 5** |
+
+En büyük sessiz hata (i06 K1): a–e 10 cm; a–f **28,3 cm** (U 25,8, A2 28,3); a–g **10 cm** (U 0, A2 2,5, A1 2,5,
+L 5, M 5, R 10). Ortalama mutlak hata 4,7 → 9,6 → 3,1 cm.
+
+- **(f) i06 K1'de sessiz hatayı sıfıra indirmedi.** Kâhinin tek cevabı dış 15 / iç 10. Soru sayısı 37 → 32, ama
+  kalınlıklar eşitlenince farklı duvarlardaki uydurma "350"ler kapanma üzerinden birbirini doğruladı ve iki büyük
+  sessiz hata çıktı (5.11'in tanısı). K0'da her krokiye +1 soru (i09 ve i02 tek çizgili, ama (a) K0'da birkaç
+  duvarı "cift" etiketliyor; kâhin doğru planda cift duvar olmadığı için varsayımı onaylıyor: 25 / 10).
+- **(g)** bu yolu kapattı: i06 K1 boy doğru 2 → 3/8, en büyük sessiz hata 10 cm. Bedel: i02 K0 +4 soru (119 → 123),
+  i06 K1 +6 soru (32 → 38).
+- **Kalan 5 sessiz hatanın kaynağı (tanı):** aynı koşu duvar başına doğru kalınlıkla yapılınca yalnız R 2,5 ve
+  A2 2,5 cm kalıyor (çözücünün bilinen farkı, 2.3 madde 6). Yani L 5, M 5, R 10, A1 2,5 cm **tek cevabın kapsamadığı
+  istisnalardan**: iç duvarlardan M ve W9 15 cm (cevap 10), dış duvarlardan A1 20 cm (cevap 15). Kroki başına tek
+  soru bu krokide sessiz hatayı sıfıra indiremiyor; indirmenin yolu yazılı kalınlıkları okumak (bölüm 7) ya da
+  istisnalar için ek soru (yeni kural, uygulanmadı).
+- ST ölçüm dışı: i06 K0'da 1 eksik ekleme (ST bulunmamıştı), K1'de 1 boy sorusu sayılmadı.
+
 ## 6. Kural tabanlı temizlik (kullanıcı kararı 5, 3. oturum) — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
 
 Aşama 1 son işlemi, veri gerekmez (`temizlik.py`). Her kural ayrı commit; etkisi i09, i02, i06'da **yalnız K0'da**
@@ -707,3 +734,48 @@ eşleşen doğru duvar ve **birleştirmeyle kaybolan gerçek duvar** (açıkken 
   yazılı kalınlıklar (i06: 15, 10, 20) hiç okunmuyor. Yerin içinde her sayıya kutu bölmek ya da kalınlık aralığındaki
   (5–50) sayıyı ayrı yer yapmak.
 - Ürüne alınırken: dış/iç kalınlık ayrımı (5.9 madde 2) ürünün "iki odaya değen = iç" kuralının yerine.
+
+### 6.4 Tanı sonuçları (2026-12-12)
+
+**a) Kapı yayı kuralı, sentetik doğrulamada ayrı** (`sonuclar/yay_arama.json`; 600 görüntü, 4 100 açıklık adayı,
+1 542 doğru kapı):
+
+| C | emin kapı | doğru | kesinlik | yanlış: pencere / açıklık değil |
+|---|---|---|---|---|
+| 0,4 | 1 608 | 935 | 0,582 | 529 / 144 |
+| 0,5 | 1 130 | 789 | 0,698 | 266 / 75 |
+| 0,6 | 937 | 731 | 0,780 | 155 / 51 |
+| 0,7 | 675 | 612 | 0,907 | 41 / 22 |
+| 0,8 (uzatma) | 595 | 565 | 0,950 (0,9496) | 15 / 15 |
+| **0,9 (uzatma)** | 513 | 504 | **0,983** | 2 / 7 |
+
+- 0,4–0,7 satırları 6.1 ile birebir aynı (yay kuralı ayrı ölçülünce de). Seviye başına C 0,9: gercekci 244/248
+  (0,984), el 260/265 (0,981). Yanlışların çoğu düşük C'de pencere (pencerenin ince çizgileri yay sanılıyor).
+- **Ölçütü yalnız uzatmada C 0,9 geçti → yay kuralı açıldı, "ızgara uzatmasıyla"** (kullanıcı kararı 5a, önceden
+  yazılan kural). Doğru kapıların 504/1 542'si (%33) emin; geri kalanı soru olarak kalır.
+- **Pencere kuralı C 0,9 ile yeniden** (6.3 a-ek): 1 783/1 916 = 0,931 ≥ 0,90 → açık kalır.
+- Geliştirme krokilerinde (son yapılandırma a–f + seçilen temizlik, `abcdef_5abc` → `abcdef_5abcd`): yay kuralı
+  **hiçbir açıklığı emin kapı yapmadı** (i09 6 + 3, i02 12 + 3 aynı; i06 kapı sorusu 10 → 8 yine yalnız pencere
+  kuralından, yanlış emin 0). Geliştirme krokilerinde kapı yayları C 0,9 kapsamasına ulaşmıyor (el çizimi yaylar
+  eksik/kırık; sentetikte yay tam çember yayı).
+
+| | i09 | i02 | i06 |
+|---|---|---|---|
+| a–f (temizliksiz) | 150; kapı 6 + 3 | 119; kapı 12 + 3 | 180; kapı 10 + 5 |
+| + 5a, 5b (kapalı), 5c | 148 (4 soru) | 123 (4 soru) | 181 (4 soru) |
+| + 5d (pencere + X + yay C 0,9) | 148; kapı 6 + 3 | 123; kapı 12 + 3 | 181; kapı 8 + 5 |
+
+Silinen gerçek duvar her satırda 0; yanlış emin 0; sessiz hata 0. (a–g ile temizlik koşulmadı; (g) K0'da yalnız i02'yi
++4 değiştiriyor.)
+
+**b) Paralel birleştirme zorla açık (A 6°, D 2 h), geliştirme K0** (`abcdef` → `abcdefp`): **üç krokide sonuç birebir
+aynı** (toplam 150 / 119 / 180; eşleşen doğru duvar 13 / 17 / 3; sahte 64 / 39 / 64; eksik 7 / 16 / 9; işlem türleri
+tablosu aynı). Ham parçalarda birleşen çift: i09 0, i02 0, i06 1 (72 parçadan; 0,63 h arayla) → fazladan parça
+işlemleri ("gerçek duvar parçası" sil: 22 / 34 / 22) **hiç düşmedi**, **gerçek duvar silinmedi** (kaybolan eşleşme 0).
+- **Sentetik ile gerçek arasındaki fark (yorum):** sentetikte de kazanç küçüktü (+0,004 F1); çünkü v4 maskesi çift
+  çizginin iki yüzünü çoğunlukla tek banda kapatıyor (gercekci 294 çift duvarın 262'si tek iskelet çizgisi), birleşecek
+  paralel çift az. Gerçek krokilerde fazladan parçalar başka bir türden: doğru duvarın **hattı üstünde**
+  (≤ 0,2 h) ardışık parçalar (kavşakta bölünme) ve kısa kopyalar (5.1 ön bakış). Kural iki parçanın 0,2–2 h arayla
+  **yan yana** ve ≥ %50 örtüşmesini istiyor; bu, gerçek krokilerdeki hataya uymuyor. i06'nın çift çizgili 5 parça
+  çiftinden (0,4–0,56 h) yalnız biri boy / örtüşme koşulunu sağladı. Sonuç: (a)'nın paralel birleştirme parçası doğru
+  soruna yönelmiyor; kapalı kalması (seçim) maliyetsiz.

@@ -101,13 +101,14 @@
     "b21_0",
     "b30_0"
    ],
+   "kalinlik_genel": null,
    "kalinlik_son": {}
   },
   "iskelet": {
    "bulunan": 67,
    "eslesen": 3,
    "sahte_sil": 64,
-   "eksik_ekle": 10,
+   "eksik_ekle": 9,
    "eksik_duvarlar": [
     "U",
     "L",
@@ -116,7 +117,6 @@
     "A2",
     "M",
     "W9",
-    "ST",
     "K",
     "Lc"
    ],
@@ -124,7 +124,14 @@
    "dogru_oda": 6
   },
   "birim": "cm",
-  "toplam": 180,
+  "olcum_disi": {
+   "duvarlar": [
+    "ST"
+   ],
+   "boy_sorusu": 0,
+   "eksik": 1
+  },
+  "toplam": 179,
   "kapi": {
    "kapi_sorusu": 10,
    "cevaplar": {
@@ -406,10 +413,17 @@
     "SL",
     "ST"
    ],
+   "kalinlik_genel": null,
    "kalinlik_son": {}
   },
   "birim": "cm",
-  "toplam": 38,
+  "toplam": 37,
+  "olcum_disi": {
+   "duvarlar": [
+    "ST"
+   ],
+   "boy_sorusu": 1
+  },
   "cizim": {
    "dwg": true,
    "karsilastirma": {
