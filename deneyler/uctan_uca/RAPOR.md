@@ -143,7 +143,18 @@ ama ayar seçimine girdi. Ürün için kazancın üst sınırı gibi okunmalı.
 
 ## 2. Doğru planlar
 
-### 2.1 i09 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **KULLANICI ONAYLADI 2026-12-12**: maddelerin hepsi doğru, Hol ayrı oda)
+### 2.1 i09 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **KULLANICI ONAYLADI 2026-12-12**: madde 1, 2, 4, 5 doğru, Hol ayrı oda; teras kenarları için bir düzeltme isteği, aşağıda)
+
+**Teras kenarları (kullanıcı notu, 2026-12-12):** kullanıcı `i09_dogru_kontrol.jpg`'de R3 ve B2'yi düz duvar
+gördü. Sebep: kontrol görseli 00:08'de, R3 ve B2'yi "yok" yapan düzeltmeden (00:13, commit d451ad0, K sonuçlarından
+önce) **önce** çizilmiş, yenilenmemişti. Fotoğrafa yeniden bakıldı (`gorseller/i09_teras.jpg`, 4× büyütme):
+- R2 (sağ kenar, salon–teras kavşağına kadar): kalın düz çizgi → duvar;
+- R3 (sağ kenar, kavşaktan köşedeki ⊠ kolona): baştan sona ince kesikli → duvar değil ("yok");
+- B2 (alt kenar, orta duvardan kolona): ince kesikli → duvar değil ("yok"); B1 (alt kenar sol yarısı) düz → duvar.
+
+Doğru plan zaten böyle; **dosyalar değişmedi**, K sonuçları bu düzenle hesaplanmıştı, yeniden hesap gerekmedi.
+Kontrol görselleri (i09, i02, i06) yeniden çizildi.
+
 
 Dosyalar: `dogru/i09.json` (22 duvar, 6 açıklık, 7 oda, 1 kolon), `dogru/oi09.py` (ölçü), `dogru/dondurma.json`.
 Kontrol görseli: `gorseller/i09_dogru_kontrol.jpg` (git dışı). Doğru plan DXF/DWG: `output/uctan_uca/i09_dogru.*`.
