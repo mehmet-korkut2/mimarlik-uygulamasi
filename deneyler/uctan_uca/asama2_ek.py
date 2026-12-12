@@ -8,6 +8,7 @@
     değilse soru.
 (e) RAPOR 5.7: bağlaması sorulmuş sayının değeri de denetlenir (doğrulanmıyorsa okuma sorusu); aynı hedefe bağlı,
     emin olmayan, değeri cevaplanmamış okumalar birbirini doğrulamaz.
+(g) RAPOR 5.11: aynı değerle kullanılan emin olmayan okumalar (hedef farklı olsa da) birbirini doğrulamaz.
 (f) RAPOR 5.9: yazılı kalınlığı olmayan cift duvar varsa kroki başına tek soru "Dış duvar kaç cm, iç duvar kaç cm?"
     (öneri 25 / 10); dış / iç ayrımı oda çokgenlerinden (`dis_ic`).
 """
@@ -34,6 +35,7 @@ KAYDIR, BELIRLI = 100.0, 10.0              # 5.3 madde 3
 KAL_ARALIK, KAL_ACI, KAL_UZAK_H = (5.0, 50.0), 60.0, 1.0
 SIRA = {"birim": 0, "birim_sayi": 1, "kalinlik": 2, "kalinlik_genel": 3, "aci": 4, "baglama": 5, "okuma": 6, "boy": 7}
 DIS_IC_KAYMA_H = 1.0                       # 5.9 madde 2
+AYNI_DEGER = 0.5                           # 5.11 (g): cm
 
 
 def dis_ic(isk: Iskelet, h: float) -> dict[str, str]:
@@ -287,12 +289,15 @@ class Aşama2E(Aşama2):
         return abs(art[1]) > BELIRLI and abs(art[0]) <= _sigma(s[0])
 
     def _dogrulaniyor(self, y: Yer, s) -> bool:
-        if "e" not in self.duz:
+        if not self.duz & {"e", "g"}:
             return self._dogrulaniyor_ham(y, s)
         emin = {x.id: x.emin for x in self.yerler}
         tam = self.secim
-        self.secim = {k: v for k, v in tam.items()            # (e) 2: aynı hedefteki doğrulanmamış eşler çıkar
-                      if k == y.id or v is None or v[1] != s[1] or emin[k] or k in self.durum.deger}
+
+        def es(v) -> bool:                                     # (e) 2: aynı hedef; (g): aynı değer (5.11)
+            return ("e" in self.duz and v[1] == s[1]) or ("g" in self.duz and abs(v[0] - s[0]) <= AYNI_DEGER)
+        self.secim = {k: v for k, v in tam.items()            # doğrulanmamış eşler çıkar
+                      if k == y.id or v is None or not es(v) or emin[k] or k in self.durum.deger}
         try:
             return self._dogrulaniyor_ham(y, s)
         finally:

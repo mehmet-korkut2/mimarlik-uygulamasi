@@ -195,3 +195,20 @@ def test_f_cift_duvar_yoksa_ya_da_bayrak_kapaliysa_sorulmaz():
     b = Aşama2E(_iki_oda_odali(), ys, H, {}, duzeltme=set())
     b.ara()
     assert not [q for q in b.sorular() if q.tur == "kalinlik_genel"]
+
+
+def test_g_ayni_degerli_okumalar_farkli_hedefte_de_birbirini_dogrulamaz():
+    """RAPOR 5.11: üst ve alt duvara iki emin olmayan "800": kapanma üzerinden birbirini doğruluyor (e ile bile);
+    (g) ile doğrulanmaz, biri emin ise doğrular."""
+    ys = [_y("y0", "800", 400, 30, emin=False), _y("y1", "800", 400, 570, emin=False)]
+    e = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"c", "e"})
+    e.ara()
+    assert e.secim["y0"][1] == ("u", None) and e.secim["y1"][1] == ("a", None)
+    assert e._dogrulaniyor(ys[0], e.secim["y0"])
+    g = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"c", "e", "g"})
+    g.ara()
+    assert not g._dogrulaniyor(ys[0], g.secim["y0"])
+    ys2 = [ys[0], _y("y1", "800", 400, 570, emin=True)]
+    g2 = Aşama2E(_iki_oda(), ys2, H, {}, duzeltme={"c", "e", "g"})
+    g2.ara()
+    assert g2._dogrulaniyor(ys2[0], g2.secim["y0"])

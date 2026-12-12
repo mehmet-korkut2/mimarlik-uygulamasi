@@ -566,6 +566,18 @@ hedefi bu duvar olan boy sorusu toplama girmez (boyu zaten bilinmez, boy doğrul
 ona eşleşirse sahte sayılmaz (bugünkü gibi). Etkisi i06 toplamlarında ayrıca verilir; i06 için karşılaştırma satırı
 (abcde) bu kuralla yeniden koşulur.
 
+### 5.11 (g) Aynı değerli emin olmayan okumalar birbirini doğrulamaz — KURAL SONUÇTAN ÖNCE (2026-12-12)
+
+**Nereden çıktı (açıkça):** (f)'nin i06 K1 ölçümü (5.12): sessiz hata sayısı 6'da kaldı ama U 25,8 ve A2 28,3 cm'e
+çıktı. Tanı: y25 + y26 ("350", U'nun 2. parçası) ve y29 ("350", A2) uydurma "350"ler; farklı hedeflerde, ama aynı
+odanın karşılıklı duvarları olduğu için **kapanma üzerinden birbirini doğruluyor**. (e) madde 2 yalnız aynı hedefi
+kapsıyordu. (f)'den önce kalınlık varsayımı (dış 25 / iç 10) iki yanı 7,5 cm uyuşmaz yapıyordu → soru soruluyordu;
+kalınlıklar 15'e eşitlenince uydurmalar tutarlı göründü, soru kalktı.
+Kural (Aşama2E, bayrak "g"; eşik yok): bir sayının doğrulanmasında, **aynı değerle** (seçilen değer, ± 0,5 cm)
+kullanılan, emin olmayan ve değeri cevaplanmamış bütün diğer sayılar da çıkarılır (hedef ne olursa olsun). Bedel:
+gerçekten aynı ölçüyü taşıyan duvarlarda (iki eşit oda) soru artar.
+Ölçüm: `abcdefg`, i09, i02, i06, K0 ve K1.
+
 ## 6. Kural tabanlı temizlik (kullanıcı kararı 5, 3. oturum) — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
 
 Aşama 1 son işlemi, veri gerekmez (`temizlik.py`). Her kural ayrı commit; etkisi i09, i02, i06'da **yalnız K0'da**
