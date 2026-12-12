@@ -9,11 +9,11 @@
  "karakter_h": 33.5,
  "okuma_yeri": 30,
  "K0": {
-  "soru": 107,
+  "soru": 106,
   "soru_tur": {
    "aci": 1,
    "baglama": 25,
-   "okuma": 14,
+   "okuma": 13,
    "boy": 67
   },
   "sahte_soru": 65,
@@ -104,7 +104,7 @@
    "dogru_oda": 6
   },
   "birim": "cm",
-  "toplam": 181,
+  "toplam": 180,
   "kapi": {
    "kapi_sorusu": 10,
    "cevaplar": {
@@ -173,7 +173,7 @@
     "sayi": {
      "sil": 0,
      "ekle": 0,
-     "soru": 39
+     "soru": 38
     }
    },
    "sahte": {
