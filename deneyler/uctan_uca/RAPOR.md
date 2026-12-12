@@ -776,6 +776,7 @@ işlemleri ("gerçek duvar parçası" sil: 22 / 34 / 22) **hiç düşmedi**, **g
   çizginin iki yüzünü çoğunlukla tek banda kapatıyor (gercekci 294 çift duvarın 262'si tek iskelet çizgisi), birleşecek
   paralel çift az. Gerçek krokilerde fazladan parçalar başka bir türden: doğru duvarın **hattı üstünde**
   (≤ 0,2 h) ardışık parçalar (kavşakta bölünme) ve kısa kopyalar (5.1 ön bakış). Kural iki parçanın 0,2–2 h arayla
-  **yan yana** ve ≥ %50 örtüşmesini istiyor; bu, gerçek krokilerdeki hataya uymuyor. i06'nın çift çizgili 5 parça
-  çiftinden (0,4–0,56 h) yalnız biri boy / örtüşme koşulunu sağladı. Sonuç: (a)'nın paralel birleştirme parçası doğru
+  **yan yana** ve ≥ %50 örtüşmesini istiyor; bu, gerçek krokilerdeki hataya uymuyor. i06'da ham parçalarda koşulu
+  sağlayan tek çift var (0,63 h); 5.1'deki 0,4–0,56 h'lik 5 çift birleştirme sonrası duvarlar arasındaydı, ham
+  parçalarda neden birleşmediklerine (boy / örtüşme) ayrıca bakılmadı. Sonuç: (a)'nın paralel birleştirme parçası doğru
   soruna yönelmiyor; kapalı kalması (seçim) maliyetsiz.
