@@ -174,7 +174,10 @@ Doğru plan kendi içinde kapanıyor (7 oda ≤ 2 cm; `test_dogru.py`).
 7. **Pencereler doğru plana girmedi** (7 dikdörtgen sembol): ölçüsüz, v4 pencere bulmuyor ve duvar boyunu değiştirmiyor.
    Açıklık sayısında ayrıca not edilir.
 
-### 2.2 i02 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **ONAYSIZ**: kullanıcı kontrolü bekliyor)
+### 2.2 i02 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **KULLANICI ONAYLADI 2026-12-12**)
+
+Kullanıcının basit kontrol listesi (6 madde) cevabı: 6/6 doğru; "1,8" kalır (350 + 180 + 350 + 4 × 30 = 1000
+tutuyor). Dosyalar değişmedi (`dondurma.json` onay alanı).
 
 Dosyalar: `dogru/i02.json` (34 duvar, 1'i çizgisiz; 9 açıklık; 10 oda), `dogru/oi02.py` (19 sayı). Kontrol görseli:
 `gorseller/i02_dogru_kontrol.jpg` (git dışı). Doğru plan kendi içinde kapanıyor (10 oda 0 cm; 20 duvarın boyu ölçülür).
@@ -195,7 +198,10 @@ Dosyalar: `dogru/i02.json` (34 duvar, 1'i çizgisiz; 9 açıklık; 10 oda), `dog
 8. Yazılmamışlar B: oda 4'ün girintisi, koridor ve giriş derinliği, kapı yerleri ve genişlikleri (çizimin yerel
    ölçeğinden; kroki ölçekli değil).
 
-### 2.3 i06 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **ONAYSIZ**: kullanıcı kontrolü bekliyor)
+### 2.3 i06 (Claude hazırladı 2026-12-12, fotoğraftan; yöntemden önce donduruldu; **KULLANICI ONAYLADI 2026-12-12**, ST ölçüm dışı)
+
+Kullanıcının basit kontrol listesi (6 madde) cevabı: 1, 2, 3, 4, 6 doğru ("20" doğru: 230 + 20 = 250). 5. madde
+(Ch1 içindeki kısa çizgi ST): kullanıcı bilmiyor → **ölçümde sayılmaz** (5.10). Dosyalar değişmedi.
 
 Dosyalar: `dogru/i06.json` (13 duvar, kavşakta bölünmeden; 5 açıklık; 6 oda; 1 kolon), `dogru/oi06.py` (42 sayı).
 Kontrol görseli: `gorseller/i06_dogru_kontrol.jpg`. Doğru plan kendi içinde en çok 1,9 cm ile kapanıyor (Ch2; madde 6).
@@ -538,6 +544,28 @@ Kurallar (Aşama2E, bayrak "e"; ölçümden önce):
   14 → 13); ilk koşu kod düzenlenirken başlamış olmalı. Sonuç dosyaları tekrar koşuyla değiştirildi, tablo
   düzeltildi.
 
+### 5.9 (f) Kroki başına tek kalınlık sorusu — KURAL SONUÇTAN ÖNCE (kullanıcı kararı 4, 2026-12-12)
+
+Kullanıcı kararı: yazılı kalınlık okunamıyorsa kroki başına **tek soru**: "Dış duvar kaç cm, iç duvar kaç cm?"
+(varsayılan öneri 25 / 10). Çok sayılı okumadan kalınlık ayırmak şimdilik yapılmaz (bölüm 7).
+1. Soru, Aşama 2'de "cift" olup kalınlığı yazılı/okunmuş olmayan en az bir duvar varsa sorulur (birim ve (d)'nin
+   duvar başına kalınlık sorusundan sonra, diğer sorulardan önce); bir kez.
+2. **Dış / iç ayrımı (yeni, ürününkinden farklı):** ürün "iki odaya değen = iç" sayıyor; kavşakta bölünmemiş
+   duvarlarda (i06) dış duvar iki odaya değdiği için iç sayılıyor (U, L, R iç 10, A1, A2 dış 25). (f)'de: duvar
+   boyunca %25, %50, %75 noktalarından iki yana 1 h kayan noktalardan biri hiçbir odanın çokgeninde değilse **dış**,
+   değilse iç. Cevap yalnız varsayım alan duvarlara uygulanır.
+3. Kâhin: doğru planın kalınlıkları (yazılı ya da plan dosyasında), aynı dış/iç ayrımı doğru iskelete uygulanır;
+   dış ve iç için ayrı ayrı **en sık değer** (eşitlikte toplam piksel boyu büyük olan). Kullanıcının tek sayı
+   vereceği varsayımı: i06'da dış 15 (teras alt kenarı 20 tek istisna), iç 10 (orta duvar ve W9 15 istisna).
+4. Ölçüm: a+b+c+d+e+f (`abcdef`), i09, i02, i06, K0 ve K1. Asıl soru: i06 K1'de sessiz hata 0'a iniyor mu.
+
+### 5.10 i06 ST ölçüm dışı (kullanıcı kararı 3, 2026-12-12)
+
+`dondurma.json` onay alanında `olcum_disi: ["ST"]`. Ölçüm dışı duvar: K0'da eksikse "ekle" sayılmaz; K0 ve K1'de
+hedefi bu duvar olan boy sorusu toplama girmez (boyu zaten bilinmez, boy doğruluğuna girmiyordu). Bulunan bir duvar
+ona eşleşirse sahte sayılmaz (bugünkü gibi). Etkisi i06 toplamlarında ayrıca verilir; i06 için karşılaştırma satırı
+(abcde) bu kuralla yeniden koşulur.
+
 ## 6. Kural tabanlı temizlik (kullanıcı kararı 5, 3. oturum) — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
 
 Aşama 1 son işlemi, veri gerekmez (`temizlik.py`). Her kural ayrı commit; etkisi i09, i02, i06'da **yalnız K0'da**
@@ -637,3 +665,28 @@ duvar; kural sorusu; kapı ("kapı mı?" + düzeltme), yanlış emin:
   yanlış emin 0; sentetikte kesinlik 0,907 < 0,95 olduğu için **kapalı kalır**.
 - Önceki sonuçla kapı/pencere soru sayısı (önceki: i09 6 + 3, i02 12 + 3, i06 10 + 5): seçilen yapılandırmada
   i06 8 + 5, diğerleri aynı.
+
+### 6.3 İki tanı ölçümü (kullanıcı kararı 5; karar değil, yalnız bilgi) — ÖLÇÜMDEN ÖNCE (2026-12-12)
+
+Önceden yazılan ölçütler değişmez.
+
+**a) Kapı yayı kuralı, sentetik doğrulamada ayrı:** yalnız yay kuralı (pencere kuralı ve X yok; aynı açıklık adayı ve
+doğru açıklık eşleşmesi, aynı 80–120 sayı denetimi). Aynı ölçüt: kapı kesinliği ≥ 0,95 olan ayarlardan en çok doğru
+kapı. Izgara C ∈ {0,4; 0,5; 0,6; 0,7} (6.1'deki) **ve uzatma C ∈ {0,8; 0,9}** (0,7 ızgaranın ucundaydı, kesinlik C
+ile artıyordu). Ayrıca seviye başına (gercekci / el) ve yanlış emin kapıların dökümü (doğrusu pencere / açıklık
+değil). **Karar kuralı (kullanıcı: "kendi ölçütünü geçerse aç"):** ölçütü geçen C varsa yay kuralı o C ile açılır
+(`temizlik.json` "5d"); yalnız uzatmada geçerse de açılır ama raporda "ızgara uzatmasıyla" diye işaretlenir.
+Açılırsa geliştirme krokilerinde K0 (seçilen yapılandırma) yeniden ölçülür.
+
+**b) Paralel birleştirme (a) zorla açık, geliştirme krokileri K0:** sentetik F1'i en yüksek ayar (A 6°, D 2 h;
+A 10° ile eşit, dar olan). Son yapılandırma (abcdef) ile aynı koşu, yalnız paralel birleştirme açık (`abcdefp`).
+Raporlanan: toplam, sahte silme, eksik ekleme, fazladan parça türleri (`turler`: kopya / kısa / ikinci yüz …),
+eşleşen doğru duvar ve **birleştirmeyle kaybolan gerçek duvar** (açıkken eşleşmeyen, kapalıyken eşleşen doğru duvar).
+
+## 7. Sonra yapılacaklar
+
+- **Çok sayılı okumadan kalınlık ayırmak** (kullanıcı kararı 4, şimdilik yapılmıyor): okuma v3 "140 150 10",
+  "240,100 10" gibi birden çok sayıyı tek yer olarak veriyor; ürün yalnız tek sayılı okumayı kullanıyor, böylece
+  yazılı kalınlıklar (i06: 15, 10, 20) hiç okunmuyor. Yerin içinde her sayıya kutu bölmek ya da kalınlık aralığındaki
+  (5–50) sayıyı ayrı yer yapmak.
+- Ürüne alınırken: dış/iç kalınlık ayrımı (5.9 madde 2) ürünün "iki odaya değen = iç" kuralının yerine.

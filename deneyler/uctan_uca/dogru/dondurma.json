@@ -30,12 +30,19 @@
    "not": "madde 1, 2, 4, 5 doğru; Hol ayrı oda kalsın. Teras kenarı notu: kontrol görseli eskiydi, fotoğrafta R3 ve B2 kesikli (yok), R2 ve B1 düz; doğru plan zaten böyle, dosyalar değişmedi (RAPOR 2.1)."
   },
   "i02": {
-   "durum": "onaysiz",
-   "not": "kullanıcı kontrol listesi (basit, evet/hayır) bekleniyor"
+   "durum": "onaylandi",
+   "tarih": "2026-12-12",
+   "kaynak": "kullanıcı",
+   "not": "kontrol listesi 6/6 doğru; '1,8' kalır (350 + 180 + 350 + 4 × 30 = 1000). Dosyalar değişmedi."
   },
   "i06": {
-   "durum": "onaysiz",
-   "not": "kullanıcı kontrol listesi (basit, evet/hayır) bekleniyor"
+   "durum": "onaylandi",
+   "tarih": "2026-12-12",
+   "kaynak": "kullanıcı",
+   "not": "madde 1, 2, 3, 4, 6 doğru ('20' doğru: 230 + 20 = 250); madde 5 (ST) bilinmiyor → ölçüm dışı. Dosyalar değişmedi.",
+   "olcum_disi": [
+    "ST"
+   ]
   }
  }
 }
