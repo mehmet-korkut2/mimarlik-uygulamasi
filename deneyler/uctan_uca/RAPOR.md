@@ -556,3 +556,32 @@ C = 15). h = Aşama 1'in h'si.
   "hayır" (silinir). Her soru K0 toplamına 1 işlem. Yay/pencere ile emin sayılan açıklık sorulmaz; doğru planda
   orada açıklık yoksa "yanlış emin" ayrıca sayılır.
 - Sıra: (a) etiketi → 5a → 5b → 5c → X → açıklık adayları → 5d kapı/pencere → odalar → Aşama 2 (b–d).
+
+### 6.1 Sentetik seçim, 1. koşu ve 5b düzeltmesi (geliştirme ölçümünden ÖNCE, 2026-12-12)
+
+Sentetik doğrulama (600 görüntü, taban F1 0,7614, eşleşen 13 120 duvar), önceden yazılan kurallarla:
+- **5a kapalı:** her ayar F1'i düşürüyor ve %1 sınırını (131) aşan gerçek duvar siliyor (en dar ayar S 1,5 / D 4 /
+  K 2: F1 0,7589, 653 silinen, 281'i gerçek). Sentetik krokilerde "sayı + paralel + bağlanmayan" ipuçları gerçek
+  duvarlarda da sık (paralel duvarlar, oda içi sayılar).
+- **5b kapalı (v1):** F1 0,665, 3 275 gerçek duvar siliniyor. Teşhis (ayar değil): duvar maskesi dış duvardaki
+  kapı / pencere boşluklarında kopuk; "en büyük kapalı kontur" planın küçük bir parçası (örnekte görüntünün %2–4'ü).
+  **Uygulama eksiği, düzeltildi (5b v2):** zarf çizilirken maskeye açıklık adaylarının dolguları (aynı hatta
+  karşılıklı serbest uçlar arası 1–15 h; var olan kural, yeni eşik yok) eklenir. Seçim aynı ölçütle yeniden.
+- **5c açık:** N = 2, G = 0,25 h (TPR 20/109 = 0,18, FPR 888/13 120 = 0,068; 600 görüntüde 1 117 soru). Zayıf ayırıcı.
+- **5d yay kuralı kapalı:** hiçbir C'de kapı kesinliği 0,95'e ulaşmıyor (C 0,7: 612/675 = 0,907). **Pencere
+  kuralı açık** (C 0,7 ile: 1 707/1 824 = 0,936 ≥ 0,90). Not: geliştirmede yay kuralı kapalı olduğu için pencere
+  kuralı yaysız uygulanır (sentetikte yay önce bakılıyordu; küçük fark).
+- **X (sabit eşik):** sentetikte 310 silme, **296'sı gerçek duvar** (büyük olasılıkla taralı duvarın çapraz
+  tarama çizgileri X sanılıyor); 678 soru, 620'si gerçek duvar. Kurala göre sabit eşikle ölçülür; sentetik kanıt
+  bu kuralın zararlı olduğunu gösteriyor (raporlanır).
+- **Ek tanı (karar değil, yalnız bilgi):** seçimde kapanan 5a ve yay kuralı için geliştirme krokilerinde ayrıca
+  "zorla açık" ölçüm (5a en dar ayar S 1,5 / D 4 / K 2; yay C 0,7), çünkü kullanıcı her kuralın etkisini görmek
+  istiyor. Seçilen yapılandırma bu değildir.
+- **5b v2 (açıklık dolgulu zarf), 2. koşu:** yine **kapalı**. F1 tabandan yüksek (M 0,5 ve 1: 0,7692; M 2: 0,7655;
+  taban 0,7614) ama silinen gerçek duvar %1 sınırını (131) aşıyor (M 1: 1 311 silinen, 380'i gerçek; M 2: 1 138 /
+  363). Zarf artık planın büyük kısmını kapsıyor ama zarf dışındaki gerçek duvarlar (dış duvarın ikinci yüzü,
+  balkon/çıkıntı) da "zarfa paralel" sayılıyor. 5a, 5c, 5d seçimleri 1. koşuyla aynı.
+- **Ek tanıya 5b de eklenir** (karar değil, yalnız bilgi; 5b v2 kapalı çıktığı için, geliştirme ölçümünden önce):
+  zorla açık ayar M = 1 (F1'i en yüksek, eşitlikte az silen).
+- Geliştirme ölçümü (yalnız K0, a–d açık, birikerek): `--duzeltme abcd_5a`, `abcd_5ab`, `abcd_5abc`, `abcd_5abcd`
+  (seçilen yapılandırma: kapalı kurallar etkisiz, 5c ve pencere kuralı ve X açık) ve ek tanı `abcd_5abcdz`.

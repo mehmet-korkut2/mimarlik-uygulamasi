@@ -207,7 +207,8 @@ def temizle(kod: str, model: str, d: Iskelet, yerler) -> tuple[Iskelet, float, d
     from deneyler.uctan_uca.temizlik_ara import AYAR
     ayar = json.loads(AYAR.read_text(encoding="utf-8"))
     if "5z" in DUZ:                                            # RAPOR 6.1 ek tanı: kapanan kurallar zorla açık
-        ayar = {**ayar, "5a": ayar["5a"] or {"S": 1.5, "D": 4.0, "K": 2.0}, "5d": ayar["5d"] or {"C": 0.7}}
+        ayar = {**ayar, "5a": ayar["5a"] or {"S": 1.5, "D": 4.0, "K": 2.0}, "5b": ayar["5b"] or {"M": 1.0},
+                "5d": ayar["5d"] or {"C": 0.7}}
     isk, h, m = iskelet_ham(kod, model, son_islem="a" in DUZ)
     g = cv2.imread(str(kroki_yolu(kod)), cv2.IMREAD_GRAYSCALE)
     k = UZUN / max(g.shape[:2])
