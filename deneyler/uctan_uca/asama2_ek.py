@@ -6,6 +6,8 @@
     ve okuması sorulmuş sayının bağlaması doğrulanmıyorsa soru (sessiz bağlama yok).
 (d) yazılı kalınlık: "cift" duvarın üstüne, yazı yönüne dik yazılmış 5–50 cm sayı; boy kısıtlarından çıkar; emin
     değilse soru.
+(e) RAPOR 5.7: bağlaması sorulmuş sayının değeri de denetlenir (doğrulanmıyorsa okuma sorusu); aynı hedefe bağlı,
+    emin olmayan, değeri cevaplanmamış okumalar birbirini doğrulamaz.
 """
 
 import math
@@ -258,6 +260,18 @@ class Aşama2E(Aşama2):
         return abs(art[1]) > BELIRLI and abs(art[0]) <= _sigma(s[0])
 
     def _dogrulaniyor(self, y: Yer, s) -> bool:
+        if "e" not in self.duz:
+            return self._dogrulaniyor_ham(y, s)
+        emin = {x.id: x.emin for x in self.yerler}
+        tam = self.secim
+        self.secim = {k: v for k, v in tam.items()            # (e) 2: aynı hedefteki doğrulanmamış eşler çıkar
+                      if k == y.id or v is None or v[1] != s[1] or emin[k] or k in self.durum.deger}
+        try:
+            return self._dogrulaniyor_ham(y, s)
+        finally:
+            self.secim = tam
+
+    def _dogrulaniyor_ham(self, y: Yer, s) -> bool:
         if s[1][0] == "dis":
             return self._dis_dogrulaniyor(y, s)
         return super()._dogrulaniyor(y, s)
@@ -284,6 +298,8 @@ class Aşama2E(Aşama2):
         out = super().sorular()
         if "c" in self.duz:
             out = self._c_sorulari(out)
+        if "e" in self.duz:
+            out = self._e_sorulari(out)
         out.sort(key=lambda q: (SIRA[q.tur], -q.etki_cm))
         return out
 
@@ -307,6 +323,25 @@ class Aşama2E(Aşama2):
                 secenek.insert(0, s[1])
             out.append(Soru(f"baglama:{y.id}", "baglama", y.id, secenek + [None], 40.0,
                             f"'{y.deger}' hangi duvarın ölçüsü?", [v for v, _ in self.alt[y.id]]))
+        return out
+
+    def _e_sorulari(self, out: list[Soru]) -> list[Soru]:
+        """5.7 madde 1: bağlaması cevaplanmış sayıya ürünün okuma kuralı (ürün bu sayıları atlıyordu)."""
+        d, secim = self.durum, self.secim
+        var = {q.hedef for q in out if q.tur in ("baglama", "okuma")}
+        artik = None
+        for y in self.yerler:
+            s = secim.get(y.id)
+            if (s is None or y.emin or y.id in var or y.id in d.deger or d.hedef.get(y.id) is None
+                    or f"baglama:{y.id}" not in d.sorulan or f"okuma:{y.id}" in d.sorulan):
+                continue
+            if artik is None:
+                artik = {k.kaynak: e for k, e in self.coz(secim).artik}
+            e = artik.get(y.id, 0.0)
+            if abs(e) <= 3 * _sigma(s[0]) and self._dogrulaniyor(y, s):
+                continue
+            out.append(Soru(f"okuma:{y.id}", "okuma", y.id, [v for v, _ in self.alt[y.id][:4]],
+                            abs(e) + 10.0, f"Bu sayı kaç? (okunan: {y.deger})", s[1]))
         return out
 
     def cevapla(self, q: Soru, cevap):

@@ -116,3 +116,33 @@ def test_yazili_kalinlik_okunur_boydan_cikar_emin_degilse_sorulur():
     a.cevapla(q, 20.0)
     assert a.kalinlik["s2"] == 20.0
     assert set(a.ek_rapor()["kalinlik_varsayilan"]) == {"u", "a", "s1", "r1", "r2"}
+
+
+def test_e_baglamasi_sorulan_sayinin_degeri_dogrulanmiyorsa_okuma_sorulur():
+    """RAPOR 5.7 madde 1: bağlama cevaplandı, değer başka kaynakla doğrulanmıyor → okuma sorusu (ürün sormuyordu)."""
+    ys = [_y("y0", "800", 400, 30, emin=False)]
+    for duz, beklenen in (({"c"}, []), ({"c", "e"}, ["okuma"])):
+        a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme=duz)
+        a.ara()
+        a.durum.sorulan.add("baglama:y0")
+        a.durum.hedef["y0"] = ("u", None)
+        a.ara()
+        assert [q.tur for q in a.sorular() if q.hedef == "y0"] == beklenen
+
+
+def test_e_ayni_hedefteki_emin_olmayan_iki_okuma_birbirini_dogrulamaz():
+    """RAPOR 5.7 madde 2: üst duvara iki emin olmayan "800": ürün birini ötekiyle doğruluyor, (e) ile doğrulanmaz;
+    emin bir okuma ise doğrular."""
+    ys = [_y("y0", "800", 400, 30, emin=False), _y("y1", "800", 400, 60, emin=False)]
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"c"})
+    a.ara()
+    s = a.secim["y0"]
+    assert s is not None and s[1] == ("u", None) and a.secim["y1"][1] == ("u", None)
+    assert a._dogrulaniyor(ys[0], s)
+    e = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"c", "e"})
+    e.ara()
+    assert not e._dogrulaniyor(ys[0], e.secim["y0"])
+    ys2 = [ys[0], _y("y1", "800", 400, 60, emin=True)]
+    e2 = Aşama2E(_iki_oda(), ys2, H, {}, duzeltme={"c", "e"})
+    e2.ara()
+    assert e2._dogrulaniyor(ys2[0], e2.secim["y0"])

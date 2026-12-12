@@ -477,7 +477,7 @@ sayılarıyla aynı çıktı (bölüm 4). Toplam / boy doğru / sessiz:
 | yok (taban) | 148 / 8/14 / 0 | 8 / 14/14 / 0 | 103 / 8/20 / 2 | 8 / 15/20 / 5 | 151 / 1/8 / 1 | 25 / 1/8 / 7 |
 | a | aynı | aynı | aynı | aynı | aynı | aynı |
 | a+b | aynı | aynı | aynı | aynı | aynı | aynı |
-| a+b+c | 149 / 8/14 / 0 | 8 / 14/14 / 0 | **118 / 10/20 / 0** | **14 / 20/20 / 0** | **181 / 2/8 / 0** | 28 / 1/8 / **7** |
+| a+b+c | 149 / 8/14 / 0 | 8 / 14/14 / 0 | **118 / 10/20 / 0** | **14 / 20/20 / 0** | **180 / 2/8 / 0** | 28 / 1/8 / **7** |
 | a+b+c+d | = a+b+c | = a+b+c | = a+b+c | = a+b+c | = a+b+c | = a+b+c |
 
 Kapı ("kapı mı?" + kapı düzeltmesi) her satırda aynı: i09 6 + 3, i02 12 + 3, i06 10 + 5.
@@ -489,7 +489,7 @@ Kapı ("kapı mı?" + kapı düzeltmesi) her satırda aynı: i09 6 + 3, i02 12 +
 - **(b)** Hiçbir krokide birim sorusu gerekmedi (birim_belirsiz 0). i02 "3,5" artık m; ürünün değer alternatifleri
   350'yi zaten buluyordu, sonuç değişmedi.
 - **(c)** i02'nin bütün sessiz hataları (K0 2, K1 5) soruya döndü; K1'de 20/20 duvar doğru (6 bağlama, 4 okuma,
-  4 boy sorusu: 8 → 14 işlem). i06 K0 sessiz 1 → 0 (+30 işlem). **i06 K1'de 7 sessiz hata sürüyor** (5.7).
+  4 boy sorusu: 8 → 14 işlem). i06 K0 sessiz 1 → 0 (+29 işlem). **i06 K1'de 7 sessiz hata sürüyor** (5.7).
 - **(d)** Hiçbir krokide yazılı kalınlık okunmadı (kalinlik_okunan boş): okuma v3 i06'da "15", "10", "20"yi
   ayrı sayı olarak vermiyor (çok sayılı okumalar "120 145", "240,100 10", "140 150 10"; ürün yalnız tek sayılı
   okumayı kullanıyor) ve i06'nın 30 okumasının 17'si "350" uydurması. Varsayım (dış 25 / iç 10) alan "cift"
@@ -508,13 +508,35 @@ ayar yok). İki genel boşluk bulundu; (c)'nin "sayı sessizce kullanılmaz" ama
 
 Kurallar (Aşama2E, bayrak "e"; ölçümden önce):
 1. Bağlama sorusu cevaplanmış (hedef ≠ "hiçbiri"), değeri cevaplanmamış, emin olmayan sayı ürünün okuma kuralından
-   geçer: çelişkili (|artık| > 3σ) ya da doğrulanmıyorsa **okuma sorusu** ("Bu sayı kaç?"). Kâhin: kutusuna en
-   yakın doğru sayının değeri (ürünün kâhin kuralı).
+   geçer: çelişkili (|artık| > 3σ) ya da doğrulanmıyorsa **okuma sorusu** ("Bu sayı kaç?"). Kâhin: ürünün okuma
+   kuralı (sayının değer alternatiflerinden krokide yazılı olan, RAPOR 1.3; konuma bakmaz). *Düzeltme, ölçümden önce:
+   ilk yazımda yanlışlıkla "kutusuna en yakın doğru sayı" yazılmıştı.*
 2. Bir sayının doğrulanmasında, o sayıyla birlikte **aynı hedefe (duvar / parça / dış çift) bağlı, emin olmayan
    ve değeri cevaplanmamış** diğer sayılar da çıkarılır (doğrulama yalnız bağımsız kaynakla: emin okuma, cevaplanmış
    değer, başka hedeflerin kısıtları, kapanma).
 - Ölçüm: a+b+c+d+e (`abcde`), i09, i02, i06, K0 ve K1; 5.6'daki tabloyla karşılaştırılır. Beklenen yön: sessiz
   hata ↓, soru ↑. Temizlik ölçümü (bölüm 6) önceden yazıldığı gibi a–d üstünde kalır.
+
+### 5.8 Sonuç (e), 2026-12-12
+
+`--duzeltme abcde`. Toplam / boy doğru / sessiz (karşılaştırma: a+b+c+d, 5.6):
+
+| | i09 K0 | i09 K1 | i02 K0 | i02 K1 | i06 K0 | i06 K1 |
+|---|---|---|---|---|---|---|
+| a+b+c+d | 149 / 8/14 / 0 | 8 / 14/14 / 0 | 118 / 10/20 / 0 | 14 / 20/20 / 0 | 180 / 2/8 / 0 | 28 / 1/8 / 7 |
+| a+b+c+d+e | 149 / 8/14 / 0 | 9 / 14/14 / 0 | 118 / 10/20 / 0 | 14 / 20/20 / 0 | 180 / 2/8 / 0 | **38 / 2/8 / 6** |
+
+- i06 K1: 10 soru daha (bağlama 20 → 24, okuma 5 → 10). Sessiz hata 7 → 6, ama **büyüklüğü 115 cm'den en çok
+  10 cm'ye** indi: U 25 → 0, L 115 → 5, M 115 → 5, R 110 → 10, A2 22,5 → 2,5, A1 7,5, W8 7,5.
+- **Kalan 6 sessiz hatanın hepsi kalınlık varsayımından** (doğru plan 15 / 10 / 20 cm, varsayım dış 25 / iç 10):
+  yazılı kalınlıklar okunmadığı için (5.6 d) ürün varsayımı kullanıyor. Bu duvarlar `kalinlik_varsayilan`
+  listesinde raporlanıyor (kullanıcıya görünür varsayım), ama soru sorulmadığı için ölçütte "sessiz" sayılıyor.
+  Bunu sıfırlamak okumayla (çok sayılı okumadan kalınlık sayısını ayırmak) ya da "kalınlık varsayımı" sorusuyla
+  olur; ikisi de yeni kural, uygulanmadı.
+- i09 K1: 1 okuma sorusu eklendi ("3,5", bağlaması sorulmuş, tek kaynak).
+- **i06 a+b+c / a+b+c+d K0 düzeltmesi:** 5.6'da 181 yazılmıştı. Aynı kodla tekrar koşu 180 verdi (okuma sorusu
+  14 → 13); ilk koşu kod düzenlenirken başlamış olmalı. Sonuç dosyaları tekrar koşuyla değiştirildi, tablo
+  düzeltildi.
 
 ## 6. Kural tabanlı temizlik (kullanıcı kararı 5, 3. oturum) — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
 
@@ -585,3 +607,33 @@ Sentetik doğrulama (600 görüntü, taban F1 0,7614, eşleşen 13 120 duvar), �
   zorla açık ayar M = 1 (F1'i en yüksek, eşitlikte az silen).
 - Geliştirme ölçümü (yalnız K0, a–d açık, birikerek): `--duzeltme abcd_5a`, `abcd_5ab`, `abcd_5abc`, `abcd_5abcd`
   (seçilen yapılandırma: kapalı kurallar etkisiz, 5c ve pencere kuralı ve X açık) ve ek tanı `abcd_5abcdz`.
+
+### 6.2 Geliştirme ölçümü (yalnız K0, a–d açık, birikerek), 2026-12-12
+
+`--duzeltme abcd_5a … abcd_5abcd` (seçilen yapılandırma) ve `abcd_5abcdz` (ek tanı). Toplam işlem; silinen gerçek
+duvar; kural sorusu; kapı ("kapı mı?" + düzeltme), yanlış emin:
+
+| | i09 | i02 | i06 |
+|---|---|---|---|
+| a–d (temizliksiz) | 149; kapı 6 + 3 | 118; kapı 12 + 3 | 180; kapı 10 + 5 |
+| + 5a (kapalı) | 149 | 118 | 180 |
+| + 5b (kapalı) | 149 | 118 | 180 |
+| + 5c | **146** (4 soru: 1 duvar, 3 hayır) | **122** (4 soru: 4 duvar) | **182** (4 soru: 3 duvar, 1 hayır) |
+| + 5d (seçilen: pencere + X) | 146; kapı 6 + 3 | 122; kapı 12 + 3 | 182; kapı **8** + 5 |
+| ek tanı (5a, 5b, yay zorla açık) | 146; kapı 6 + 3 | **115**; kapı 10 + 3 | **156**; kapı 4 + 5 |
+
+- **Silinen gerçek duvar: her satırda, her krokide 0.** Yanlış emin kapı/pencere: 0. Sessiz hata: her satırda 0
+  (Aşama 2 değişmedi).
+- **5a** (seçimde kapalı; ek tanıda en dar ayar): üç krokide 0 silme. Üç ipucu birden geliştirme krokilerinde
+  hiçbir çizgide birleşmedi.
+- **5b** (seçimde kapalı): ek tanıda (M 1) i02 2, i06 12 çizgi silindi, hiçbiri gerçek duvar değil; i06 −26, i02 −7
+  işlem. Sentetikte (v2) %1 sınırını aşan gerçek duvar sildiği için **kapalı kalır** (önceden yazılan ölçüt;
+  geliştirme sonucuna göre açılmadı).
+- **5c:** kroki başına 4 "duvar mı?" sorusu (i09 4, i02 4, i06 4). i09'da 3 sahte kesikli parça silindi (sahte
+  silme −3, Aşama 2 sorusu −4, kural sorusu +4 = −3 net); i02'de 4 soru da gerçek duvar (+4 net); i06 +2 net. Sentetikteki gibi zayıf
+  ayırıcı.
+- **5d:** X 0 silme, 0 soru (sentetikteki zarar geliştirmede görünmedi). Pencere kuralı i06'da 2 açıklığı emin
+  pencere yaptı (kapı sorusu 10 → 8, yanlış emin 0). Yay kuralı (ek tanı) i06 kapı sorusu 8 → 4, i02 12 → 10,
+  yanlış emin 0; sentetikte kesinlik 0,907 < 0,95 olduğu için **kapalı kalır**.
+- Önceki sonuçla kapı/pencere soru sayısı (önceki: i09 6 + 3, i02 12 + 3, i06 10 + 5): seçilen yapılandırmada
+  i06 8 + 5, diğerleri aynı.
