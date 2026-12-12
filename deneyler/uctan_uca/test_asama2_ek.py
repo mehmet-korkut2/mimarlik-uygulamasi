@@ -1,0 +1,118 @@
+"""RAPOR 5.2–5.4: birim (b), dış ölçü + sessiz bağlama yok (c), yazılı kalınlık (d)."""
+
+from deneyler.uctan_uca.asama2_ek import Aşama2E, birim_formu, birimli, dis_adaylari
+from mimarlik.faz3.asama2.akis import Yer
+from mimarlik.faz3.iskelet import Duvar, Iskelet
+
+H = 20.0
+
+
+def _iki_oda(cizgi="tek"):
+    """800 × 600 px, ortada yatay iç duvar m (y = 300): üst oda ve alt oda; sol/sağ duvarlar m'de bölünmüş."""
+    w = lambda i, a, b: Duvar(i, a, b, cizgi)  # noqa: E731
+    return Iskelet("t", [w("u", (0, 0), (800, 0)), w("a", (0, 600), (800, 600)), w("m", (0, 300), (800, 300)),
+                         w("s1", (0, 0), (0, 300)), w("s2", (0, 300), (0, 600)),
+                         w("r1", (800, 0), (800, 300)), w("r2", (800, 300), (800, 600))])
+
+
+def _y(i, deger, cx, cy, yon=0, emin=True, adaylar=()):
+    return Yer(i, [cx - 20, cy - 10, cx + 20, cy + 10], yon, deger, list(adaylar) or [deger], emin)
+
+
+def test_birim_formu():
+    assert birim_formu("280cm") == "cm" and birim_formu("3,5m") == "m" and birim_formu("4 M") == "m"
+    assert birim_formu("280") == "cm" and birim_formu("30") == "cm"
+    assert birim_formu("3,5") == "m" and birim_formu("2") == "m" and birim_formu("0,15") == "m"
+    assert birim_formu("7") is None and birim_formu("12,5") is None
+
+
+def test_birimli_metin():
+    assert birimli("3,5", "m") == "3,5m" and birimli("280", "cm") == "280cm" and birimli("280cm", "m") == "280cm"
+
+
+def test_oran_sinamasi_kucuk_sayiya_birim_verir():
+    """R = 1 cm/px (kesin 800, 300); "6" sağ alt duvarın (300 px) yanında: m yorumu 600 cm → oran 2 ≤ 3 → m."""
+    ys = [_y("y0", "800", 400, 30), _y("y1", "300", 30, 150, 90), _y("y2", "6", 770, 450, 90)]
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"b"})
+    assert a.birimler == {"y0": "cm", "y1": "cm", "y2": "m"}
+    assert not [q for q in a.sorular() if q.tur == "birim"]
+
+
+def test_emin_olunamayan_birim_tek_soru_sonra_uygulanir():
+    ys = [_y("y0", "7", 400, 30), _y("y1", "8", 30, 150, 90)]        # kesin sayı yok → R yok
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"b"})
+    a.ara()
+    qs = a.sorular()
+    assert qs[0].tur == "birim" and qs[0].secenekler == ["m", "cm", "karisik"]
+    assert sum(q.tur == "birim" for q in qs) == 1
+    a.cevapla(qs[0], "m")
+    assert a.birimler == {"y0": "m", "y1": "m"} and a.alt["y0"][0] == (700.0, 0.0)
+    assert not [q for q in a.sorular() if q.tur.startswith("birim")]
+
+
+def test_karisik_cevabi_sayi_basina_soru():
+    ys = [_y("y0", "7", 400, 30), _y("y1", "8", 30, 150, 90)]
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"b"})
+    a.ara()
+    a.cevapla(a.sorular()[0], "karisik")
+    qs = [q for q in a.sorular() if q.tur == "birim_sayi"]
+    assert {q.hedef for q in qs} == {"y0", "y1"}
+    a.cevapla(qs[0], "cm")
+    assert a.birimler[qs[0].hedef] == "cm"
+
+
+def test_dis_ölçü_adayi_iki_dik_dis_duvar():
+    """Solda (x = −80) dikey yazılmış 600: yatay duvar çiftleri; oran 1 olan (u, a), 2 olan (u, m) elenir."""
+    y = _y("y9", "600", -80, 300, 90)
+    out = dis_adaylari(y, _iki_oda(), H, 1.0, 600.0)
+    assert out[0] == ("dis", "u", "a") and ("dis", "u", "m") not in out
+
+
+def test_dis_adayi_icerdeki_sayiya_yok():
+    y = _y("y9", "300", 400, 150, 90)                                # oda içinde: duvar uçlarının ötesinde değil
+    assert dis_adaylari(y, _iki_oda(), H, 1.0, 300.0) == []
+
+
+def test_dis_kisit_kalinlik_dusulur_ve_cozum_dis_yuzu_tutar():
+    isk = _iki_oda("cift")
+    kal = {w.id: 20.0 for w in isk.duvarlar}
+    ys = [_y("y0", "800", 400, 30), _y("y1", "300", 30, 150, 90), _y("y2", "300", 770, 450, 90)]
+    a = Aşama2E(isk, ys, H, kal, duzeltme={"c"})
+    ks = a.kisitlar({"y9": (640.0, ("dis", "u", "a"), 0.0)})
+    (k,) = [k for k in ks if k.kaynak == "y9"]
+    assert k.tur == "mesafe" and k.deger_cm == 600.0 and k.hedefler == [("u", None), ("a", None)]
+
+
+def test_okuma_sorusundan_sonra_dogrulanmayan_baglama_sorulur():
+    """Tek sayı, emin değil: ürün önce okumayı sorar; cevaptan sonra bağlama doğrulanmıyorsa bağlama sorusu."""
+    ys = [_y("y0", "800", 400, 30, emin=False)]
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"c"})
+    a.ara()
+    q = [q for q in a.sorular() if q.hedef == "y0"][0]
+    assert q.tur == "okuma"
+    a.cevapla(q, 800.0)
+    a.ara()
+    assert [q.tur for q in a.sorular() if q.hedef == "y0"] == ["baglama"]
+
+
+def test_akla_yatkin_olmayan_ic_baglama_secilmez():
+    """R = 1 cm/px; "1100" sol üst duvarın (300 px) yanında: oran 3,7 > 3 → iç seçenek yok."""
+    ys = [_y("y0", "800", 400, 30), _y("y1", "300", 770, 150, 90), _y("y2", "300", 770, 450, 90),
+          _y("y3", "1100", 30, 150, 90)]
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"c"})
+    assert all(s is None or s[0] != 1100.0 or s[1][0] == "dis" for s in a.secenekler(ys[3]))
+    assert any(s is not None and s[0] == 1100.0 for s in Aşama2E(_iki_oda(), ys, H, {}, duzeltme=set()).secenekler(ys[3]))
+
+
+def test_yazili_kalinlik_okunur_boydan_cikar_emin_degilse_sorulur():
+    isk = _iki_oda("cift")
+    ys = [_y("y0", "800", 400, 150), _y("k0", "15", 0, 450, 0, emin=False), _y("k1", "10", 400, 300, 90)]
+    a = Aşama2E(isk, ys, H, {w.id: 25.0 for w in isk.duvarlar}, duzeltme={"d"})
+    assert "k0" not in {y.id for y in a.yerler} and "k1" not in {y.id for y in a.yerler}
+    assert a.kalinlik["s2"] == 15.0 and a.kalinlik["m"] == 10.0
+    a.ara()
+    q = a.sorular()[0]
+    assert q.tur == "kalinlik" and q.hedef == "s2"
+    a.cevapla(q, 20.0)
+    assert a.kalinlik["s2"] == 20.0
+    assert set(a.ek_rapor()["kalinlik_varsayilan"]) == {"u", "a", "s1", "r1", "r2"}
