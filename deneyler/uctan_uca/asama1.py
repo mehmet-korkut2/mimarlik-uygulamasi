@@ -102,9 +102,10 @@ def olasilik_al(kod: str, model: str = "unet24_v4"):
     return olasilik(kod, model)["p_d"]
 
 
-def iskelet_ham(kod: str, model: str = "unet24_v4", son_islem: bool = False):
+def iskelet_ham(kod: str, model: str = "unet24_v4", son_islem: bool | dict = False):
     """→ (yalnız duvarlar: açıklık adayı ve oda yok, sabit h, temizlenmiş maske), 2048 çerçevesi.
-    son_islem: düzeltme (a), RAPOR 5.1 (`paralel.json`'daki sentetik seçim: paralel birleştirme + kalınlık etiketi)."""
+    son_islem: düzeltme (a), RAPOR 5.1 (`paralel.json`'daki sentetik seçim: paralel birleştirme + kalınlık etiketi);
+    sözlükse seçimi ezer (RAPOR 6.3 b tanısı: {"P": {"aci", "dik_h"}})."""
     from deneyler.asama1_seg.a4.birlestirme import ayar_oku_b, birlesik_iskelet
     from deneyler.asama1_seg.a4.calistir import ayar_oku
     from deneyler.asama1_seg.a4.gelistirme_etiket import H_ORAN, UZUN
@@ -121,14 +122,14 @@ def iskelet_ham(kod: str, model: str = "unet24_v4", son_islem: bool = False):
     from deneyler.asama1_seg.a4.cizgi import parcalar
     from deneyler.asama1_seg.a4.morfoloji import iskelet as iskelet_
     from deneyler.uctan_uca import paralel
-    s = paralel.ayar_oku()
+    s = {**paralel.ayar_oku(), **(son_islem if isinstance(son_islem, dict) else {})}
     ps0 = parcalar(iskelet_(m, a.get("iskelet", "zhang")), h, {**a, "en_kisa_h": 0.0}, m)
     isk, orta = paralel.ham_ve_son_islem(ps0, h, (m.shape[1], m.shape[0]), a, b, s["P"])
     isk = Iskelet(kod, [Duvar(w.id, tuple(map(float, w.a)), tuple(map(float, w.b)), "tek") for w in isk.duvarlar])
     return paralel.kalinlik_etiketle(isk, m, h, s["W"], orta), h, m
 
 
-def iskelet_cikar(kod: str, model: str = "unet24_v4", son_islem: bool = False) -> tuple[Iskelet, float]:
+def iskelet_cikar(kod: str, model: str = "unet24_v4", son_islem: bool | dict = False) -> tuple[Iskelet, float]:
     """Geliştirme krokisi → (bulunan iskelet: duvarlar + açıklık adayları + odalar, sabit h), 2048 çerçevesi."""
     isk, h, _ = iskelet_ham(kod, model, son_islem)
     return odalari_bul(aciklik_adaylari(isk, h), h), h

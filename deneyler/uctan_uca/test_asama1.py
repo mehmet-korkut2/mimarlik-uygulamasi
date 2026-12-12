@@ -66,3 +66,11 @@ def test_son_islem_geometriyi_degistirmez_yalniz_kalinlik_etiketi():
     assert all(w.cizgi == "tek" for w in a.duvarlar)
     cift = [w for w in b.duvarlar if w.cizgi == "cift"]
     assert all(w.kalinlik_px is not None and w.kalinlik_px >= 0.5 * h for w in cift)
+
+
+def test_paralel_zorla_ayari_secimi_ezer():
+    """RAPOR 6.3 b: son_islem sözlükse ("P" zorla) paralel birleştirme açılır: geometri değişir (seçimde P yok)."""
+    from deneyler.uctan_uca.asama1 import iskelet_ham
+    a, _, _ = iskelet_ham("i06", son_islem=True)
+    b, _, _ = iskelet_ham("i06", son_islem={"P": {"aci": 6.0, "dik_h": 2.0}})
+    assert [(w.a, w.b) for w in b.duvarlar] != [(w.a, w.b) for w in a.duvarlar]

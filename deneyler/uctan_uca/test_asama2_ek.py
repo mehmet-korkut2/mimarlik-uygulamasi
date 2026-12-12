@@ -146,3 +146,52 @@ def test_e_ayni_hedefteki_emin_olmayan_iki_okuma_birbirini_dogrulamaz():
     e2 = Aşama2E(_iki_oda(), ys2, H, {}, duzeltme={"c", "e"})
     e2.ara()
     assert e2._dogrulaniyor(ys2[0], e2.secim["y0"])
+
+
+def _iki_oda_odali(sol_bolunmez=False):
+    from mimarlik.faz3.iskelet import Oda
+    w = lambda i, a, b: Duvar(i, a, b, "cift")  # noqa: E731
+    ws = [w("u", (0, 0), (800, 0)), w("a", (0, 600), (800, 600)), w("m", (0, 300), (800, 300)),
+          w("r1", (800, 0), (800, 300)), w("r2", (800, 300), (800, 600))]
+    if sol_bolunmez:
+        ws.append(w("s", (0, 0), (0, 600)))
+        oda = [Oda("ust", ["u", "r1", "m", "s"]), Oda("alt", ["m", "r2", "a", "s"])]
+    else:
+        ws += [w("s1", (0, 0), (0, 300)), w("s2", (0, 300), (0, 600))]
+        oda = [Oda("ust", ["u", "r1", "m", "s1"]), Oda("alt", ["m", "r2", "a", "s2"])]
+    return Iskelet("t", ws, odalar=oda)
+
+
+def test_f_dis_ic_ayrimi_bolunmemis_dis_duvar_da_dis():
+    """RAPOR 5.9 madde 2: iki odaya değen ama bir yanı dışarı bakan duvar dış (ürün onu iç sayıyor)."""
+    from deneyler.uctan_uca.asama2_ek import dis_ic
+    from mimarlik.faz3.asama2.kalinlik import kalinliklar
+    assert dis_ic(_iki_oda_odali(), H) == {"u": "dis", "a": "dis", "m": "ic", "r1": "dis", "r2": "dis",
+                                           "s1": "dis", "s2": "dis"}
+    isk = _iki_oda_odali(sol_bolunmez=True)
+    assert dis_ic(isk, H)["s"] == "dis" and kalinliklar(isk)["s"] == 10.0
+
+
+def test_f_tek_kalinlik_sorusu_bir_kez_cevap_dis_ice_uygulanir():
+    isk = _iki_oda_odali()
+    from mimarlik.faz3.asama2.kalinlik import kalinliklar
+    ys = [_y("y0", "800", 400, 30)]
+    a = Aşama2E(isk, ys, H, kalinliklar(isk), duzeltme={"f"})
+    a.ara()
+    q = a.sorular()[0]
+    assert q.tur == "kalinlik_genel" and q.baglam == (25.0, 10.0)
+    a.cevapla(q, (15.0, 12.0))
+    assert a.kalinlik["u"] == 15.0 and a.kalinlik["s2"] == 15.0 and a.kalinlik["m"] == 12.0
+    a.ara()
+    assert not [q for q in a.sorular() if q.tur == "kalinlik_genel"]
+    assert a.ek_rapor()["kalinlik_genel"] == [15.0, 12.0]
+
+
+def test_f_cift_duvar_yoksa_ya_da_bayrak_kapaliysa_sorulmaz():
+    ys = [_y("y0", "800", 400, 30)]
+    a = Aşama2E(_iki_oda(), ys, H, {}, duzeltme={"f"})
+    a.ara()
+    assert not [q for q in a.sorular() if q.tur == "kalinlik_genel"]
+    b = Aşama2E(_iki_oda_odali(), ys, H, {}, duzeltme=set())
+    b.ara()
+    assert not [q for q in b.sorular() if q.tur == "kalinlik_genel"]

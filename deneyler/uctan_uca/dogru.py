@@ -23,6 +23,13 @@ def dogru_iskelet(kod: str) -> Iskelet:
     return iskelet_yukle(DOGRU / f"{kod}.json")
 
 
+def olcum_disi(kod: str) -> set[str]:
+    """RAPOR 5.10: kullanıcı onayında "ölçüm dışı" bırakılan doğru duvarlar (i06 ST)."""
+    import json
+    d = json.loads((DOGRU / "dondurma.json").read_text(encoding="utf-8"))
+    return set(d.get("onay", {}).get(kod, {}).get("olcum_disi", []))
+
+
 def yukle_olcu(kod: str) -> dict:
     spec = importlib.util.spec_from_file_location(f"uctan_uca_olcu_{kod}", DOGRU / f"o{kod}.py")
     m = importlib.util.module_from_spec(spec)

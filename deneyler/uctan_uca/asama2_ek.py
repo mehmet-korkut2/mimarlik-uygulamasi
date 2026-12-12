@@ -8,17 +8,23 @@
     değilse soru.
 (e) RAPOR 5.7: bağlaması sorulmuş sayının değeri de denetlenir (doğrulanmıyorsa okuma sorusu); aynı hedefe bağlı,
     emin olmayan, değeri cevaplanmamış okumalar birbirini doğrulamaz.
+(f) RAPOR 5.9: yazılı kalınlığı olmayan cift duvar varsa kroki başına tek soru "Dış duvar kaç cm, iç duvar kaç cm?"
+    (öneri 25 / 10); dış / iç ayrımı oda çokgenlerinden (`dis_ic`).
 """
 
 import math
 from statistics import median
+
+import cv2
+import numpy as np
 
 from mimarlik.faz3.asama2.akis import Aşama2, Soru, Yer, _sigma
 from mimarlik.faz3.asama2.baglama import adaylar, parca_bolutleri
 from mimarlik.faz3.asama2.cozucu import Kisit, cozu
 from mimarlik.faz3.asama2.kalinlik import varsayilanlar
 from mimarlik.faz3.asama2.sayilar import alternatifler, ayristir, birim_tahmini
-from mimarlik.faz3.iskelet import Iskelet
+from mimarlik import varsayimlar
+from mimarlik.faz3.iskelet import Iskelet, oda_cokgeni
 
 KESIN_CM, KESIN_M = 30.0, 5.0              # 5.2: ≥ 30 → cm, < 5 → m
 ORAN_BIRIM, ORAN_IC, ORAN_DIS = 3.0, 3.0, 1.5
@@ -26,7 +32,27 @@ EN_AZ_R_BIRIM, EN_AZ_R = 2, 3
 DIS_ACI, DIS_ADAY, DIS_CEZA = 10.0, 3, 1.0
 KAYDIR, BELIRLI = 100.0, 10.0              # 5.3 madde 3
 KAL_ARALIK, KAL_ACI, KAL_UZAK_H = (5.0, 50.0), 60.0, 1.0
-SIRA = {"birim": 0, "birim_sayi": 1, "kalinlik": 2, "aci": 3, "baglama": 4, "okuma": 5, "boy": 6}
+SIRA = {"birim": 0, "birim_sayi": 1, "kalinlik": 2, "kalinlik_genel": 3, "aci": 4, "baglama": 5, "okuma": 6, "boy": 7}
+DIS_IC_KAYMA_H = 1.0                       # 5.9 madde 2
+
+
+def dis_ic(isk: Iskelet, h: float) -> dict[str, str]:
+    """5.9 madde 2: duvar boyunca %25 / %50 / %75 noktalarından iki yana 1 h kayan noktalardan biri hiçbir odanın
+    çokgeninde değilse "dis", değilse "ic" (ürünün "iki odaya değen = iç" kuralının yerine)."""
+    cok = [np.array(oda_cokgeni(isk, o), np.float32).reshape(-1, 1, 2) for o in isk.odalar if len(o.duvarlar) >= 3]
+    out = {}
+    for w in isk.duvarlar:
+        L = math.dist(w.a, w.b) or 1.0
+        n = (-(w.b[1] - w.a[1]) / L, (w.b[0] - w.a[0]) / L)
+        dis = False
+        for s in (0.25, 0.5, 0.75):
+            c = (w.a[0] + s * (w.b[0] - w.a[0]), w.a[1] + s * (w.b[1] - w.a[1]))
+            for k in (1, -1):
+                q = (float(c[0] + k * n[0] * DIS_IC_KAYMA_H * h), float(c[1] + k * n[1] * DIS_IC_KAYMA_H * h))
+                if not any(cv2.pointPolygonTest(p, q, False) >= 0 for p in cok):
+                    dis = True
+        out[w.id] = "dis" if dis else "ic"
+    return out
 
 
 def birim_formu(metin: str) -> str | None:
@@ -126,6 +152,7 @@ class Aşama2E(Aşama2):
         self.kal_varsayim = dict(kalinlik)
         if "d" in self.duz:
             yerler = self._kalinlik_oku(yerler, isk, h, kalinlik)
+        self.kal_genel: list[float] | None = None
         super().__init__(isk, yerler, h, kalinlik)
         self.R = None
         self.dis: dict[str, list] = {}
@@ -293,6 +320,9 @@ class Aşama2E(Aşama2):
             if not emin and f"kalinlik:{yid}" not in d.sorulan:
                 out.append(Soru(f"kalinlik:{yid}", "kalinlik", w, [], 80.0,
                                 f"Bu duvarın kalınlığı kaç cm? (okunan: {self.ham[yid].deger})", v))
+        if "f" in self.duz and "kalinlik_genel" not in d.sorulan and self._varsayilan():
+            out.append(Soru("kalinlik_genel", "kalinlik_genel", "kroki", [], 80.0, "Dış duvar kaç cm, iç duvar kaç cm?",
+                            (float(varsayimlar.DIS_DUVAR_KALINLIGI), float(varsayimlar.IC_DUVAR_KALINLIGI))))
         if out:
             return sorted(out, key=lambda q: SIRA[q.tur])
         out = super().sorular()
@@ -344,7 +374,18 @@ class Aşama2E(Aşama2):
                             abs(e) + 10.0, f"Bu sayı kaç? (okunan: {y.deger})", s[1]))
         return out
 
+    def _varsayilan(self) -> list[str]:
+        return varsayilanlar(self.isk, {w: v for w, v, _ in self.kal_yer.values()})
+
     def cevapla(self, q: Soru, cevap):
+        if q.tur == "kalinlik_genel":
+            self.durum.sorulan.add(q.id)
+            if cevap is not None:
+                sinif = dis_ic(self.isk, self.h)
+                for w in self._varsayilan():
+                    self.kalinlik[w] = float(cevap[0] if sinif[w] == "dis" else cevap[1])
+                self.kal_genel = [float(cevap[0]), float(cevap[1])]
+            return
         if q.tur == "birim":
             self.durum.sorulan.add(q.id)
             self.birim_sorusu = True
@@ -370,5 +411,7 @@ class Aşama2E(Aşama2):
         return {"birimler": self.birimler, "birim_belirsiz": sum(b is None for b in self.birimler.values()),
                 "R": self.R, "dis_adayli_sayi": sum(bool(v) for v in self.dis.values()),
                 "kalinlik_okunan": {yid: list(x) for yid, x in self.kal_yer.items()},
-                "kalinlik_varsayilan": varsayilanlar(self.isk, yazili) if "d" in self.duz else [],
+                "kalinlik_varsayilan": (varsayilanlar(self.isk, yazili) if "d" in self.duz and self.kal_genel is None
+                                        else []),
+                "kalinlik_genel": self.kal_genel,
                 "kalinlik_son": {w: self.kalinlik[w] for w in yazili}}

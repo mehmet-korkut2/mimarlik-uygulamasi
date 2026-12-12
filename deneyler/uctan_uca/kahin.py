@@ -15,6 +15,9 @@ from deneyler.uctan_uca.dogru import dogru_iskelet, sayi_degeri, yukle_olcu
 from mimarlik.faz3.iskelet import Duvar, Iskelet
 
 
+DOGRU_H = 0.0138 * 2048                     # doğru iskelet 2048 çerçevesinde; Aşama 1'in sabit h'si
+
+
 class UKahin(Kahin):
     def __init__(self, kod: str, eslesme: dict[str, str] | None = None, program_iskeleti=None,
                  olcek: float | None = None):
@@ -70,6 +73,22 @@ class UKahin(Kahin):
             self.sahte_soru += 1
             return None
         return self.dogru_kalinlik()[self.ters[q.hedef]]
+
+    # --- RAPOR 5.9: kroki başına kalınlık ---
+    def _kalinlik_genel(self, q):
+        """Doğru planın kalınlıkları, aynı dış/iç ayrımıyla; sınıf başına en sık değer (eşitlikte toplam boy)."""
+        from collections import defaultdict
+        from deneyler.uctan_uca.asama2_ek import dis_ic
+        kal, sinif = self.dogru_kalinlik(), dis_ic(self.isk, DOGRU_H)
+        out = []
+        for i, s in enumerate(("dis", "ic")):
+            say, boy = defaultdict(int), defaultdict(float)
+            for w in self.isk.duvarlar:
+                if w.cizgi == "cift" and sinif[w.id] == s:
+                    say[kal[w.id]] += 1
+                    boy[kal[w.id]] += w.boy_px
+            out.append(max(say, key=lambda v: (say[v], boy[v])) if say else q.baglam[i])
+        return tuple(out)
 
     # --- RAPOR 5.3: dış bağlama ---
     def dis_uzaklik(self, w1: str, w2: str) -> float:

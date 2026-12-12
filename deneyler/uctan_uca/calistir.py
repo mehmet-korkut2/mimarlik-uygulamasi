@@ -12,7 +12,7 @@ from collections import Counter
 import cv2
 
 from deneyler.faz3_prototip.olc import duvar_eslesmesi, geometri_olc
-from deneyler.uctan_uca.dogru import CIKTI, dik_hepsi, dogru_iskelet, kisitlar, yukle_olcu
+from deneyler.uctan_uca.dogru import CIKTI, dik_hepsi, dogru_iskelet, kisitlar, olcum_disi, yukle_olcu
 from deneyler.uctan_uca.kahin import UKahin, kapi_cevabi
 from deneyler.uctan_uca.krokiler import UCTAN_UCA, kroki_yolu
 from mimarlik.faz3.asama2.akis import Aşama2, Yer
@@ -150,6 +150,12 @@ def kapi_turu(isk: Iskelet, dogru: Iskelet, h: float, karar: dict | None = None)
                   "yanlis_emin": yanlis_emin}
 
 
+def olcum_disi_soru(kayit: list, disi: set[str], es: dict | None) -> int:
+    """RAPOR 5.10: hedefi ölçüm dışı doğru duvar olan boy soruları. es: {doğru id: bulunan id} (K0); None → K1."""
+    ters = {b: d for d, b in es.items()} if es is not None else None
+    return sum(q.tur == "boy" and (q.hedef if ters is None else ters.get(q.hedef)) in disi for q, _ in kayit)
+
+
 def _k0_olc(kod: str, isk: Iskelet, h: float, yerler, hc: float) -> tuple[dict, object, dict]:
     """Bulunan (kapıları işlenmiş, odalı) iskelette eşleştirme + Aşama 2 + ölçüm. → (sonuç, çözüm, ek)"""
     d, olcu = dogru_iskelet(kod), yukle_olcu(kod)
@@ -164,7 +170,13 @@ def _k0_olc(kod: str, isk: Iskelet, h: float, yerler, hc: float) -> tuple[dict, 
     r.update(iskelet={"bulunan": len([w for w in isk.duvarlar if w.cizgi != "yok"]), "eslesen": len(es),
                       "sahte_sil": len(sahte), "eksik_ekle": len(eksik), "eksik_duvarlar": eksik,
                       "oda": len(isk.odalar), "dogru_oda": len(d.odalar)}, birim=birim)
-    r["toplam"] = r["soru"] + len(sahte) + len(eksik)
+    disi = olcum_disi(kod)                                     # RAPOR 5.10
+    dus = {"duvarlar": sorted(disi), "boy_sorusu": olcum_disi_soru(kayit, disi, es),
+           "eksik": sum(w in disi for w in eksik)}
+    r["iskelet"]["eksik_ekle"] -= dus["eksik"]
+    r["iskelet"]["eksik_duvarlar"] = [w for w in eksik if w not in disi]
+    r["olcum_disi"] = dus
+    r["toplam"] = r["soru"] + len(sahte) + len(eksik) - dus["boy_sorusu"] - dus["eksik"]
     return r, c, {"es": es, "kayit": kayit}
 
 
@@ -182,7 +194,8 @@ def turler_ve_kazanc(kod: str, isk: Iskelet, h: float, r: dict, ek: dict, yerler
     from deneyler.uctan_uca.turler import dagilim, kf_iskeletleri
     d, olcu, k = dogru_iskelet(kod), yukle_olcu(kod), olcek(kod)
     g = dagilim(isk, d, ek["es"], ek["kayit"], olcu_cizgileri(kod), [_kutu(s, k) for s in olcu["sayilar"]], h)
-    assert g["toplam"] == r["toplam"], (g["toplam"], r["toplam"])
+    dus = r.get("olcum_disi", {})
+    assert g["toplam"] - dus.get("boy_sorusu", 0) - dus.get("eksik", 0) == r["toplam"], (g["toplam"], r["toplam"])
     out = {"tablo": g["tablo"], "sahte": g["sahte"], "eksik": g["eksik"]}
     if karsi_olgusal:
         out["karsi_olgusal"] = {}
@@ -197,6 +210,14 @@ def turler_ve_kazanc(kod: str, isk: Iskelet, h: float, r: dict, ek: dict, yerler
     return out
 
 
+PARALEL_ZORLA = {"aci": 6.0, "dik_h": 2.0}                 # RAPOR 6.3 b: sentetik F1'i en yüksek, dar olan
+
+
+def _son_islem() -> bool | dict:
+    """(a) son işlemi; "p" → paralel birleştirme zorla açık (tanı, karar değil)."""
+    return {"P": PARALEL_ZORLA} if "p" in DUZ else "a" in DUZ
+
+
 def temizle(kod: str, model: str, d: Iskelet, yerler) -> tuple[Iskelet, float, dict, dict]:
     """RAPOR 6: kural tabanlı temizlik (DUZ'daki "5a"–"5d"). → (açıklık adaylı iskelet, h, rapor, kapı kararları)"""
     from deneyler.faz3_prototip.olc import duvar_eslesmesi as es_
@@ -209,7 +230,7 @@ def temizle(kod: str, model: str, d: Iskelet, yerler) -> tuple[Iskelet, float, d
     if "5z" in DUZ:                                            # RAPOR 6.1 ek tanı: kapanan kurallar zorla açık
         ayar = {**ayar, "5a": ayar["5a"] or {"S": 1.5, "D": 4.0, "K": 2.0}, "5b": ayar["5b"] or {"M": 1.0},
                 "5d": ayar["5d"] or {"C": 0.7}}
-    isk, h, m = iskelet_ham(kod, model, son_islem="a" in DUZ)
+    isk, h, m = iskelet_ham(kod, model, son_islem=_son_islem())
     g = cv2.imread(str(kroki_yolu(kod)), cv2.IMREAD_GRAYSCALE)
     k = UZUN / max(g.shape[:2])
     ink = T.murekkep(cv2.resize(g, (round(g.shape[1] * k), round(g.shape[0] * k)), interpolation=cv2.INTER_CUBIC), h)
@@ -261,7 +282,7 @@ def k0(kod: str, yerler, hc: float, model: str = "unet24_v4", karsi_olgusal: boo
     if any(x.startswith("5") for x in DUZ):
         isk0, h, tem, karar = temizle(kod, model, d, yerler)
     else:
-        isk0, h = iskelet_cikar(kod, model, son_islem="a" in DUZ)
+        isk0, h = iskelet_cikar(kod, model, son_islem=_son_islem())
     isk, kapi = kapi_turu(isk0, d, h, karar)
     r, c, ek = _k0_olc(kod, isk, h, yerler, hc)
     r.update(kapi=kapi, h_asama1=h, model=model)
@@ -278,7 +299,8 @@ def k_dogru_iskelet(kod: str, yerler, hc: float) -> tuple[dict, Iskelet, object]
     c, kayit, birim = _asama2(d, yerler, hc, kh)
     r = _olc(c, olcu, None, kayit, kh)
     r["asama2_ek"] = getattr(kh, "ek", {})
-    r.update(birim=birim, toplam=r["soru"])
+    dus = {"duvarlar": sorted(olcum_disi(kod)), "boy_sorusu": olcum_disi_soru(kayit, olcum_disi(kod), None)}
+    r.update(birim=birim, toplam=r["soru"] - dus["boy_sorusu"], olcum_disi=dus)
     return r, d, c
 
 

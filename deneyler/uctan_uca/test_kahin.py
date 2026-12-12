@@ -66,3 +66,10 @@ def test_duvar_cevabi_cizgili_cizgisiz_ve_yok():
     assert duvar_cevabi(Duvar("g", r2.a, r2.b), d, H) == "duvar"
     assert duvar_cevabi(Duvar("g", b2.a, b2.b), d, H) == "sinir"
     assert duvar_cevabi(Duvar("g", (700, 1200), (800, 1200)), d, H) == "hayir"
+
+
+def test_kalinlik_genel_cevabi_dis_ic_en_sik():
+    """RAPOR 5.9 madde 3: i06 doğru planında dış 15 (A1 20 istisna), iç 10 (M, W9 15 istisna)."""
+    from mimarlik.faz3.asama2.akis import Soru
+    k = UKahin("i06")
+    assert k.cevapla(Soru("kalinlik_genel", "kalinlik_genel", "kroki", [], 80.0, "?", (25.0, 10.0))) == (15.0, 10.0)

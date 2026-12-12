@@ -55,3 +55,9 @@ def test_dondurma(kod):
     d = json.loads((DOGRU / "dondurma.json").read_text(encoding="utf-8"))
     for ad in (f"{kod}.json", f"o{kod}.py"):
         assert hashlib.sha256((DOGRU / ad).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == d["dosyalar"][ad], ad
+
+
+def test_olcum_disi_duvarlar_onaydan():
+    """RAPOR 5.10: i06 ST kullanıcı onayında ölçüm dışı; diğerlerinde yok."""
+    from deneyler.uctan_uca.dogru import olcum_disi
+    assert olcum_disi("i06") == {"ST"} and olcum_disi("i09") == set() and olcum_disi("i02") == set()
