@@ -455,3 +455,44 @@ Okunan her sayı (tek sayılı ölçü okuması) için, Aşama 2'ye girmeden ön
 (K0 ve K1). Tablo: toplam (Aşama 2 soruları + sahte silme + eksik ekleme; yeni soru türleri dahil), boy doğru /
 değeri bilinen duvar, sessiz hata (> 2 cm, sorusuz, belirsiz değil). Önce düzeltmesiz K0/K1 bu koşucuyla yeniden
 (taban; 2. oturumun sayılarıyla aynı olmalı).
+
+## 6. Kural tabanlı temizlik (kullanıcı kararı 5, 3. oturum) — KURALLAR SONUÇLARDAN ÖNCE (2026-12-12)
+
+Aşama 1 son işlemi, veri gerekmez (`temizlik.py`). Her kural ayrı commit; etkisi i09, i02, i06'da **yalnız K0'da**
+(a–d açık) ayrı ayrı ve birikerek ölçülür: toplam işlem, **silinen gerçek duvar** (silinen ve temizlikten önce
+doğru bir duvarla eşleşen), kural sorusu sayısı. Kurallar genel; **eşikler YALNIZ sentetik doğrulamada**
+(`temizlik_ara.py`; gercekci + el, dogrulama 300 + 300; sayı kutuları sentetik etiketten, ideal okuyucu: iyimser).
+Geliştirme krokisinde sayı kutuları okuma v3'ün bütün yerleri. Mürekkep: gri görüntüde uyarlamalı eşik (blok 2 h,
+C = 15). h = Aşama 1'in h'si.
+
+- **5a ölçü çizgisi** (üç ipucu birlikte): (i) sayı kutusunun merkezi çizginin doğrusuna ≤ S·h ve izdüşümü çizgi
+  üstünde; (ii) boyu ≥ 2 h başka bir bulunan duvara paralel (≤ 10°), ondan 0,5 h – D·h uzakta, ≥ %50 örtüşen;
+  (iii) bir ucunda tik (45°) ya da ok VEYA hiçbir ucu boyu ≥ K·h bir duvara (≤ 0,8 h) bağlanmıyor. Üçü birden →
+  silinir. **Yalnız sayı var diye silinmez** (mimar: sayılar duvarın üstüne de yazılıyor). Izgara S ∈ {1,5; 3},
+  D ∈ {4; 8}, K ∈ {2; 4}.
+- **5b dış zarf:** maskenin (1 h kapama) en büyük dış konturu = zarf. Noktalarının ≥ %90'ı zarfın M·h genişletilmiş
+  halinin dışında kalan ve en yakın zarf kenarına paralel (≤ 10°) çizgi → ölçü, silinir. Zarf dışında içi delikli
+  (kapalı, alanı ≥ 4 h²) bir şeklin sınırındaki çizgiler (cumba, balkon, bahçe duvarı) **silinmez, sorulur**.
+  Izgara M ∈ {0,5; 1; 2}.
+- 5a ve 5b seçimi: sentetik duvar F1 ortalaması tabandan en çok 0,001 düşük ve silinen gerçek duvar ≤ eşleşen
+  duvarların %1'i olan ayarlar içinde F1'i en yüksek; eşitlikte en az silen. Hiçbiri uymazsa kural kapalı.
+  (Sentetikte ölçü çizgisi v4'te az duvar sanılıyor; bu yüzden ölçüt "zarar vermiyor" + en iyi F1.)
+- **5c kesikli:** boyu ≥ 3 h çizginin orta kısmında (uçlardan 0,5 h içeride) mürekkep profili (± 0,25 h); boyu
+  ≥ G·h en az N boşluk → **otomatik karar yok, "duvar mı?" sorusu**. Izgara N ∈ {2, 3, 4}, G ∈ {0,25; 0,4}. Seçim:
+  pozitif = kesikli arsa çizgisiyle (`arsa_kesikli`) örtüşen eşleşmemiş çizgiler, negatif = doğru duvarla eşleşen
+  çizgiler; TPR − FPR en yüksek, eşitlikte en az soru. Kroki başına soru sayısı raporlanır.
+- **5d kapı / pencere / X** (mimar B-3, B-4, A-5):
+  - Açıklık adayında (serbest uçlar arası boşluk) menteşe her iki uçta, yarıçap = boşluk boyu, iki yöne 10–80°
+    yay; mürekkep kapsaması ≥ C → kapı. Kapı genişliği 80–120 (B-3): boşluğun ≤ 2 h yakınında bir sayı varsa ve
+    80–120 değilse soru. Izgara C ∈ {0,4; 0,5; 0,6; 0,7}; seçim: sentetikte (aday doğru açıklıkla eşleşen) kapı
+    kesinliği ≥ 0,95 olan ayarlardan en çok doğru kapı; yoksa yay kuralı kapalı.
+  - Yay yoksa boşlukta (orta %70) duvara paralel ≥ 2 ince çizgi (kapsama ≥ 0,7, ± 0,6 h) → pencere (sabit eşik);
+    sentetik pencere kesinliği < 0,90 ise pencere kuralı kapalı.
+  - Kapı / pencere değilse bugünkü gibi "kapı mı?" sorusu. Kapı/pencere sorusu sayısı önceki sonuçla karşılaştırılır.
+  - **X:** duvar gövdesinde (uçlardan ≥ 1 h) iki çapraz kol (±45°, 0,15–0,9 h) ikisi de kapsama ≥ 0,8 → duvar değil,
+    silinir; ≥ 0,6 → sorulur. Sentetikte duvar üstü X yok (X yalnız oda içi harf): **eşik doğrulanmadı, sabit**.
+- **Sorular ve kâhin:** "duvar mı?" (5b kapalı şekil, 5c, X): bulunan çizginin ortası bir doğru duvarın gövdesinde
+  (≤ 1 h, ≤ 10°) ve o duvar çizgili → "duvar" (kalır); çizgisiz sınır ("yok") → "sınır" (çizgisiz kalır); değilse
+  "hayır" (silinir). Her soru K0 toplamına 1 işlem. Yay/pencere ile emin sayılan açıklık sorulmaz; doğru planda
+  orada açıklık yoksa "yanlış emin" ayrıca sayılır.
+- Sıra: (a) etiketi → 5a → 5b → 5c → X → açıklık adayları → 5d kapı/pencere → odalar → Aşama 2 (b–d).
