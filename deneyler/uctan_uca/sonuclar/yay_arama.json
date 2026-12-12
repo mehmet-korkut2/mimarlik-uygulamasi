@@ -1,0 +1,217 @@
+{
+ "secilen": 0.9,
+ "uzatmayla": true,
+ "olcut": "kesinlik ≥ 0.95",
+ "tablo": {
+  "0.4": {
+   "aday": 4100,
+   "dogru_kapi": 1542,
+   "emin_kapi": 1608,
+   "emin_kapi_dogru": 935,
+   "kesinlik": 0.5815,
+   "yanlis": {
+    "pencere": 529,
+    "aciklik_degil": 144
+   }
+  },
+  "0.5": {
+   "aday": 4100,
+   "dogru_kapi": 1542,
+   "emin_kapi": 1130,
+   "emin_kapi_dogru": 789,
+   "kesinlik": 0.6982,
+   "yanlis": {
+    "pencere": 266,
+    "aciklik_degil": 75
+   }
+  },
+  "0.6": {
+   "aday": 4100,
+   "dogru_kapi": 1542,
+   "emin_kapi": 937,
+   "emin_kapi_dogru": 731,
+   "kesinlik": 0.7801,
+   "yanlis": {
+    "pencere": 155,
+    "aciklik_degil": 51
+   }
+  },
+  "0.7": {
+   "aday": 4100,
+   "dogru_kapi": 1542,
+   "emin_kapi": 675,
+   "emin_kapi_dogru": 612,
+   "kesinlik": 0.9067,
+   "yanlis": {
+    "pencere": 41,
+    "aciklik_degil": 22
+   }
+  },
+  "0.8": {
+   "aday": 4100,
+   "dogru_kapi": 1542,
+   "emin_kapi": 595,
+   "emin_kapi_dogru": 565,
+   "kesinlik": 0.9496,
+   "yanlis": {
+    "pencere": 15,
+    "aciklik_degil": 15
+   }
+  },
+  "0.9": {
+   "aday": 4100,
+   "dogru_kapi": 1542,
+   "emin_kapi": 513,
+   "emin_kapi_dogru": 504,
+   "kesinlik": 0.9825,
+   "yanlis": {
+    "aciklik_degil": 7,
+    "pencere": 2
+   }
+  }
+ },
+ "seviye": {
+  "el": {
+   "0.4": {
+    "aday": 2112,
+    "dogru_kapi": 736,
+    "emin_kapi": 735,
+    "emin_kapi_dogru": 437,
+    "kesinlik": 0.5946,
+    "yanlis": {
+     "pencere": 217,
+     "aciklik_degil": 81
+    }
+   },
+   "0.5": {
+    "aday": 2112,
+    "dogru_kapi": 736,
+    "emin_kapi": 522,
+    "emin_kapi_dogru": 373,
+    "kesinlik": 0.7146,
+    "yanlis": {
+     "pencere": 108,
+     "aciklik_degil": 41
+    }
+   },
+   "0.6": {
+    "aday": 2112,
+    "dogru_kapi": 736,
+    "emin_kapi": 437,
+    "emin_kapi_dogru": 347,
+    "kesinlik": 0.7941,
+    "yanlis": {
+     "pencere": 60,
+     "aciklik_degil": 30
+    }
+   },
+   "0.7": {
+    "aday": 2112,
+    "dogru_kapi": 736,
+    "emin_kapi": 327,
+    "emin_kapi_dogru": 305,
+    "kesinlik": 0.9327,
+    "yanlis": {
+     "pencere": 12,
+     "aciklik_degil": 10
+    }
+   },
+   "0.8": {
+    "aday": 2112,
+    "dogru_kapi": 736,
+    "emin_kapi": 297,
+    "emin_kapi_dogru": 284,
+    "kesinlik": 0.9562,
+    "yanlis": {
+     "pencere": 5,
+     "aciklik_degil": 8
+    }
+   },
+   "0.9": {
+    "aday": 2112,
+    "dogru_kapi": 736,
+    "emin_kapi": 265,
+    "emin_kapi_dogru": 260,
+    "kesinlik": 0.9811,
+    "yanlis": {
+     "aciklik_degil": 5
+    }
+   }
+  },
+  "gercekci": {
+   "0.4": {
+    "aday": 1988,
+    "dogru_kapi": 806,
+    "emin_kapi": 873,
+    "emin_kapi_dogru": 498,
+    "kesinlik": 0.5704,
+    "yanlis": {
+     "pencere": 312,
+     "aciklik_degil": 63
+    }
+   },
+   "0.5": {
+    "aday": 1988,
+    "dogru_kapi": 806,
+    "emin_kapi": 608,
+    "emin_kapi_dogru": 416,
+    "kesinlik": 0.6842,
+    "yanlis": {
+     "pencere": 158,
+     "aciklik_degil": 34
+    }
+   },
+   "0.6": {
+    "aday": 1988,
+    "dogru_kapi": 806,
+    "emin_kapi": 500,
+    "emin_kapi_dogru": 384,
+    "kesinlik": 0.768,
+    "yanlis": {
+     "pencere": 95,
+     "aciklik_degil": 21
+    }
+   },
+   "0.7": {
+    "aday": 1988,
+    "dogru_kapi": 806,
+    "emin_kapi": 348,
+    "emin_kapi_dogru": 307,
+    "kesinlik": 0.8822,
+    "yanlis": {
+     "pencere": 29,
+     "aciklik_degil": 12
+    }
+   },
+   "0.8": {
+    "aday": 1988,
+    "dogru_kapi": 806,
+    "emin_kapi": 298,
+    "emin_kapi_dogru": 281,
+    "kesinlik": 0.943,
+    "yanlis": {
+     "pencere": 10,
+     "aciklik_degil": 7
+    }
+   },
+   "0.9": {
+    "aday": 1988,
+    "dogru_kapi": 806,
+    "emin_kapi": 248,
+    "emin_kapi_dogru": 244,
+    "kesinlik": 0.9839,
+    "yanlis": {
+     "aciklik_degil": 2,
+     "pencere": 2
+    }
+   }
+  }
+ },
+ "pencere": {
+  "C": 0.9,
+  "emin_pencere": 1916,
+  "emin_pencere_dogru": 1783,
+  "kesinlik": 0.9306,
+  "acik": true
+ }
+}

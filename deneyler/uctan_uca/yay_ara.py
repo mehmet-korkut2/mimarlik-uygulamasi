@@ -15,7 +15,7 @@ from pathlib import Path
 import cv2
 
 from deneyler.uctan_uca import temizlik as T
-from deneyler.uctan_uca.temizlik_ara import AYAR, KAPI_KESINLIK, SEVIYELER
+from deneyler.uctan_uca.temizlik_ara import AYAR, KAPI_KESINLIK, PENCERE_KESINLIK, SEVIYELER
 
 SONUC = Path(__file__).resolve().parent / "sonuclar" / "yay_arama.json"
 IZ_ANA = [0.4, 0.5, 0.6, 0.7]
@@ -50,11 +50,21 @@ def _bir(arg):
                 tur = t
                 break
         adaylar.append((tuple(o.a), tuple(o.b), tur))
-    yay = {}
-    for c in IZ_ANA + IZ_UZATMA:                               # yalnız yay kuralı: "kapi" ya da değil
-        yay[str(c)] = [(tur, "kapi" if T.kapi_pencere(p, q, ink, h, {"C": c}, sayilar) == "kapi" else None)
-                       for p, q, tur in adaylar]
-    return {"seviye": s, "yay": yay}
+    yay, tam = {}, {}
+    for c in IZ_ANA + IZ_UZATMA:
+        tam[str(c)] = [(tur, T.kapi_pencere(p, q, ink, h, {"C": c}, sayilar)) for p, q, tur in adaylar]
+        yay[str(c)] = [(tur, k if k == "kapi" else None) for tur, k in tam[str(c)]]   # yalnız yay kuralı
+    return {"seviye": s, "yay": yay, "tam": tam}
+
+
+def pencere_sec(R: list, c: float) -> dict:
+    """6.3 a-ek: seçilen C'de pencere kesinliği (6.1'deki kural: < 0,90 → kapalı)."""
+    X = [x for r in R for x in r["tam"][str(c)]]
+    pen = [t for t, k in X if k == "pencere"]
+    dogru = sum(t == "pencere" for t in pen)
+    return {"C": c, "emin_pencere": len(pen), "emin_pencere_dogru": dogru,
+            "kesinlik": round(dogru / len(pen), 4) if pen else None,
+            "acik": bool(pen) and dogru / len(pen) >= PENCERE_KESINLIK}
 
 
 def _tablo(X: list) -> dict:
@@ -91,13 +101,15 @@ def ara(n: int | None = None, surec: int = 4) -> dict:
             R += list(ex.map(_bir, [(s, k) for k in ids], chunksize=2))
             print(s, len(ids), f"{time.time() - t0:.0f} s", flush=True)
     S = yay_sec(R)
-    print(json.dumps({"secilen": S["secilen"], "uzatmayla": S["uzatmayla"],
+    S["pencere"] = pencere_sec(R, S["secilen"] if S["secilen"] is not None else IZ_ANA[-1])
+    print(json.dumps({"secilen": S["secilen"], "uzatmayla": S["uzatmayla"], "pencere": S["pencere"],
                       "kesinlik": {c: v["kesinlik"] for c, v in S["tablo"].items()}}, ensure_ascii=False), flush=True)
     if n is None:
         SONUC.write_text(json.dumps(S, ensure_ascii=False, indent=1), encoding="utf-8")
         if S["secilen"] is not None:                           # kullanıcı kararı 5a: ölçütü geçerse aç
             ayar = json.loads(AYAR.read_text(encoding="utf-8"))
             ayar["5d"] = {"C": S["secilen"]}
+            ayar["5d_pencere"] = S["pencere"]["acik"]
             ayar["5d_not"] = "RAPOR 6.3 a: yay kuralı ayrı tanıda ölçütü geçti" + (
                 " (ızgara uzatmasıyla)" if S["uzatmayla"] else "")
             AYAR.write_text(json.dumps(ayar, ensure_ascii=False, indent=1), encoding="utf-8")

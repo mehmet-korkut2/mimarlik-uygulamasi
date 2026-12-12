@@ -6,6 +6,9 @@
   "N": 2,
   "G": 0.25
  },
- "5d": null,
- "5d_pencere": true
+ "5d": {
+  "C": 0.9
+ },
+ "5d_pencere": true,
+ "5d_not": "RAPOR 6.3 a: yay kuralı ayrı tanıda ölçütü geçti (ızgara uzatmasıyla)"
 }

@@ -678,6 +678,11 @@ değil). **Karar kuralı (kullanıcı: "kendi ölçütünü geçerse aç"):** ö
 (`temizlik.json` "5d"); yalnız uzatmada geçerse de açılır ama raporda "ızgara uzatmasıyla" diye işaretlenir.
 Açılırsa geliştirme krokilerinde K0 (seçilen yapılandırma) yeniden ölçülür.
 
+**a-ek) Pencere kuralı yeni C ile yeniden (6.3 a'nın sonucundan sonra, geliştirme ölçümünden ÖNCE):** yay kuralı
+C 0,9 ile açıldı (sonuç 6.4). Pencere denetimi yalnız yay sınamasını geçemeyen boşluklara uygulandığı için pencere
+kesinliği C'ye bağlı; 6.1'de C 0,7 ile ölçülmüştü (0,936). Önceden yazılan kural (sentetik pencere kesinliği < 0,90
+ise pencere kuralı kapalı) seçilen C 0,9 ile yeniden uygulanır (`yay_ara.py`, aynı adaylar).
+
 **b) Paralel birleştirme (a) zorla açık, geliştirme krokileri K0:** sentetik F1'i en yüksek ayar (A 6°, D 2 h;
 A 10° ile eşit, dar olan). Son yapılandırma (abcdef) ile aynı koşu, yalnız paralel birleştirme açık (`abcdefp`).
 Raporlanan: toplam, sahte silme, eksik ekleme, fazladan parça türleri (`turler`: kopya / kısa / ikinci yüz …),
