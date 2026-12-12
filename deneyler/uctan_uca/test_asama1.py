@@ -52,3 +52,17 @@ def test_olasilik_model_secimi():
     assert np.array_equal(v4, np.load(REPO / "dataset/a4_gelistirme/i09_unet24_v4.npz")["p_d"].astype(np.float32))
     assert np.array_equal(n5, np.load(REPO / "dataset/a4_ince_ayar/a4ia_t1_n5_i09_i09.npz")["p_d"].astype(np.float32))
     assert v4.shape == n5.shape and not np.array_equal(v4, n5)
+
+
+def test_son_islem_geometriyi_degistirmez_yalniz_kalinlik_etiketi():
+    """RAPOR 5.1: seçilen ayarda paralel birleştirme yok, W = 0,5 h → aynı duvarlar, yalnız cizgi/kalınlık_px."""
+    from deneyler.uctan_uca.asama1 import iskelet_cikar
+    from deneyler.uctan_uca.paralel import ayar_oku
+    assert ayar_oku() == {"P": None, "W": 0.5}
+    a, h = iskelet_cikar("i09")
+    b, h2 = iskelet_cikar("i09", son_islem=True)
+    assert h == h2
+    assert [(w.id, w.a, w.b) for w in a.duvarlar] == [(w.id, w.a, w.b) for w in b.duvarlar]
+    assert all(w.cizgi == "tek" for w in a.duvarlar)
+    cift = [w for w in b.duvarlar if w.cizgi == "cift"]
+    assert all(w.kalinlik_px is not None and w.kalinlik_px >= 0.5 * h for w in cift)

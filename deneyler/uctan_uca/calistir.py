@@ -23,6 +23,7 @@ from mimarlik.faz3.iskelet import Iskelet, karakter_yuksekligi
 UZUN = 2048
 EN_COK = 1000                     # soru sınırı (ürününki 80; sayının tamamı görülsün diye yüksek)
 SONUC = UCTAN_UCA / "sonuclar"
+DUZ: set[str] = set()             # RAPOR 5: etkin düzeltmeler ("a", "b", "c", "d"); boş = 2. oturumun hattı
 
 
 def olcek(kod: str) -> float:
@@ -101,20 +102,35 @@ def _olc(c, olcu, es, kayit, kahin=None) -> dict:
 
 
 def _asama2(isk, yerler, hc, kahin) -> tuple:
-    a = Aşama2(isk, yerler, hc, kalinliklar(isk))
+    if DUZ & {"b", "c", "d"}:
+        from deneyler.uctan_uca.asama2_ek import Aşama2E
+        a = Aşama2E(isk, yerler, hc, kalinliklar(isk), duzeltme=DUZ)
+    else:
+        a = Aşama2(isk, yerler, hc, kalinliklar(isk))
     c, kayit = a.akis(kahin.cevapla, EN_COK)
+    kahin.ek = getattr(a, "ek_rapor", lambda: {})()
     return c, kayit, a.birim
 
 
-def kapi_turu(isk: Iskelet, dogru: Iskelet, h: float) -> tuple[Iskelet, dict]:
+def kapi_turu(isk: Iskelet, dogru: Iskelet, h: float, karar: dict | None = None) -> tuple[Iskelet, dict]:
     """K0: her açıklık adayı bir "kapı mı?" sorusu (kâhin: kapi / duvar / yok). kapi → açıklık emin; duvar → dolgu
     duvar kalır, açıklık silinir; yok → dolgu ve açıklık silinir. Kapı düzeltmesi: doğru açıklıklardan hiçbir
     "kapi" adayıyla eşleşmeyenler (eklenmeli)."""
-    cevap = {a.id: kapi_cevabi(isk.duvar(a.duvar), dogru, h) for a in isk.acikliklar if a.id.startswith("aday")}
+    karar = karar or {}
+    gercek = {a.id: kapi_cevabi(isk.duvar(a.duvar), dogru, h) for a in isk.acikliklar if a.id.startswith("aday")}
+    cevap = {k: v for k, v in gercek.items() if k not in karar}            # sorulanlar
+    yanlis_emin = sum((karar[k] == "kapi" and gercek[k] != "kapi") or (karar[k] == "pencere" and gercek[k] != "duvar")
+                      for k in karar)
     sil_duvar = {a.duvar for a in isk.acikliklar if cevap.get(a.id) == "yok"}
     acik = []
     for a in isk.acikliklar:
-        if cevap.get(a.id) == "kapi":
+        if karar.get(a.id) == "kapi":
+            a.emin = True
+            acik.append(a)
+        elif karar.get(a.id) == "pencere":
+            a.tur, a.emin = "pencere", True
+            acik.append(a)
+        elif cevap.get(a.id) == "kapi":
             a.emin = True
             acik.append(a)
         elif a.id not in cevap:
@@ -122,7 +138,7 @@ def kapi_turu(isk: Iskelet, dogru: Iskelet, h: float) -> tuple[Iskelet, dict]:
     yeni = Iskelet(isk.kroki, [w for w in isk.duvarlar if w.id not in sil_duvar], acik, isk.kolonlar, [])
     from deneyler.uctan_uca.asama1 import odalari_bul
     yeni = odalari_bul(yeni, h)
-    bulunan_kapi = [isk.duvar(a.duvar) for a in acik]
+    bulunan_kapi = [isk.duvar(a.duvar) for a in acik if a.tur != "pencere"]
     from deneyler.uctan_uca.kahin import _izdusum
     eksik = 0
     for d in dogru.acikliklar:
@@ -130,7 +146,8 @@ def kapi_turu(isk: Iskelet, dogru: Iskelet, h: float) -> tuple[Iskelet, dict]:
         if not any(-0.1 <= _izdusum(m, g.a, g.b)[0] <= 1.1 and _izdusum(m, g.a, g.b)[1] <= h for g in bulunan_kapi):
             eksik += 1
     return yeni, {"kapi_sorusu": len(cevap), "cevaplar": dict(Counter(cevap.values())), "kapi_duzeltmesi": eksik,
-                  "dogru_aciklik": len(dogru.acikliklar)}
+                  "dogru_aciklik": len(dogru.acikliklar), "emin_karar": dict(Counter(karar.values())),
+                  "yanlis_emin": yanlis_emin}
 
 
 def _k0_olc(kod: str, isk: Iskelet, h: float, yerler, hc: float) -> tuple[dict, object, dict]:
@@ -143,6 +160,7 @@ def _k0_olc(kod: str, isk: Iskelet, h: float, yerler, hc: float) -> tuple[dict, 
     kh = UKahin(kod, eslesme=es, program_iskeleti=isk)
     c, kayit, birim = _asama2(isk, yerler, hc, kh)
     r = _olc(c, olcu, es, kayit, kh)
+    r["asama2_ek"] = getattr(kh, "ek", {})
     r.update(iskelet={"bulunan": len([w for w in isk.duvarlar if w.cizgi != "yok"]), "eslesen": len(es),
                       "sahte_sil": len(sahte), "eksik_ekle": len(eksik), "eksik_duvarlar": eksik,
                       "oda": len(isk.odalar), "dogru_oda": len(d.odalar)}, birim=birim)
@@ -179,15 +197,77 @@ def turler_ve_kazanc(kod: str, isk: Iskelet, h: float, r: dict, ek: dict, yerler
     return out
 
 
+def temizle(kod: str, model: str, d: Iskelet, yerler) -> tuple[Iskelet, float, dict, dict]:
+    """RAPOR 6: kural tabanlı temizlik (DUZ'daki "5a"–"5d"). → (açıklık adaylı iskelet, h, rapor, kapı kararları)"""
+    from deneyler.faz3_prototip.olc import duvar_eslesmesi as es_
+    from deneyler.uctan_uca import temizlik as T
+    from deneyler.uctan_uca.asama1 import aciklik_adaylari, iskelet_ham
+    from deneyler.uctan_uca.kahin import duvar_cevabi
+    from deneyler.uctan_uca.krokiler import kroki_yolu
+    from deneyler.uctan_uca.temizlik_ara import AYAR
+    ayar = json.loads(AYAR.read_text(encoding="utf-8"))
+    if "5z" in DUZ:                                            # RAPOR 6.1 ek tanı: kapanan kurallar zorla açık
+        ayar = {**ayar, "5a": ayar["5a"] or {"S": 1.5, "D": 4.0, "K": 2.0}, "5d": ayar["5d"] or {"C": 0.7}}
+    isk, h, m = iskelet_ham(kod, model, son_islem="a" in DUZ)
+    g = cv2.imread(str(kroki_yolu(kod)), cv2.IMREAD_GRAYSCALE)
+    k = UZUN / max(g.shape[:2])
+    ink = T.murekkep(cv2.resize(g, (round(g.shape[1] * k), round(g.shape[0] * k)), interpolation=cv2.INTER_CUBIC), h)
+    gercek = set(es_(isk, d, h).values())
+    sil, sor = {}, {}
+    if "5a" in DUZ and ayar["5a"]:
+        sil["5a"] = T.olcu_cizgileri(isk, [y.kutu for y in yerler], ink, h, ayar["5a"])
+    if "5b" in DUZ and ayar["5b"]:
+        sil["5b"], sor["5b"] = T.zarf(isk, m, h, ayar["5b"])
+    if "5c" in DUZ and ayar["5c"]:
+        sor["5c"] = T.kesikli(isk, ink, h, ayar["5c"])
+    if "5d" in DUZ:
+        sil["5d_x"], sor["5d_x"] = T.x_isaretli(isk, ink, h)
+    silinen = {w for v in sil.values() for w in v}
+    sorulan = sorted({w for v in sor.values() for w in v} - silinen)
+    cevap = {w: duvar_cevabi(isk.duvar(w), d, h) for w in sorulan}
+    ws = []
+    for w in isk.duvarlar:
+        if w.id in silinen or cevap.get(w.id) == "hayir":
+            continue
+        if cevap.get(w.id) == "sinir":
+            w = type(w)(w.id, w.a, w.b, "yok", None, w.emin, w.not_)
+        ws.append(w)
+    isk2 = aciklik_adaylari(Iskelet(isk.kroki, ws), h)
+    karar = {}
+    if "5d" in DUZ:
+        P = ayar["5d"] or {"C": 9.0}                              # yay kuralı kapalıysa hiçbir yay yetmez
+        sayilar = [(y.deger, y.kutu) for y in yerler if y.deger]
+        for a in isk2.acikliklar:
+            if a.id.startswith("aday"):
+                x = T.kapi_pencere(a.a, a.b, ink, h, P, sayilar)
+                if x == "pencere" and not ayar.get("5d_pencere"):
+                    x = None
+                if x:
+                    karar[a.id] = x
+    rapor = {"silinen": {r: len(v) for r, v in sil.items()},
+             "silinen_gercek": {r: len(set(v) & gercek) for r, v in sil.items()},
+             "soru": {r: len(set(v) - silinen) for r, v in sor.items()}, "soru_toplam": len(sorulan),
+             "cevaplar": dict(Counter(cevap.values())),
+             "hayir_gercek": sum(cevap[w] == "hayir" and w in gercek for w in cevap)}
+    return isk2, h, rapor, karar
+
+
 def k0(kod: str, yerler, hc: float, model: str = "unet24_v4", karsi_olgusal: bool = True
        ) -> tuple[dict, Iskelet, object]:
     from deneyler.uctan_uca.asama1 import iskelet_cikar
     d = dogru_iskelet(kod)
-    isk0, h = iskelet_cikar(kod, model)
-    isk, kapi = kapi_turu(isk0, d, h)
+    tem, karar = None, None
+    if any(x.startswith("5") for x in DUZ):
+        isk0, h, tem, karar = temizle(kod, model, d, yerler)
+    else:
+        isk0, h = iskelet_cikar(kod, model, son_islem="a" in DUZ)
+    isk, kapi = kapi_turu(isk0, d, h, karar)
     r, c, ek = _k0_olc(kod, isk, h, yerler, hc)
     r.update(kapi=kapi, h_asama1=h, model=model)
     r["turler"] = turler_ve_kazanc(kod, isk, h, r, ek, yerler, hc, karsi_olgusal)
+    if tem is not None:
+        r["temizlik"] = tem
+        r["toplam"] += tem["soru_toplam"]
     return r, isk, c
 
 
@@ -196,6 +276,7 @@ def k_dogru_iskelet(kod: str, yerler, hc: float) -> tuple[dict, Iskelet, object]
     kh = UKahin(kod)
     c, kayit, birim = _asama2(d, yerler, hc, kh)
     r = _olc(c, olcu, None, kayit, kh)
+    r["asama2_ek"] = getattr(kh, "ek", {})
     r.update(birim=birim, toplam=r["soru"])
     return r, d, c
 
@@ -250,6 +331,37 @@ def calistir(kod: str) -> dict:
     return out
 
 
+def calistir_duzeltme(kod: str, etiket: str) -> dict:
+    """RAPOR 5.5: yalnız K0 (v4, karşı-olgusal yok) ve K1, etkin düzeltmelerle → `sonuclar/<kod>_<etiket>.json`."""
+    from deneyler.uctan_uca.okuma import okuma_yerleri
+    DUZ.clear()
+    ana, _, t5 = etiket.partition("_")
+    DUZ.update(set(ana) if ana != "yok" else set())
+    DUZ.update({"5" + x for x in t5[1:]} if t5.startswith("5") else set())
+    k, hc = olcek(kod), karakter_h(kod)
+    yerler = okuma_yerleri(kod, k)
+    out = {"kroki": kod, "duzeltme": sorted(DUZ), "olcek": k, "karakter_h": hc, "okuma_yeri": len(yerler)}
+    adimlar = [("K0", lambda: k0(kod, yerler, hc, karsi_olgusal=False)),
+               ("K1", lambda: k_dogru_iskelet(kod, yerler, hc))]
+    if t5:                                                     # RAPOR 6: temizlik yalnız K0'ı değiştirir
+        adimlar = adimlar[:1]
+    for ad, f in adimlar:
+        r, isk, c = f()
+        r["cizim"] = ciz_olc(kod, f"{ad}_{etiket}", isk, c)
+        out[ad] = r
+        print(f"{kod} [{etiket}] {ad}: soru {r['soru']} {r['soru_tur']} toplam {r['toplam']} | boy doğru "
+              f"{r['boy']['ayni']}/{r['boy']['duvar']} sessiz {len(r['sessiz'])} {r['sessiz']} | kapı "
+              f"{r.get('kapi', {}).get('kapi_sorusu')} temizlik {r.get('temizlik')}", flush=True)
+    SONUC.mkdir(exist_ok=True)
+    (SONUC / f"{kod}_{etiket}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=str),
+                                                encoding="utf-8")
+    return out
+
+
 if __name__ == "__main__":
-    for kod in sys.argv[1:]:
-        calistir(kod)
+    if sys.argv[1] == "--duzeltme":
+        for kod in sys.argv[3:]:
+            calistir_duzeltme(kod, sys.argv[2])
+    else:
+        for kod in sys.argv[1:]:
+            calistir(kod)
